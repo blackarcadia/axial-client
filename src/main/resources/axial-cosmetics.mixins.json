@@ -123,7 +123,6 @@
     "PerformanceSpawnerMobsMixin",
     "PerformanceParticlesMixin",
     "PerformanceWeatherMixin",
-
     "InGameHudWaypointLabelsMixin",
     "WarpWaypointManagerMixin",
     "TitleScreenButtonSkinMixin",
@@ -140,7 +139,9 @@
     "NpcReplayProcessingMixin",
     "EmoteVpsOwnershipMixin",
     "EmoteCatalogNameMixin",
-    "TitleScreenMenuLayoutMixin"
+    "TitleScreenMenuLayoutMixin",
+    "ChatHudWaypointMixin",
+    "ChatScreenWaypointMixin"
   ],
   "injectors": {
     "defaultRequire": 1
