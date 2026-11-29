@@ -20,7 +20,7 @@ public static void main(String[]args)throws Exception {
     var bones=ShoulderPetFeatureRenderer.bones(root,"white_ghost");
     var animation=new ShoulderPetAnimation("white_ghost");
     var frames=new ArrayList<List<Float>>();
-    for(int i=0;i<112;i++){ShoulderPetFeatureRenderer.animate(bones,animation,i/8f);frames.add(vertices(root));}
+    for(int i=0;i<336;i++){ShoulderPetFeatureRenderer.animate(bones,animation,i/24f);frames.add(vertices(root));}
     var data=new com.google.gson.Gson().toJson(Map.of("frames",frames,"duration",14000,"vertices",frames.getFirst()));
     Files.writeString(Path.of(args[0]),data);
     try(var gzip=new java.util.zip.GZIPOutputStream(Files.newOutputStream(Path.of(args[0]+".gz")))){gzip.write(data.getBytes(java.nio.charset.StandardCharsets.UTF_8));}

@@ -9,8 +9,13 @@ class WhiteGhostTest {
   root.forEachCuboid(new MatrixStack(),(m,p,i,c)->{count[0]++;assertInstanceOf(FaceMappedCosmeticCuboid.class,c);});assertEquals(35,count[0]);
   var bones=ShoulderPetFeatureRenderer.bones(root,"white_ghost");var animation=new ShoulderPetAnimation("white_ghost");
   assertEquals(16,animation.boneNames().size());
-  for(int frame=0;frame<=112;frame++) {
-   ShoulderPetFeatureRenderer.animate(bones,animation,frame/8f);
+  // Authored arm X translation must remain positive, and Z rotation flips with Y-down.
+  assertEquals(1.375f*.65f,animation.sample("arm1",0).position().x(),.00001f);
+  assertEquals(-22.5f,animation.sample("arm1",0).rotation().z(),.00001f);
+  assertEquals(7.5f,animation.sample("root",.5f).rotation().x(),.00001f);
+  assertEquals(-10f,animation.sample("root",.5f).rotation().z(),.00001f);
+  for(int frame=0;frame<=336;frame++) {
+   ShoulderPetFeatureRenderer.animate(bones,animation,frame/24f);
    root.collectVertices(new MatrixStack(),p->{assertTrue(Float.isFinite(p.x())&&Float.isFinite(p.y())&&Float.isFinite(p.z()));assertTrue(p.x()>.25f,"Shoulder clearance");});
   }
   for(var name:animation.boneNames())assertEquals(animation.sample(name,0),animation.sample(name,14));
