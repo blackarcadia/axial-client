@@ -15,9 +15,10 @@ final class BedrockCosmeticGeometry {
         Vec localOrigin(){return new Vec(origin.x-pivot.x,pivot.y-origin.y-size.y,origin.z-pivot.z);}
         // Bedrock's box UV layout floors dimensions without rounding the geometry.
         Vec uvSize(){return new Vec(texels(size.x),texels(size.y),texels(size.z));}
-        Vec meshScale(){var uv=uvSize();return new Vec(size.x/uv.x,size.y/uv.y,size.z/uv.z);}
+        Vec meshScale(){var uv=uvSize();return new Vec(meshAxisScale(size.x,uv.x),meshAxisScale(size.y,uv.y),meshAxisScale(size.z,uv.z));}
         Vec meshOrigin(){var local=localOrigin();var scale=meshScale();return new Vec(local.x/scale.x,local.y/scale.y,local.z/scale.z);}
-        private static float texels(float size){return Math.max(1,(float)Math.floor(size+1e-7));}
+        private static float meshAxisScale(float size,float uv){return uv==0?1:size/uv;}
+        private static float texels(float size){return size==0?0:Math.max(1,(float)Math.floor(size+1e-7));}
     }
     record Bone(String name,String parent,Vec pivot,Vec rotation,List<Cube> cubes) {}
     private BedrockCosmeticGeometry() {}

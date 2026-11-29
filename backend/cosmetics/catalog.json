@@ -223,5 +223,10 @@
     "name": "UFO",
     "image": "ufo.png",
     "category": "Pets"
+  },
+  "white_ghost": {
+    "name": "White Ghost",
+    "image": "white_ghost.png",
+    "category": "Pets"
   }
 }
