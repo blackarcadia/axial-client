@@ -6,6 +6,7 @@ enum WardrobeCategory {
     AURAS("Auras", "grid", "Search auras..."),
     HEADWEAR("Headwear", "account", "Search headwear..."),
     OUTFITS("Bodywear", "shirt", "Search bodywear..."),
+    NAMETAGS("Nametags", "account", "Search nametags..."),
     PETS("Pets", "account", "Search pets..."),
     EMOTES("Emotes", "replay", "Search emotes..."),
     BACKPACKS("Backpacks", "backpack", "Search backpacks...");

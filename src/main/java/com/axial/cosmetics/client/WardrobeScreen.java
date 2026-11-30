@@ -292,8 +292,15 @@ public final class WardrobeScreen extends Screen {
     }
 
     private void drawAccessory(DrawContext c,WardrobeAccessory accessory,Rect r){
+        if(accessory.slots.contains(com.axial.cosmetics.data.CosmeticSlot.NAMETAG)) {
+            drawNametag(c,r);return;
+        }
         int size=Math.max(1,Math.min(r.width(),r.height()));
         c.drawTexture(RenderPipelines.GUI_TEXTURED,accessory.preview(),r.x()+(r.width()-size)/2,r.y()+(r.height()-size)/2,0,0,size,size,accessory.previewSize,accessory.previewSize,accessory.previewSize,accessory.previewSize,tint(0xFFFFFFFF));
+    }
+    private void drawNametag(DrawContext c,Rect r) {
+        var name=NametagCosmetics.append(net.minecraft.text.Text.literal("Player"));
+        c.drawTextWithShadow(textRenderer,name,r.x()+(r.width()-textRenderer.getWidth(name))/2,r.y()+(r.height()-9)/2,tint(0xFFFFFFFF));
     }
     private void drawAura(DrawContext c,WardrobeAura aura,Rect bounds) {
         int frame=(int)((System.currentTimeMillis()%6000)*64/6000);
@@ -309,6 +316,9 @@ public final class WardrobeScreen extends Screen {
     }
 
     private void drawModel(DrawContext c,WardrobeItem item,Rect bounds,float yaw,boolean card) {
+        if(item!=null&&item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.NAMETAG)) {
+            drawNametag(c,bounds);return;
+        }
         boolean emote=item!=null&&item.emote()!=null;
         var skin=card||emote?WardrobePreviewState.CARD_SKIN:client.player==null?menuSkin:client.player.getSkin();
         if(skin==null||(card&&item==null))return;

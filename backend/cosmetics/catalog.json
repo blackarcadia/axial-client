@@ -228,5 +228,10 @@
     "name": "White Ghost",
     "image": "white_ghost.png",
     "category": "Pets"
+  },
+  "christmas_tree": {
+    "name": "Christmas Tree",
+    "image": "christmas_tree.png",
+    "category": "Nametags"
   }
 }

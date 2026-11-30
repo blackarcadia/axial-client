@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "axial_cosmetics:nametags/christmas_tree.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue100"
+      ]
+    }
+  ]
+}

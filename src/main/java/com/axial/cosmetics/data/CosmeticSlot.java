@@ -8,5 +8,6 @@ public enum CosmeticSlot {
     LEGS,
     BOOTS,
     PET,
-    BACKPACK
+    BACKPACK,
+    NAMETAG
 }
