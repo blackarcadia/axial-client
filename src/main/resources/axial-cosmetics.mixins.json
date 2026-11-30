@@ -141,7 +141,8 @@
     "EmoteCatalogNameMixin",
     "TitleScreenMenuLayoutMixin",
     "ChatHudWaypointMixin",
-    "ChatScreenWaypointMixin"
+    "ChatScreenWaypointMixin",
+    "AdventMenuButtonMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -6,6 +6,8 @@ final class AdminDashboard {
         'overview'=>['Overview','Your client, at a glance.','grid'],
         'cosmetics'=>['Cosmetics','Manage a player’s wardrobe access.','spark'],
         'codes'=>['Unlock codes','Private codes. New additions to their wardrobe.','spark'],
+        'advent'=>['Advent calendar','Configure the twelve developer-test gifts.','spark'],
+        'developers'=>['Developers','Assign developer-only client features by Minecraft UUID.','users'],
         'players'=>['Players','Find players and open their cosmetic grants.','users'],
         'feedback'=>['Feedback','Review ideas and bugs from your community.','message'],
         'polls'=>['Polls','Ask your community. See what matters to them.','chart'],
@@ -21,6 +23,8 @@ final class AdminDashboard {
             'polls'=>(int)self::query($db,'SELECT COUNT(*) FROM polls WHERE closed=0 AND closes_at>?',[time()])->fetchColumn(),
             'cosmetics'=>count($catalog),
         ]];
+        if($page==='advent'){require_once __DIR__.'/AdventCalendar.php';$data['advent']=AdventCalendar::settings($db);}
+        if($page==='developers'){require_once __DIR__.'/DeveloperRoles.php';DeveloperRoles::migrate($db);$data['developers']=DeveloperRoles::members($db);}
         if($page==='codes'){require_once __DIR__.'/RedeemCodes.php';RedeemCodes::migrate($db);$data['codes']=RedeemCodes::listing($db);}
         if($page==='overview'){
             $data['recentFeedback']=$db->query('SELECT id,username,category,kind,status,created_at FROM feedback ORDER BY id DESC LIMIT 5')->fetchAll(PDO::FETCH_ASSOC);

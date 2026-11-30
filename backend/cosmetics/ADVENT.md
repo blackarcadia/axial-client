@@ -1,0 +1,40 @@
+# 12 Days of Axial — developer preview
+
+The calendar covers 14–25 December. A gift icon on the title and pause screens
+opens its own charcoal panel, with no scenic background. It is absent from the
+mod menu, quick bar and settings. Entry, rendering, interaction and claims all
+require a VPS developer role. Revocation closes an open calendar on the next tick.
+
+## Setup on the VPS
+
+1. Open `/admin?page=developers`, paste a full Minecraft UUID and grant access.
+   Clients refresh the role within 60 seconds. Revoke access from the same page.
+2. Open `/admin?page=advent` and choose all twelve real cosmetic rewards. Nothing
+   is granted for an unconfigured day. Reward settings are kept in SQLite.
+3. Ship the updated client, then use the gift icon. All test dates are unlocked
+   for developers; a real claim persists once per account/day/season and grants
+   the configured cosmetic. Existing receipts retain their original cosmetic
+   even if a day is reconfigured. The separate **Preview opening** button lets
+   developers replay the visual/audio sequence without granting anything.
+
+The current season is `2026-dev`. Public access is deliberately disabled in both
+the client and authenticated backend. This is not a public event rollout. Rewards
+have not been selected by default. `advent.json` defines the date schedule and
+preview mode; public access cannot be enabled by changing this file alone.
+
+The server uses the existing verified Minecraft session API. Status and claims
+are `/v1/feedback/advent_status` and `/v1/feedback/advent_claim`. The latter accepts
+an integer `day`; the account comes only from the authenticated session. SQLite
+serializes claims and role revocation, keeps unique receipts, and exposes awards
+through `effective_grants`. Retries return the original receipt. Existing grant,
+PayNow and redemption records are preserved. Dates use UTC.
+
+The present shakes and its lid lifts before the reward card and existing redeem
+unlock stamp appear. Original synthesized paper rustle/tear and chime sounds are
+routed through Minecraft's UI sound category and master volume. Regenerate with
+`python3 tools/GenerateAdventSounds.py` (NumPy and ffmpeg with Vorbis required).
+
+Backend tests cover developer access, forged account IDs, dates, configuration,
+real cosmetic grants and duplicate claims. Client tests cover reveal ordering,
+packaged audio, live role guards and existing wardrobe flows. Live in-game visual
+and audio review remains to be done by an assigned developer.

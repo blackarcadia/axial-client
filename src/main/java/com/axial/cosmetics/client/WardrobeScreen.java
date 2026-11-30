@@ -44,7 +44,7 @@ public final class WardrobeScreen extends Screen {
     private net.minecraft.entity.player.SkinTextures menuSkin;
     private boolean skinRequested;
     private final java.util.List<CosmeticCard> cards=new java.util.ArrayList<>();
-    private WardrobeScreen(Screen parent) { super(text("Wardrobe")); this.parent = parent; }
+    WardrobeScreen(Screen parent) { super(text("Wardrobe")); this.parent = parent; }
 
     public static boolean open(Screen parent) {
         if (!WardrobeAccess.allowed()) return false;

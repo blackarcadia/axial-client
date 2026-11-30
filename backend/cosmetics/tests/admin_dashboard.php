@@ -10,6 +10,7 @@ $checks=0;
 function check(bool $value,string $message): void{global $checks;$checks++;if(!$value)throw new RuntimeException($message);}
 $catalog=json_decode(file_get_contents(dirname(__DIR__).'/catalog.json'),true,32,JSON_THROW_ON_ERROR);
 for($i=1;$i<=61;$i++){$q=$db->prepare('INSERT INTO players VALUES(?,?)');$q->execute(['00000000-0000-4000-8000-'.sprintf('%012d',$i),time()-$i*60]);}
+require_once dirname(__DIR__).'/DeveloperRoles.php';DeveloperRoles::migrate($db);DeveloperRoles::set($db,'00000000-0000-4000-8000-000000000001',true);
 $uuid='00000000-0000-4000-8000-000000000001';$db->prepare('INSERT INTO grants VALUES(?,?)')->execute([$uuid,'staff']);
 for($i=1;$i<=43;$i++){$q=$db->prepare('INSERT INTO feedback(uuid,username,message,request_id,created_at,status,category,kind) VALUES(?,?,?,?,?,?,?,?)');$q->execute([$uuid,'TestPlayer','<script>alert(1)</script> A test idea with a long paragraph and a link-shaped string.','test-'.$i,time()-$i*60,$i%3?'pending':'approved',$i%2?'prisons':'client',$i%2?'suggestion':'bug']);}
 $open=Polls::create($db,'What should we add next?',['More mining features','More cosmetics','Better quality of life'],24,'hours');
@@ -33,6 +34,8 @@ foreach(AdminDashboard::PAGES as $page=>$meta){
     check(substr_count($html,'aria-current="page"')===1,'Only current nav item is active: '.$page);
     check(str_contains($html,'name="csrf"'),'CSRF tokens remain in forms: '.$page);
     check(!str_contains($html,'<script>'),'No script or unescaped feedback: '.$page);
+    if($page==='developers'){check(str_contains($html,'developer_grant')&&str_contains($html,'developer_revoke'),'Developer assignment and revocation forms are available');check(str_contains($html,$uuid),'Assigned developer is listed');}
+    if($page==='advent')check(substr_count($html,'name="rewards[]"')===12,'All twelve real rewards can be configured');
     if($page==='feedback')check(str_contains($html,'&lt;script&gt;alert(1)&lt;/script&gt;'),'Feedback is escaped');
     if($page==='payments')check(!str_contains($html,'value="test-secret"'),'No signing secret output');
     if($out)file_put_contents($out.'/'.$page.'.html',$html);

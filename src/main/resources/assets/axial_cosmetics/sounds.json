@@ -13,5 +13,29 @@
         "stream": true
       }
     ]
+  },
+  "advent.opening": {
+    "sounds": [
+      {
+        "name": "axial_cosmetics:advent/opening",
+        "stream": false
+      }
+    ]
+  },
+  "advent.reveal": {
+    "sounds": [
+      {
+        "name": "axial_cosmetics:advent/reveal",
+        "stream": false
+      }
+    ]
+  },
+  "advent.select": {
+    "sounds": [
+      {
+        "name": "axial_cosmetics:advent/select",
+        "stream": false
+      }
+    ]
   }
 }

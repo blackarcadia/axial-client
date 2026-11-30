@@ -1,0 +1,4 @@
+<section class="panel"><div class="panel-heading"><div><h2>12 Days of Axial</h2><p>14–25 December. Currently restricted to developer accounts. Test dates are unlocked; claims grant real cosmetics. Existing claims cannot be claimed again.</p></div></div>
+<form method="post"><?php admin_csrf()?><input type="hidden" name="action" value="advent_configure"><div class="form-grid">
+<?php for($day=1;$day<=12;$day++):?><label>Day <?=$day?> · <?=$day+13?> December<select required name="rewards[]"><option value="">Choose a cosmetic</option><?php foreach($catalog as $id=>$cosmetic):?><option value="<?=h($id)?>" <?=($dashboard['advent']['days'][$day-1]??'')===$id?'selected':''?>><?=h($cosmetic['name'].' · '.($cosmetic['category']??'Cosmetics'))?></option><?php endforeach?></select></label><?php endfor?>
+</div><button class="primary">Save twelve rewards</button></form></section>

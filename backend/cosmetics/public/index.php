@@ -93,6 +93,21 @@ try {
         } elseif(!empty($_SESSION['admin'])) {
             $_SESSION['last']=time();
             if($action==='logout'){$_SESSION=[];session_destroy();header('Location: /admin',true,303);exit;}
+            if($action==='advent_configure') {
+                require_once dirname(__DIR__).'/AdventCalendar.php';
+                try {if(!is_array($_POST['rewards']??null))throw new FeedbackError('Choose twelve rewards.',400);AdventCalendar::configure($db,$catalog,$_POST['rewards']);}
+                catch(FeedbackError $ex){reply(['error'=>$ex->getMessage()],$ex->status);}
+                $_SESSION['notice']='Calendar rewards saved. Developer-only access remains enabled.';
+                header('Location: /admin?page=advent',true,303);exit;
+            }
+            if($action==='developer_grant'||$action==='developer_revoke') {
+                try {
+                    if(!is_string($_POST['uuid']??null))throw new InvalidArgumentException('Use a full Minecraft UUID');
+                    DeveloperRoles::set($db,trim($_POST['uuid']),$action==='developer_grant');
+                }catch(InvalidArgumentException $ex){reply(['error'=>$ex->getMessage()],400);}
+                $_SESSION['notice']=$action==='developer_grant'?'Developer access granted. Client updates within 60 seconds.':'Developer access revoked.';
+                header('Location: /admin?page=developers',true,303);exit;
+            }
             if($action==='code_create'||$action==='code_disable') {
                 RedeemCodes::migrate($db);
                 try {
