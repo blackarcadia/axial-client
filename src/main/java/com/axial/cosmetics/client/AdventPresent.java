@@ -1,0 +1,29 @@
+package com.axial.cosmetics.client;
+
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Identifier;
+import static com.axial.cosmetics.client.ModMenuUi.tint;
+
+/** Matched transparent box/lid sprites: the box stays put while the lid flies away. */
+final class AdventPresent {
+    static final Identifier TEXTURE=Identifier.of("axial_cosmetics","textures/gui/advent/present_layers.png");
+    static final int TEXTURE_WIDTH=1855,TEXTURE_HEIGHT=848,SPLIT=928;
+    private AdventPresent() {}
+    static void draw(DrawContext c,int x,int y,int height,float open){
+        int width=Math.round(height*SPLIT/(float)TEXTURE_HEIGHT);
+        layer(c,0,x-width/2,y-height/2,width,height,0xFFFFFFFF);
+        float alpha=AdventMotion.lidOpacity(open);
+        if(alpha<=0)return;
+        c.getMatrices().pushMatrix();
+        try {
+            c.getMatrices().translate(x+AdventMotion.lidDrift(open)*height,y-height*.25f+height*.035f+AdventMotion.lidRise(open)*height);
+            c.getMatrices().rotate(AdventMotion.lidRotation(open));
+            layer(c,1,-width/2,-Math.round(height*.25f),width,height,(Math.round(alpha*255)<<24)|0xFFFFFF);
+        }finally{c.getMatrices().popMatrix();}
+    }
+    private static void layer(DrawContext c,int part,int x,int y,int w,int h,int color){
+        c.drawTexture(RenderPipelines.GUI_TEXTURED,TEXTURE,x,y,part==0?0:SPLIT,0,w,h,
+                part==0?SPLIT:TEXTURE_WIDTH-SPLIT,TEXTURE_HEIGHT,TEXTURE_WIDTH,TEXTURE_HEIGHT,tint(color));
+    }
+}

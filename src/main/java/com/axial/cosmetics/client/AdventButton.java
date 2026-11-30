@@ -12,6 +12,6 @@ public final class AdventButton extends ClickableWidget {
     private void open(){if(DeveloperAccess.allowed()){var c=MinecraftClient.getInstance();c.setScreen(new AdventCalendarScreen(c.currentScreen));}}
     @Override public void onClick(Click click,boolean twice){if(click.button()==0)open();}
     @Override public boolean keyPressed(KeyInput key){if(active&&isFocused()&&(key.key()==257||key.key()==32||key.key()==335)){open();return true;}return super.keyPressed(key);}
-    @Override protected void renderWidget(DrawContext c,int mx,int my,float delta){float t=(float)hover.toward(isHovered()||isFocused()?1:0);ModMenuUi.rounded(c,getX(),getY(),width,height,ModMenuUi.mixColor(0xFF211B2A,0xFF4A315F,t));AdventCalendarScreen.gift(c,getX()+13,getY()+15,15,0);}
+    @Override protected void renderWidget(DrawContext c,int mx,int my,float delta){float t=(float)hover.toward(isHovered()||isFocused()?1:0);ModMenuUi.rounded(c,getX(),getY(),width,height,ModMenuUi.mixColor(0xFF173126,0xFF6D2B27,t));AdventCalendarScreen.gift(c,getX()+13,getY()+13,23,0);}
     @Override protected void appendClickableNarrations(NarrationMessageBuilder b){appendDefaultNarrations(b);}
 }

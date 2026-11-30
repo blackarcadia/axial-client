@@ -1,7 +1,7 @@
 # 12 Days of Axial — developer preview
 
 The calendar covers 14–25 December. A gift icon on the title and pause screens
-opens its own charcoal panel, with no scenic background. It is absent from the
+opens its own evergreen panel, with no scenic background. It is absent from the
 mod menu, quick bar and settings. Entry, rendering, interaction and claims all
 require a VPS developer role. Revocation closes an open calendar on the next tick.
 
@@ -29,7 +29,10 @@ serializes claims and role revocation, keeps unique receipts, and exposes awards
 through `effective_grants`. Retries return the original receipt. Existing grant,
 PayNow and redemption records are preserved. Dates use UTC.
 
-The present shakes and its lid lifts before the reward card and existing redeem
+The calendar uses the supplied red-and-gold gift artwork, layered into a box and
+bow-topped lid. Evergreen cards, burgundy selections, cream type and gold accents
+provide a Christmas theme without a scenic background. The present shakes and
+its lid launches upward, drifts sideways and spins away before the reward card and existing redeem
 unlock stamp appear. Original synthesized paper rustle/tear and chime sounds are
 routed through Minecraft's UI sound category and master volume. Regenerate with
 `python3 tools/GenerateAdventSounds.py` (NumPy and ffmpeg with Vorbis required).

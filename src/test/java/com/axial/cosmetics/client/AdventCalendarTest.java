@@ -8,7 +8,16 @@ class AdventCalendarTest {
     @Test void openingCompletesBeforeTheUnlockStampAndNeverOvershoots() {
         assertEquals(0,AdventMotion.lid(0));assertEquals(0,AdventMotion.lid(.55));
         for(int i=0;i<=420;i++){double time=i/100.0;assertTrue(AdventMotion.lid(time)>=0&&AdventMotion.lid(time)<=1);assertTrue(Float.isFinite(AdventMotion.shake(time)));}
-        assertEquals(1,AdventMotion.lid(AdventMotion.REVEAL));assertFalse(AdventMotion.finished(AdventMotion.REVEAL));assertTrue(AdventMotion.finished(4.21));
+        assertEquals(1,AdventMotion.lid(AdventMotion.REVEAL));assertFalse(AdventMotion.finished(AdventMotion.REVEAL));assertTrue(AdventMotion.finished(AdventMotion.REVEAL+2.86));
+    }
+    @Test void lidFliesOffIndependentlyAndTheLayerSheetHasRealTransparency() throws Exception {
+        assertEquals(0,AdventMotion.lidRise(0),.00001f);assertEquals(0,AdventMotion.lidRotation(0),.00001f);assertEquals(1,AdventMotion.lidOpacity(0));
+        assertTrue(AdventMotion.lidRise(1)<-1.8f);assertTrue(AdventMotion.lidDrift(1)>.8f);assertTrue(Math.abs(AdventMotion.lidRotation(1))>1.4f);assertEquals(0,AdventMotion.lidOpacity(1));
+        try(var stream=getClass().getResourceAsStream("/assets/axial_cosmetics/textures/gui/advent/present_layers.png")) {
+            assertNotNull(stream);var image=javax.imageio.ImageIO.read(stream);assertEquals(AdventPresent.TEXTURE_WIDTH,image.getWidth());assertEquals(AdventPresent.TEXTURE_HEIGHT,image.getHeight());assertTrue(image.getColorModel().hasAlpha());
+            assertTrue((image.getRGB(0,0)>>>24)<16);assertTrue((image.getRGB(AdventPresent.SPLIT,0)>>>24)<16);
+            for(int part=0;part<2;part++){int pixels=0;for(int y=0;y<image.getHeight();y+=8)for(int x=part*AdventPresent.SPLIT;x<Math.min((part+1)*AdventPresent.SPLIT,image.getWidth());x+=8)if((image.getRGB(x,y)>>>24)>128)pixels++;assertTrue(pixels>300,"Each animation layer needs artwork");}
+        }
     }
     @Test void shippedEntrypointsAndLiveScreenRecheckDeveloperAccess() throws Exception {
         try(var jar=new JarFile(Path.of(System.getProperty("axial.test.modJar")).toFile())) {
