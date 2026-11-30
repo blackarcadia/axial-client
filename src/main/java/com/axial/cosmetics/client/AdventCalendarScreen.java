@@ -12,6 +12,10 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private final MenuAnimation opening=new MenuAnimation();
     private final long backgroundStarted=System.nanoTime();
     private final UiMotion[] doors=new UiMotion[12];
+    private final float[] doorOffsets=new float[12];
+    private final UiMotion claimHover=new UiMotion(0),previewHover=new UiMotion(0),claimProgress=new UiMotion(0);
+    private long gridStarted=System.nanoTime(),selectionStarted=System.nanoTime();
+    private int previousSelected=1;
     private final java.util.UUID account;
     private AdventService.Status status;
     private boolean loading,busy,preview,revealSound;
@@ -22,7 +26,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private WardrobeScreen cards;
     private static final int GOLD=0xFFE4BF72,CREAM=0xFFFFF1D6,SOFT=0xFFBEBFA9,FIR=0xFF10251F;
     private static final Rect CLAIM=new Rect(440,277,177,29),PREVIEW=new Rect(440,315,177,22),CLOSE=new Rect(607,12,22,22);
-    public AdventCalendarScreen(Screen parent){super("12 Days of Axial",parent);account=net.minecraft.client.MinecraftClient.getInstance().getSession().getUuidOrNull();for(int i=0;i<12;i++)doors[i]=new UiMotion(0);}
+    public AdventCalendarScreen(Screen parent){super("12 Days of Axial",parent);account=net.minecraft.client.MinecraftClient.getInstance().getSession().getUuidOrNull();for(int i=0;i<12;i++)doors[i]=new UiMotion(0,14,System::nanoTime);}
     @Override protected void init(){clearChildren();cards=new WardrobeScreen(this);load();}
     private void load(){
         if(loading||!DeveloperAccess.allowed())return;loading=true;error="";
@@ -49,32 +53,39 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private void start(WardrobeItem item,boolean demonstration){reward=item;preview=demonstration;revealedAt=System.nanoTime();revealSound=false;AdventSounds.play("opening");}
     @Override public void tick(){
         if(!DeveloperAccess.allowed()||!sameAccount()){client.setScreen(parent);return;}
-        if(reward!=null){double t=elapsed();if(t>=AdventMotion.REVEAL&&!revealSound){revealSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;if(!preview)load();}}
+        if(opening.finished()){client.setScreen(parent);return;}
+        if(reward!=null){double t=elapsed();if(t>=AdventMotion.REVEAL&&!revealSound){revealSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;gridStarted=selectionStarted=System.nanoTime();previousSelected=selected;if(!preview)load();}}
     }
     private double elapsed(){return (System.nanoTime()-revealedAt)/1_000_000_000.0;}
     @Override public void renderBackground(DrawContext c,int mx,int my,float delta){
         if(DeveloperAccess.allowed())AdventBackdrop.render(c,width,height,(System.nanoTime()-backgroundStarted)/1_000_000_000.0);
     }
     @Override public boolean shouldPause(){return false;}
-    @Override public void close(){if(!busy&&reward==null)super.close();}
+    @Override public void close(){if(!busy&&reward==null)opening.close();}
+    private void select(int day){
+        day=Math.clamp(day,1,12);if(day==selected)return;
+        previousSelected=selected;selected=day;selectionStarted=System.nanoTime();AdventSounds.play("select");
+    }
+    private boolean hitDoor(int day,double x,double y){var r=door(day);float offset=doorOffsets[day-1];return x>=r.x()&&x<r.right()&&y>=r.y()+offset&&y<r.bottom()+offset;}
     private Rect door(int day){return new Rect(20+(day-1)%4*101,93+(day-1)/4*86,94,78);}
     @Override public boolean mouseClicked(Click click,boolean twice){
-        if(!DeveloperAccess.allowed()||busy||reward!=null)return true;
+        if(!DeveloperAccess.allowed()||busy||reward!=null||opening.closing())return true;
         double x=(click.x()-ox)/scale,y=(click.y()-oy)/scale;if(click.button()!=0)return false;
         if(hit(CLOSE,x,y)){close();return true;}
-        for(int i=1;i<=12;i++)if(hit(door(i),x,y)){selected=i;AdventSounds.play("select");return true;}
+        for(int i=1;i<=12;i++)if(hitDoor(i,x,y)){select(i);return true;}
         if(hit(CLAIM,x,y)){if(error.isEmpty())claim();else load();return true;}
         if(hit(PREVIEW,x,y)){start(WardrobeItem.of(WardrobeAccessory.WHITE_GHOST),true);return true;}
         return false;
     }
     private static boolean hit(Rect r,double x,double y){return x>=r.x()&&x<r.right()&&y>=r.y()&&y<r.bottom();}
-    @Override public boolean keyPressed(KeyInput key){if(busy||reward!=null)return true;if(key.key()==257||key.key()==335){claim();return true;}if(key.key()==265){selected=Math.max(1,selected-4);return true;}if(key.key()==264){selected=Math.min(12,selected+4);return true;}if(key.key()==263){selected=Math.max(1,selected-1);return true;}if(key.key()==262){selected=Math.min(12,selected+1);return true;}return super.keyPressed(key);}
+    @Override public boolean keyPressed(KeyInput key){if(busy||reward!=null||opening.closing())return true;if(key.key()==257||key.key()==335){claim();return true;}if(key.key()==265){select(selected-4);return true;}if(key.key()==264){select(selected+4);return true;}if(key.key()==263){select(selected-1);return true;}if(key.key()==262){select(selected+1);return true;}return super.keyPressed(key);}
     @Override public void render(DrawContext c,int mx,int my,float delta){
         if(!DeveloperAccess.allowed()||!sameAccount())return;
         scale=Math.min(1,Math.min((width-16)/640f,(height-16)/400f));ox=(width-640*scale)/2;oy=(height-400*scale)/2;
-        c.getMatrices().pushMatrix();float previous=opacity(opening.progress());
+        c.getMatrices().pushMatrix();float panelAlpha=opening.progress(),previous=opacity(panelAlpha);
+        oy+=(1-panelAlpha)*12*scale;
         try{
-            c.getMatrices().translate(ox,oy+(1-opening.progress())*12*scale);c.getMatrices().scale(scale,scale);
+            c.getMatrices().translate(ox,oy);c.getMatrices().scale(scale,scale);
             frame(c,new Rect(0,0,640,400),0xFF90733F,0xFE101D19);
             frame(c,new Rect(5,5,630,390),0xFF2A4134,0xFE101D19);
             c.fill(20,83,620,84,0xFF6B5837);
@@ -84,34 +95,67 @@ public final class AdventCalendarScreen extends NavigationScreen {
             text(c,"DEVELOPER PREVIEW",440,38,GOLD,.8f,180,true);
             if(reward!=null){renderGift(c);return;}
             int claimed=status==null?0:status.claimed().size();text(c,claimed+" / 12 REWARDS CLAIMED",440,63,SOFT,.7f,180,false);
+            float progress=(float)claimProgress.toward(claimed/12.0);
+            c.fill(440,78,617,80,tint(0xFF2A4134));c.fill(440,78,440+Math.round(progress*177),80,tint(GOLD));
             double mouseX=(mx-ox)/scale,mouseY=(my-oy)/scale;
-            for(int i=1;i<=12;i++){
-                Rect r=door(i);boolean done=status!=null&&status.claimed().contains(i),available=status!=null&&i<=status.available();
-                float hover=(float)doors[i-1].toward(hit(r,mouseX,mouseY)||i==selected?1:0);
-                int lift=Math.round(hover*3);int border=i==12?GOLD:mixColor(0xFF385244,GOLD,hover);
-                Rect tile=new Rect(r.x(),r.y()-lift,r.width(),r.height());
-                frame(c,tile,border,mixColor(done?0xFF18392C:FIR,0xFF4D2426,hover));
-                text(c,"DAY "+i,r.x()+8,r.y()+7-lift,done?SOFT:CREAM,.8f,80,true);
-                if(done)text(c,"✓",r.right()-17,r.y()+7-lift,0xFFA9D5AB,.8f,12,true);
-                gift(c,r.x()+r.width()/2,r.y()+40-lift,38,done?1:0);
-                if(!done&&!available)text(c,"LOCKED",r.x()+29,r.y()+42-lift,CREAM,.6f,60,true);
-                if(!done&&available&&i==selected)text(c,"READY",r.right()-32,r.y()+9-lift,GOLD,.55f,29,true);
-                text(c,(i+13)+" DEC"+(i==12?" · FINALE":""),r.x()+8,r.bottom()-13-lift,i==12?GOLD:SOFT,.6f,83,false);
-            }
+            double seconds=(System.nanoTime()-backgroundStarted)/1_000_000_000.0;
+            for(int i=1;i<=12;i++)renderDoor(c,i,mouseX,mouseY,seconds,panelAlpha);
             frame(c,new Rect(439,92,179,177),0xFF3D5140,0xFF14271F);
-            text(c,"DAY "+selected+"’S SURPRISE",450,103,GOLD,.85f,165,true);
-            gift(c,528,172,102,status!=null&&status.claimed().contains(selected)?1:0);
-            String id=status==null?"":status.rewards().get(selected-1);var item=WardrobeItem.fromId(id);
-            text(c,item==null?"A festive surprise":item.label(),449,232,CREAM,.95f,165,true);
-            text(c,item==null?"Reward not configured yet.":"A new addition to your wardrobe.",449,251,SOFT,.6f,165,false);
-            frame(c,CLAIM,canClaim()?GOLD:0xFF415345,canClaim()?0xFF97312C:0xFF172B22);
+            float blend=AdventMotion.detail((System.nanoTime()-selectionStarted)/1_000_000_000.0);
+            if(previousSelected!=selected&&blend<1)renderDetails(c,previousSelected,1-blend,-8*blend,panelAlpha,seconds);
+            renderDetails(c,selected,blend,8*(1-blend),panelAlpha,seconds);
+            float claimGlow=(float)claimHover.toward(canClaim()&&hit(CLAIM,mouseX,mouseY)?1:0);
+            float previewGlow=(float)previewHover.toward(hit(PREVIEW,mouseX,mouseY)?1:0);
+            frame(c,CLAIM,canClaim()?mixColor(GOLD,CREAM,claimGlow):0xFF415345,canClaim()?mixColor(0xFF97312C,0xFFBB4638,claimGlow):0xFF172B22);
             String label=busy?"CLAIMING…":loading?"LOADING…":!error.isEmpty()?"RETRY":status!=null&&status.claimed().contains(selected)?"CLAIMED":canClaim()?"CLAIM REWARD":"NOT AVAILABLE";
             text(c,label,CLAIM.x()+10,CLAIM.y()+10,canClaim()?CREAM:SOFT,.8f,158,true);
-            frame(c,PREVIEW,0xFF415345,0xFF172B22);text(c,"Preview opening · no grant",448,322,SOFT,.65f,163,false);
+            frame(c,PREVIEW,mixColor(0xFF415345,GOLD,previewGlow),mixColor(0xFF172B22,0xFF284736,previewGlow));text(c,"Preview opening · no grant",448,322,SOFT,.65f,163,false);
             if(status!=null&&!status.preview()&&status.nextUnlock()>0){long left=Math.max(0,status.nextUnlock()-status.serverTime()-(System.nanoTime()-receivedAt)/1_000_000_000L);text(c,String.format(java.util.Locale.ROOT,"Next door in %02d:%02d:%02d",left/3600,(left/60)%60,left%60),440,344,SOFT,.65f,177,false);}
             text(c,status!=null&&status.preview()?"Test dates unlocked. Claims grant real configured rewards.":"Earlier doors remain available until the event ends.",20,357,SOFT,.75f,600,false);
             text(c,error.isEmpty()?"Developer accounts only · 12 gifts, finishing on Christmas Day.":error,20,379,error.isEmpty()?SOFT:RED,.65f,600,false);
         }finally{opacity(previous);c.getMatrices().popMatrix();}
+    }
+    private void renderDoor(DrawContext c,int day,double mx,double my,double seconds,float panelAlpha){
+        var r=door(day);boolean done=status!=null&&status.claimed().contains(day),available=status!=null&&day<=status.available();
+        float hover=(float)doors[day-1].toward(hit(r,mx,my)||hitDoor(day,mx,my)||day==selected?1:0);
+        float enter=AdventMotion.doorAppear(day,(System.nanoTime()-gridStarted)/1_000_000_000.0);
+        float offset=(1-enter)*16-hover*4;doorOffsets[day-1]=offset;
+        c.getMatrices().pushMatrix();float old=opacity(panelAlpha*enter);
+        try{
+            c.getMatrices().translate(0,offset);
+            frame(c,r,day==12?GOLD:mixColor(0xFF385244,GOLD,hover),mixColor(done?0xFF18392C:FIR,0xFF4D2426,hover));
+            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,done?0:AdventMotion.bob(seconds,day)*(hover*.6f+.4f));gift(c,r.x()+r.width()/2,r.y()+40,38,done?1:0);}finally{c.getMatrices().popMatrix();}
+            if(done)text(c,"✓",r.right()-17,r.y()+7,0xFFA9D5AB,.8f,12,true);
+            if(!done&&!available)text(c,"LOCKED",r.x()+29,r.y()+42,CREAM,.6f,60,true);
+            if(!done&&available&&day==selected)text(c,"READY",r.right()-32,r.y()+9,GOLD,.55f,29,true);
+            text(c,(day+13)+" DEC"+(day==12?" · FINALE":""),r.x()+8,r.bottom()-13,day==12?GOLD:SOFT,.6f,83,false);
+            ribbon(c,r,day,hover);
+        }finally{opacity(old);c.getMatrices().popMatrix();}
+    }
+    private void ribbon(DrawContext c,Rect r,int day,float hover){
+        c.enableScissor(r.x()+1,r.y()+1,r.right()-1,r.bottom()-1);
+        c.getMatrices().pushMatrix();
+        try{
+            c.getMatrices().translate(r.x()+20,r.y()+20);c.getMatrices().rotate(-(float)Math.PI/4);
+            c.fill(-48,-6,48,9,tint(0x50000000));
+            c.fill(-48,-7,48,7,tint(day==12?GOLD:mixColor(0xFF77372F,0xFFB05B3D,hover)));
+            c.fill(-48,-7,48,-6,tint(day==12?CREAM:0xFFC99561));
+            c.fill(-48,6,48,7,tint(day==12?0xFFA77E39:0xFF543027));
+            var label=UiTypography.text(AdventMotion.dayLabel(day),.65f,true);
+            c.drawText(textRenderer,label,-textRenderer.getWidth(label)/2,-3,tint(day==12?0xFF203326:CREAM),false);
+        }finally{c.getMatrices().popMatrix();c.disableScissor();}
+    }
+    private void renderDetails(DrawContext c,int day,float alpha,float offset,float panelAlpha,double seconds){
+        if(alpha<=0)return;
+        float old=opacity(panelAlpha*alpha);c.getMatrices().pushMatrix();
+        try{
+            c.getMatrices().translate(offset,0);
+            text(c,"DAY "+day+"’S SURPRISE",450,103,GOLD,.85f,165,true);
+            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,AdventMotion.bob(seconds,day));gift(c,528,172,102,status!=null&&status.claimed().contains(day)?1:0);}finally{c.getMatrices().popMatrix();}
+            String id=status==null?"":status.rewards().get(day-1);var item=WardrobeItem.fromId(id);
+            text(c,item==null?"A festive surprise":item.label(),449,232,CREAM,.95f,165,true);
+            text(c,item==null?"Reward not configured yet.":"A new addition to your wardrobe.",449,251,SOFT,.6f,165,false);
+        }finally{c.getMatrices().popMatrix();opacity(old);}
     }
     private void text(DrawContext c,String value,int x,int y,int colour,float size,int max,boolean bold){label(c,textRenderer,value,x,y,colour,size,max,bold);}
     private void renderGift(DrawContext c){
@@ -126,6 +170,8 @@ public final class AdventCalendarScreen extends NavigationScreen {
         try{c.getMatrices().translate(320,211+(1-appear)*28);float s=.8f+.2f*appear;c.getMatrices().scale(s,s);c.getMatrices().translate(-320,-211);cards.drawRewardCard(c,reward,new Rect(245,103,150,205));}finally{c.getMatrices().popMatrix();}
         if(stamp>0){c.getMatrices().pushMatrix();try{c.getMatrices().translate(320+CosmeticUnlockAnimation.shake(reveal),257-(1-stamp)*60);float s=CosmeticUnlockAnimation.stampScale(reveal);c.getMatrices().scale(s,s);c.getMatrices().rotate(-.09f);frame(c,new Rect(-85,-10,170,31),0xFFB6F5C8,0xF0152C21);text(c,preview?"PREVIEW":"UNLOCKED",-69,-1,0xFFB6F5C8,1.35f,150,true);}finally{c.getMatrices().popMatrix();}}
         text(c,preview?"Animation preview — no cosmetic granted":"Added to your wardrobe",204,341,MUTED,.8f,300,false);
+        float fade=CosmeticUnlockAnimation.fade(reveal);
+        if(fade>0)c.fill(12,88,628,350,(Math.round(fade*255)<<24)|0x101D19);
     }
     private static void greenery(DrawContext c,int x,int y){
         c.getMatrices().pushMatrix();

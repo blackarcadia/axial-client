@@ -48,3 +48,9 @@ The main-menu present stays fixed in place. Hovering or keyboard focus smoothly
 extends its green box downward to show “2026 ADVENT CALENDAR” in the custom Axial
 font. The expanded caption is clickable, remains open while hovered, and retracts
 when the pointer leaves. It never appears on the pause screen.
+
+Every door has a clipped diagonal corner ribbon reading `DAY 1` through `DAY 12`
+in the custom font. Doors enter in a short stagger, lift with time-based easing
+and keep their click regions aligned to the visible position. Selected rewards
+crossfade and slide, presents float subtly, progress and buttons ease between
+states, and closing/reward-to-calendar transitions fade smoothly.
