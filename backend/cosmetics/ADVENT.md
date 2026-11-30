@@ -1,7 +1,7 @@
 # 12 Days of Axial — developer preview
 
-The calendar covers 14–25 December. A gift icon on the title and pause screens
-opens its own evergreen panel, with no scenic background. It is absent from the
+The calendar covers 14–25 December. A gift icon on the main title screen
+opens its own evergreen panel, over a solid dark-green background with darker fir silhouettes drifting diagonally upward. It is absent from the
 mod menu, quick bar and settings. Entry, rendering, interaction and claims all
 require a VPS developer role. Revocation closes an open calendar on the next tick.
 
@@ -31,7 +31,9 @@ PayNow and redemption records are preserved. Dates use UTC.
 
 The calendar uses the supplied red-and-gold gift artwork, layered into a box and
 bow-topped lid. Evergreen cards, burgundy selections, cream type and gold accents
-provide a Christmas theme without a scenic background. The present shakes and
+provide a Christmas theme. The full-screen backdrop replaces the normal menu
+panorama and blur with solid dark green and a subtle, seamless thirty-second
+upward-diagonal fir-tree loop. The present shakes and
 its lid launches upward, drifts sideways and spins away before the reward card and existing redeem
 unlock stamp appear. Original synthesized paper rustle/tear and chime sounds are
 routed through Minecraft's UI sound category and master volume. Regenerate with
@@ -41,3 +43,8 @@ Backend tests cover developer access, forged account IDs, dates, configuration,
 real cosmetic grants and duplicate claims. Client tests cover reveal ordering,
 packaged audio, live role guards and existing wardrobe flows. Live in-game visual
 and audio review remains to be done by an assigned developer.
+
+The main-menu present stays fixed in place. Hovering or keyboard focus smoothly
+extends its green box downward to show “2026 ADVENT CALENDAR” in the custom Axial
+font. The expanded caption is clickable, remains open while hovered, and retracts
+when the pointer leaves. It never appears on the pause screen.

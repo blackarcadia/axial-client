@@ -7,9 +7,10 @@ import net.minecraft.client.input.KeyInput;
 import com.axial.cosmetics.client.ModMenuLayout.Rect;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
-/** A developer-gated, background-free calendar with a verified-grant gift reveal. */
+/** A developer-gated Christmas calendar with a verified-grant gift reveal. */
 public final class AdventCalendarScreen extends NavigationScreen {
     private final MenuAnimation opening=new MenuAnimation();
+    private final long backgroundStarted=System.nanoTime();
     private final UiMotion[] doors=new UiMotion[12];
     private final java.util.UUID account;
     private AdventService.Status status;
@@ -51,6 +52,9 @@ public final class AdventCalendarScreen extends NavigationScreen {
         if(reward!=null){double t=elapsed();if(t>=AdventMotion.REVEAL&&!revealSound){revealSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;if(!preview)load();}}
     }
     private double elapsed(){return (System.nanoTime()-revealedAt)/1_000_000_000.0;}
+    @Override public void renderBackground(DrawContext c,int mx,int my,float delta){
+        if(DeveloperAccess.allowed())AdventBackdrop.render(c,width,height,(System.nanoTime()-backgroundStarted)/1_000_000_000.0);
+    }
     @Override public boolean shouldPause(){return false;}
     @Override public void close(){if(!busy&&reward==null)super.close();}
     private Rect door(int day){return new Rect(20+(day-1)%4*101,93+(day-1)/4*86,94,78);}
