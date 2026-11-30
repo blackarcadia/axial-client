@@ -7,18 +7,24 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 
 public final class MenuMusicSoundInstance extends MovingSoundInstance {
-    public MenuMusicSoundInstance() {
-        super(SoundEvent.of(AxialCosmetics.id("menu_music")), SoundCategory.MASTER, SoundInstance.createRandom());
+    static final float ADVENT_VOLUME=.4f;
+    private final boolean advent;
+    public MenuMusicSoundInstance(){this(false);}
+    MenuMusicSoundInstance(boolean advent) {
+        super(SoundEvent.of(AxialCosmetics.id(advent?"advent.music":"menu_music")), SoundCategory.MASTER, SoundInstance.createRandom());
+        this.advent=advent;
         this.repeat = true;
         this.repeatDelay = 0;
         this.relative = true;
         this.attenuationType = AttenuationType.NONE;
-        this.volume = MenuMusicConfig.volume();
+        this.volume = playbackVolume(advent,advent?0:MenuMusicConfig.volume());
         this.pitch = 1.0f;
     }
 
+    static float playbackVolume(boolean advent,float menuVolume){return advent?ADVENT_VOLUME:menuVolume;}
+
     @Override
     public void tick() {
-        this.volume = MenuMusicConfig.volume();
+        this.volume = playbackVolume(advent,advent?0:MenuMusicConfig.volume());
     }
 }

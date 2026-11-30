@@ -54,3 +54,10 @@ in the custom font. Doors enter in a short stagger, lift with time-based easing
 and keep their click regions aligned to the visible position. Selected rewards
 crossfade and slide, presents float subtly, progress and buttons ease between
 states, and closing/reward-to-calendar transitions fade smoothly.
+
+While the calendar is open on the main menu, the normal menu stream stops and
+“Christmas Parade” by Home for the Holidays plays on repeat at 40% track volume
+(respecting Minecraft’s master volume). Leaving the calendar stops the Christmas
+track and restarts the usual custom menu music at its saved volume. Joining a
+world stops both menu tracks. The calendar music does not overwrite the saved
+menu-volume preference. Audio is streamed from the supplied MP3 converted to Ogg.

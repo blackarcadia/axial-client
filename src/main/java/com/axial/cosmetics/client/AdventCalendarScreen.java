@@ -90,8 +90,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
             frame(c,new Rect(5,5,630,390),0xFF2A4134,0xFE101D19);
             c.fill(20,83,620,84,0xFF6B5837);
             greenery(c,470,18);
-            text(c,"AXIAL · CHRISTMAS",20,16,GOLD,.75f,240,true);text(c,"12 DAYS OF AXIAL",20,36,CREAM,1.6f,550,true);
-            text(c,"14–25 DECEMBER · A LITTLE MAGIC, EVERY DAY",21,61,SOFT,.7f,390,false);text(c,"X",613,18,CREAM,1,20,true);
+            text(c,"OPEN A NEW GIFT EVERY DAY UNTIL CHRISTMAS",20,42,CREAM,.9f,410,true);text(c,"X",613,18,CREAM,1,20,true);
             text(c,"DEVELOPER PREVIEW",440,38,GOLD,.8f,180,true);
             if(reward!=null){renderGift(c);return;}
             int claimed=status==null?0:status.claimed().size();text(c,claimed+" / 12 REWARDS CLAIMED",440,63,SOFT,.7f,180,false);
