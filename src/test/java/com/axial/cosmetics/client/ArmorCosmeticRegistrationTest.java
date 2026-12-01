@@ -32,6 +32,7 @@ class ArmorCosmeticRegistrationTest {
                 }
             }
             assertTrue(models.size()>=10,"Expected armor registrations in shipped initializer");
+            assertEquals("geckolib/models/sackofgoodies.geo.json",models.get(314));
             assertEquals("geckolib/models/cowboyboots.geo.json",models.get(311));
             assertEquals("geckolib/models/witchhat.geo.json",models.get(312));
             for(var path:models.values())assertNotNull(jar.getJarEntry("assets/axial_cosmetics/"+path),path);
