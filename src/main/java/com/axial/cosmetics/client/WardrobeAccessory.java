@@ -13,6 +13,7 @@ enum WardrobeAccessory {
     CHRISTMAS_TREE("christmas_tree","Christmas Tree","NAMETAG",CosmeticSlot.NAMETAG),
     GLASSES_3D("3d_glasses","3D Glasses","GLASSES",CosmeticSlot.HEAD),
     KORGIE("korgie","Korgie","SLIPPERS",CosmeticSlot.BOOTS),
+    SACK_OF_PRESENTS("sack_of_presents","Sack Of Presents","BACKPACK",CosmeticSlot.BACKPACK),
     SANTA_HAT("santa_hat","Santa Hat","HAT",CosmeticSlot.HEAD),
     SANTA_BOOTS("santa_boots","Santa Boots","BOOTS",CosmeticSlot.BOOTS),
     COWBOY_HAT("cowboy_hat","Cowboy Hat","HAT",CosmeticSlot.HEAD),

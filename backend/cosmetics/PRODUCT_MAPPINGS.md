@@ -15,6 +15,7 @@ request. Product IDs are strings; preserve all digits when copying them.
 | `631317391518728192` | Blue Slime | `blue_slime` |
 | `631488185716707328` | Santa Hat | `santa_hat` |
 | `631488281200037888` | Santa Boots | `santa_boots` |
+| `631492654898618368` | Sack Of Presents | `sack_of_presents` |
 | `631308677411774464` | UFO | `ufo` |
 | `631291358346219520` | Christmas Tree | `christmas_tree` |
 | `630610059063205888` | White Ghost | `white_ghost` |

@@ -278,5 +278,10 @@
     "name": "Santa Boots",
     "image": "santa_boots.png",
     "category": "Outfits"
+  },
+  "sack_of_presents": {
+    "name": "Sack Of Presents",
+    "image": "sack_of_presents.png",
+    "category": "Backpacks"
   }
 }
