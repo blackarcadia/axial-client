@@ -34,7 +34,7 @@ final class ShoulderPetAnimation {
         }catch(java.io.IOException ex){throw new IllegalStateException("Could not load shoulder pet animation",ex);}
     }
     Set<String> boneNames(){return Collections.unmodifiableSet(bones.keySet());}
-    Pose sample(float seconds) {return sample("slime",seconds);}
+    Pose sample(float seconds) {return sample("body2",seconds);}
     Pose sample(String bone,float seconds) {
         float time=((seconds%duration)+duration)%duration;
         return new Pose(sample(bone,"position",time),sample(bone,"rotation",time),sample(bone,"scale",time));

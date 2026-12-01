@@ -9,6 +9,10 @@ request. Product IDs are strings; preserve all digits when copying them.
 | `631301542175055872` | Arcade | `arcade` |
 | `631301734039293952` | <3 | `heart` |
 | `631301960946946048` | Sherif | `sherif` |
+| `631317156121812992` | Pink Slime | `pink_slime` |
+| `631317252557246464` | Green Slime | `green_slime` |
+| `631317331070427136` | Red Slime | `red_slime` |
+| `631317391518728192` | Blue Slime | `blue_slime` |
 | `631308677411774464` | UFO | `ufo` |
 | `631291358346219520` | Christmas Tree | `christmas_tree` |
 | `630610059063205888` | White Ghost | `white_ghost` |

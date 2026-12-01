@@ -21,6 +21,9 @@ public final class ShoulderPetFeatureRenderer extends FeatureRenderer<PlayerEnti
         super(context);this.accessory=accessory;pet=new PetModel(accessory.id);
         texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");
     }
+    public static ShoulderPetFeatureRenderer greenSlime(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.GREEN_SLIME);}
+    public static ShoulderPetFeatureRenderer redSlime(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.RED_SLIME);}
+    public static ShoulderPetFeatureRenderer blueSlime(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.BLUE_SLIME);}
     public static ShoulderPetFeatureRenderer ghostlyGhost(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.GHOSTLY_GHOST);}
     public static ShoulderPetFeatureRenderer pookles(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.POOKLES);}
     public static ShoulderPetFeatureRenderer ufo(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.UFO);}
@@ -38,8 +41,8 @@ public final class ShoulderPetFeatureRenderer extends FeatureRenderer<PlayerEnti
         FeatureRenderer.render(pet,texture,matrices,commands,light,state,0xFFFFFFFF,0);
     }
     static ModelPart model(){return model("pink_slime");}
-    static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of(id.equals("ufo")?"spinnybottom2":id.equals("white_ghost")?"root":"body",
-            new BedrockCosmeticModel.Anchor("torso",new BedrockCosmeticGeometry.Vec(0,0,0))),switch(id){case "ghostly_ghost"->64;case "pookles"->96;default->32;},(id.equals("ufo")||id.equals("white_ghost"))?32:8);}
+    static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of(id.endsWith("_slime")?"body2":id.equals("ufo")?"spinnybottom2":id.equals("white_ghost")?"root":"body",
+            new BedrockCosmeticModel.Anchor("torso",new BedrockCosmeticGeometry.Vec(0,0,0))),switch(id){case "ghostly_ghost","pink_slime","green_slime","red_slime","blue_slime"->64;case "pookles"->96;default->32;},id.endsWith("_slime")?64:(id.equals("ufo")||id.equals("white_ghost"))?32:8);}
     static Map<String,ModelPart> bones(ModelPart root,String id) {
         var result=new HashMap<String,ModelPart>();result.put("torso",root.getChild("torso"));
         for(var bone:BedrockCosmeticGeometry.load(id))result.put(bone.name(),result.get(bone.parent()==null?"torso":bone.parent()).getChild(bone.name()));

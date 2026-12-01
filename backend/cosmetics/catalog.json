@@ -77,7 +77,7 @@
   },
   "pink_slime": {
     "name": "Pink Slime",
-    "image": "pink_slime.png",
+    "image": "pink_slime_v2.png",
     "category": "Pets"
   },
   "ghostly_ghost": {
@@ -253,5 +253,20 @@
     "name": "Sherif",
     "image": "sherif.png",
     "category": "Nametags"
+  },
+  "green_slime": {
+    "name": "Green Slime",
+    "image": "green_slime_v2.png",
+    "category": "Pets"
+  },
+  "red_slime": {
+    "name": "Red Slime",
+    "image": "red_slime_v2.png",
+    "category": "Pets"
+  },
+  "blue_slime": {
+    "name": "Blue Slime",
+    "image": "blue_slime_v2.png",
+    "category": "Pets"
   }
 }
