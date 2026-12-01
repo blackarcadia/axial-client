@@ -18,6 +18,8 @@ public abstract class ItemModelManagerCustomItemMixin {
     @Unique
     private static final Identifier KROKS_MODEL = Identifier.of("axial_cosmetics", "kroks");
     @Unique
+    private static final Identifier SACKOFGOODIES_MODEL = Identifier.of("axial_cosmetics", "sackofgoodies");
+    @Unique
     private static final Identifier COWBOYBOOTS_MODEL = Identifier.of("axial_cosmetics", "cowboyboots");
     @Unique
     private static final Identifier PUMPKINBOMB_MODEL = Identifier.of("axial_cosmetics", "pumpkinbomb");
@@ -38,6 +40,9 @@ public abstract class ItemModelManagerCustomItemMixin {
     @Unique
     private static final Identifier SOULCOLLECTOR_MODEL =
             Identifier.of("axial_cosmetics", "soulcollector");
+    @Unique
+    private static final Identifier JOLLYCANE_MODEL =
+            Identifier.of("axial_cosmetics", "jollycane");
     @Unique
     private static final Identifier TURKEYBONE_MODEL =
             Identifier.of("axial_cosmetics", "turkeybone");
@@ -103,8 +108,14 @@ public abstract class ItemModelManagerCustomItemMixin {
             if (modelData != null && Float.valueOf(247.0F).equals(modelData.getFloat(0))) {
                 return KROKS_MODEL;
             }
+            if (modelData != null && Float.valueOf(314.0F).equals(modelData.getFloat(0))) {
+                return SACKOFGOODIES_MODEL;
+            }
             if (modelData != null && Float.valueOf(278.0F).equals(modelData.getFloat(0))) {
                 return SOULCOLLECTOR_MODEL;
+            }
+            if (modelData != null && Float.valueOf(315.0F).equals(modelData.getFloat(0))) {
+                return JOLLYCANE_MODEL;
             }
             if (modelData != null && Float.valueOf(313.0F).equals(modelData.getFloat(0))) {
                 return TURKEYBONE_MODEL;

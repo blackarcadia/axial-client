@@ -122,6 +122,8 @@ public class AxialCosmetics implements ClientModInitializer {
 
         ArmorCosmeticRegistry.register(247, EquipmentSlot.FEET,
                 id("geckolib/models/kroks.geo.json"), id("textures/item/kroks.png"));
+        ArmorCosmeticRegistry.register(314, EquipmentSlot.CHEST,
+                id("geckolib/models/sackofgoodies.geo.json"), id("textures/item/sackofgoodies.png"));
 
         ArmorCosmeticRegistry.register(311, EquipmentSlot.FEET,
                 id("geckolib/models/cowboyboots.geo.json"), id("textures/item/cowboyboots.png"));
