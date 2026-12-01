@@ -11,8 +11,11 @@ import net.minecraft.util.math.BlockPos;
 public final class ChatWaypoints {
     private static final Identifier ACTION=Identifier.of("axial_cosmetics","chat_waypoint");
     private static final String NUMBER="([+-]?\\d{1,9}(?:\\.\\d+)?)";
-    private static final String SEP="(?:\\s*,\\s*|\\s+)";
-    private static final Pattern COORDS=Pattern.compile("(?i)(?<![\\w.+-])(?:x\\s*[:=]\\s*)?"+NUMBER+SEP+"(?:y\\s*[:=]\\s*)?"+NUMBER+SEP+"(?:z\\s*[:=]\\s*)?"+NUMBER+"(?![\\w.+-])");
+    private static final String GAP="[ \t]+";
+    private static final String START="(?<![\\w.,+-])",END="(?![\\w.+-]|,[0-9])";
+    private static final Pattern COORDS=Pattern.compile(START+NUMBER+GAP+NUMBER+GAP+NUMBER+END);
+    private static final Pattern BEFORE=Pattern.compile(START+NUMBER+GAP+"$");
+    private static final Pattern AFTER=Pattern.compile("^"+GAP+NUMBER+END);
     private record Span(int start,int end,Style style) {}
     private record Match(int start,int end,BlockPos position) {}
     private ChatWaypoints() {}
@@ -28,6 +31,9 @@ public final class ChatWaypoints {
         message.visit((style,value)->{int start=text.length();text.append(value);spans.add(new Span(start,text.length(),style));return Optional.empty();},Style.EMPTY);
         var matcher=COORDS.matcher(text);var matches=new ArrayList<Match>();
         while(matcher.find()) {
+            // A coordinate is a complete triplet, not three values taken from a longer numeric run.
+            if(BEFORE.matcher(text).region(0,matcher.start()).find()
+                    ||AFTER.matcher(text).region(matcher.end(),text.length()).find())continue;
             var pos=position(matcher.group(1),matcher.group(2),matcher.group(3));
             if(pos==null)continue;
             boolean linked=false;
@@ -44,7 +50,7 @@ public final class ChatWaypoints {
                 if(offset<start)result.append(Text.literal(text.substring(offset,start)).setStyle(span.style));
                 var pos=match.position;
                 var click=new ClickEvent.Custom(ACTION,Optional.of(NbtString.of(pos.getX()+","+pos.getY()+","+pos.getZ())));
-                var style=span.style.withClickEvent(click).withHoverEvent(new HoverEvent.ShowText(Text.literal("Create waypoint at "+pos.getX()+", "+pos.getY()+", "+pos.getZ()))).withUnderline(true);
+                var style=span.style.withClickEvent(click).withHoverEvent(new HoverEvent.ShowText(Text.literal("Create waypoint at "+pos.getX()+", "+pos.getY()+", "+pos.getZ())));
                 result.append(Text.literal(text.substring(start,end)).setStyle(style));offset=end;
             }
             if(offset<span.end)result.append(Text.literal(text.substring(offset,span.end)).setStyle(span.style));
