@@ -26,6 +26,7 @@ public final class WhiteKicksFeatureRenderer extends FeatureRenderer<PlayerEntit
     public static WhiteKicksFeatureRenderer blackSneakers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){
         return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.BLACK_SNEAKERS);
     }
+    public static WhiteKicksFeatureRenderer santaBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.SANTA_BOOTS);}
     private WhiteKicksFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){
         super(context);this.accessory=accessory;
         texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");

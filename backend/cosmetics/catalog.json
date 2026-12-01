@@ -268,5 +268,15 @@
     "name": "Blue Slime",
     "image": "blue_slime_v2.png",
     "category": "Pets"
+  },
+  "santa_hat": {
+    "name": "Santa Hat",
+    "image": "santa_hat.png",
+    "category": "Headwear"
+  },
+  "santa_boots": {
+    "name": "Santa Boots",
+    "image": "santa_boots.png",
+    "category": "Outfits"
   }
 }
