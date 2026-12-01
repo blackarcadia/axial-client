@@ -24,3 +24,7 @@ Expanded pet views now focus slightly higher (1.2 instead of 1.0), with a 2.65
 vertical span to keep animated pet tops in frame while retaining the spaceman's
 full body. Catalogue framing is unchanged. Upload the rebuilt `dist` or
 `output/pet-full-view-store-update.zip`.
+
+The store now uses its own `store/favicon-skull.svg` URL, copied exactly from the
+main page's skull icon, to avoid browsers retaining the older star. The rebuilt
+website `dist` and `output/store-skull-favicon-update.zip` contain the update.

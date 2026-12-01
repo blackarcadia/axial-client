@@ -77,3 +77,9 @@ Gift artwork varies by door: days 3, 6 and 9 use the purple present with a silve
 ribbon; day 12 uses the yellow present with a red ribbon. Remaining days use
 the original red/gold present. Door thumbnails, selected-day previews and the
 opening animation share the same design, including separately animated lids.
+
+The gift sound effects now use the supplied `opensound.mp3` and `shimmer.mp3`,
+converted to stereo Ogg/Vorbis as `advent/opening.ogg` and `advent/reveal.ogg`.
+The gift shakes for 1.34 seconds, allowing the complete 1.332-second opening
+clip to play. Shimmer triggers once as the lid starts lifting, before the reward
+card appears. Both real claims and animation previews use the same timing.

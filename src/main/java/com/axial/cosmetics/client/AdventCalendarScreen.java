@@ -18,7 +18,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private int previousSelected=1;
     private final java.util.UUID account;
     private AdventService.Status status;
-    private boolean loading,busy,preview,revealSound;
+    private boolean loading,busy,preview,lidSound;
     private int selected=1;
     private long revealedAt,receivedAt;
     private WardrobeItem reward;
@@ -51,11 +51,11 @@ public final class AdventCalendarScreen extends NavigationScreen {
             if(client.currentScreen==this)start(value.item(),false);
         }));
     }
-    private void start(WardrobeItem item,boolean demonstration){reward=item;preview=demonstration;revealedAt=System.nanoTime();revealSound=false;AdventSounds.play("opening");}
+    private void start(WardrobeItem item,boolean demonstration){reward=item;preview=demonstration;revealedAt=System.nanoTime();lidSound=false;AdventSounds.play("opening");}
     @Override public void tick(){
         if(!DeveloperAccess.allowed()||!sameAccount()){client.setScreen(parent);return;}
         if(opening.finished()){client.setScreen(parent);return;}
-        if(reward!=null){double t=elapsed();if(t>=AdventMotion.REVEAL&&!revealSound){revealSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;gridStarted=selectionStarted=System.nanoTime();previousSelected=selected;if(!preview)load();}}
+        if(reward!=null){double t=elapsed();if(t>=AdventMotion.LID_POP&&!lidSound){lidSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;gridStarted=selectionStarted=System.nanoTime();previousSelected=selected;if(!preview)load();}}
     }
     private double elapsed(){return (System.nanoTime()-revealedAt)/1_000_000_000.0;}
     @Override public void renderBackground(DrawContext c,int mx,int my,float delta){

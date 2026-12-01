@@ -22,6 +22,13 @@ class AdventCalendarTest {
     @Test void everyThirdDoorIsPurpleAndTheFinalDoorIsYellow() {
         for(int day=1;day<=12;day++)assertEquals(day==12?AdventPresent.Variant.YELLOW:java.util.Set.of(3,6,9).contains(day)?AdventPresent.Variant.PURPLE:AdventPresent.Variant.RED,AdventPresent.forDay(day));
     }
+    @Test void openingClipFinishesBeforeTheLidPopAndShimmerCue() {
+        assertTrue(AdventMotion.LID_POP>=1.332);
+        assertEquals(0,AdventMotion.lid(AdventMotion.LID_POP));
+        assertTrue(AdventMotion.lid(AdventMotion.LID_POP+.05)>0);
+        assertEquals(0,AdventMotion.shake(AdventMotion.LID_POP));
+        assertTrue(AdventMotion.LID_POP<AdventMotion.REVEAL);
+    }
     @Test void shippedEntrypointsAndLiveScreenRecheckDeveloperAccess() throws Exception {
         try(var jar=new JarFile(Path.of(System.getProperty("axial.test.modJar")).toFile())) {
             for(String type:new String[]{"AdventButton","AdventCalendarScreen"}) {
