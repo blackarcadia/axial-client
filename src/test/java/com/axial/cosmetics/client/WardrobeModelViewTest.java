@@ -58,4 +58,13 @@ class WardrobeModelViewTest {
         assertTrue(closeup.scale()*1.05f<=bounds.height()-6+.001f);
     }
 
+    @Test void shoulderPetRewardFramingLeavesRoomForTheHeadAndTheMannequinFeet() {
+        for(var bounds:java.util.List.of(new Rect(0,0,142,168),new Rect(0,0,250,110))) {
+            var view=WardrobeModelView.fit(WardrobeItem.of(WardrobeAccessory.WHITE_GHOST),bounds,true);
+            assertTrue((2.38f-view.centerY())*view.scale()<bounds.height()/2f-2);
+            assertTrue(view.centerY()*view.scale()<bounds.height()/2f-2);
+            assertTrue(1.3f*view.scale()<bounds.width()/2f-2);
+        }
+    }
+
 }

@@ -83,3 +83,8 @@ converted to stereo Ogg/Vorbis as `advent/opening.ogg` and `advent/reveal.ogg`.
 The gift shakes for 1.34 seconds, allowing the complete 1.332-second opening
 clip to play. Shimmer triggers once as the lid starts lifting, before the reward
 card appears. Both real claims and animation previews use the same timing.
+
+Reward model viewports now apply the same GUI transform as the calendar and
+card animation before entering Minecraft's native entity queue. Their pixel
+scale follows the panel/reveal scale and their drawing is clipped to the card's
+model area. Pet framing leaves room for both the mannequin and taller pets.

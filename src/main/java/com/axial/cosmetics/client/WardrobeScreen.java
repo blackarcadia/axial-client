@@ -13,8 +13,6 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.sound.SoundManager;
 import org.axial.axialutils.client.AxialUiTheme;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 import com.axial.cosmetics.client.ModMenuLayout.Rect;
 
@@ -328,9 +326,7 @@ public final class WardrobeScreen extends Screen {
         var frameItem=card||emote?item:state.aura!=null?WardrobeItem.of(state.aura):
                 state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.PET)).findFirst().map(WardrobeItem::of).orElse(null);
         var view=WardrobeModelView.fit(frameItem,bounds,card);
-        c.addEntity(state,view.scale(),new Vector3f(0,view.centerY(),0),
-                new Quaternionf().rotateZ((float)Math.PI),new Quaternionf(),
-                bounds.x(),bounds.y(),bounds.right(),bounds.bottom());
+        GuiEntityViewport.draw(c,state,bounds,view.scale(),view.centerY());
     }
 
     @Override public boolean keyPressed(KeyInput input) {
