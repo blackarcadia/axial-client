@@ -16,7 +16,7 @@ The admin password is stored privately on the owner's Mac in `/Users/blackarcadi
 
 ## Assign or remove cosmetics
 
-1. Sign in, paste the player's Minecraft UUID and click **Load player**.
+1. Sign in, enter the player's current Java Edition name or Minecraft UUID and click **Load player**. Names are verified through Mojang and resolved to UUIDs; inspect the matched name and UUID before assigning cosmetics.
 2. Check the capes they should own; uncheck anything to revoke it.
 3. Click **Save cosmetic access**.
 

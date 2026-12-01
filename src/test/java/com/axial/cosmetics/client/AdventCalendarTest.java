@@ -13,11 +13,14 @@ class AdventCalendarTest {
     @Test void lidFliesOffIndependentlyAndTheLayerSheetHasRealTransparency() throws Exception {
         assertEquals(0,AdventMotion.lidRise(0),.00001f);assertEquals(0,AdventMotion.lidRotation(0),.00001f);assertEquals(1,AdventMotion.lidOpacity(0));
         assertTrue(AdventMotion.lidRise(1)<-1.8f);assertTrue(AdventMotion.lidDrift(1)>.8f);assertTrue(Math.abs(AdventMotion.lidRotation(1))>1.4f);assertEquals(0,AdventMotion.lidOpacity(1));
-        try(var stream=getClass().getResourceAsStream("/assets/axial_cosmetics/textures/gui/advent/present_layers.png")) {
+        for(var variant:AdventPresent.Variant.values())try(var stream=getClass().getResourceAsStream("/assets/axial_cosmetics/"+variant.texture.getPath())) {
             assertNotNull(stream);var image=javax.imageio.ImageIO.read(stream);assertEquals(AdventPresent.TEXTURE_WIDTH,image.getWidth());assertEquals(AdventPresent.TEXTURE_HEIGHT,image.getHeight());assertTrue(image.getColorModel().hasAlpha());
             assertTrue((image.getRGB(0,0)>>>24)<16);assertTrue((image.getRGB(AdventPresent.SPLIT,0)>>>24)<16);
             for(int part=0;part<2;part++){int pixels=0;for(int y=0;y<image.getHeight();y+=8)for(int x=part*AdventPresent.SPLIT;x<Math.min((part+1)*AdventPresent.SPLIT,image.getWidth());x+=8)if((image.getRGB(x,y)>>>24)>128)pixels++;assertTrue(pixels>300,"Each animation layer needs artwork");}
         }
+    }
+    @Test void everyThirdDoorIsPurpleAndTheFinalDoorIsYellow() {
+        for(int day=1;day<=12;day++)assertEquals(day==12?AdventPresent.Variant.YELLOW:java.util.Set.of(3,6,9).contains(day)?AdventPresent.Variant.PURPLE:AdventPresent.Variant.RED,AdventPresent.forDay(day));
     }
     @Test void shippedEntrypointsAndLiveScreenRecheckDeveloperAccess() throws Exception {
         try(var jar=new JarFile(Path.of(System.getProperty("axial.test.modJar")).toFile())) {

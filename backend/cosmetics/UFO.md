@@ -1,8 +1,9 @@
 # UFO
 
 Cosmetic ID: `ufo`. Name: **UFO**. Category: **Pets**. Slot: **Pet**.
-Available through VPS grants and private redemption codes, matching the existing
-private pets. No store product is configured.
+PayNow product: `631308677411774464`. Available through purchases, VPS grants
+and private redemption codes. The store maps it to Pets with its native animated
+preview and current texture.
 
 Imported from `UFO23.bbmodel`: all 53 cubes, 25 bones, supplied 32 × 32 texture,
 authored face UVs, cube inflation and all 1,948 linear animation keys. The
@@ -25,3 +26,7 @@ inside. A regression check verifies both sides of an unrotated hull panel.
 
 UFO shares Ghostly Ghost’s positive-X shoulder placement. Its authored root pivot
 is translated with the geometry so idle rotations stay centred on the pet.
+
+The website source and rebuilt `dist` include `ufo_v1.json` (32 frames), its gzip
+copy, texture and thumbnail. Upload `dist` or merge `output/ufo-store-update.zip`
+into the website root. The VPS purchase mapping is live.

@@ -14,6 +14,22 @@ final class AdventCalendar {
         $settings=self::settings($db);
         self::query($db,'INSERT OR REPLACE INTO metadata(name,value) VALUES(?,?)',['advent_rewards_'.$settings['season'],json_encode(array_values($days),JSON_THROW_ON_ERROR)]);
     }
+    /** Reset only this player's current-season receipts; other grant sources remain intact. */
+    public static function reset(PDO $db,string $uuid): int {
+        $uuid=strtolower(trim($uuid));
+        if(!preg_match('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/D',$uuid))throw new FeedbackError('Use a full Minecraft UUID.',400);
+        $season=self::settings($db)['season'];
+        $db->beginTransaction();
+        try {
+            $db->exec("UPDATE metadata SET value=value WHERE name='revision'");
+            $removed=self::query($db,'DELETE FROM advent_claims WHERE season=? AND uuid=?',[$season,$uuid])->rowCount();
+            if($removed>0) {
+                $db->exec("UPDATE metadata SET value=CAST(value AS INTEGER)+1 WHERE name='revision'");
+                self::query($db,'INSERT INTO audit(created_at,uuid,action) VALUES(?,?,?)',[time(),$uuid,'advent_reset:'.$season.':'.$removed]);
+            }
+            $db->commit();return $removed;
+        }catch(Throwable $e){$db->rollBack();throw $e;}
+    }
     public static function migrate(PDO $db): void {
         $db->exec('CREATE TABLE IF NOT EXISTS advent_claims(season TEXT NOT NULL,uuid TEXT NOT NULL,day INTEGER NOT NULL,cosmetic TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(season,uuid,day))');
         $sql=$db->query("SELECT sql FROM sqlite_master WHERE type='view' AND name='effective_grants'")->fetchColumn();

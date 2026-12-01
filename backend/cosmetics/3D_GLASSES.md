@@ -21,3 +21,8 @@ Live Minecraft visual testing and a real checkout remain untested.
 
 Export with `tools/Export3DGlasses.java` on the main runtime classpath, writing
 `/private/tmp/3d_glasses.json`, then run `python3 tools/Render3DGlassesPreview.py`.
+
+The store now uses `3d_glasses_v3.json` (plus its gzip copy), exported directly
+from the current client renderer, and a freshly rendered `3d_glasses_v3.png`
+thumbnail. Versioned filenames avoid stale previews. The rebuilt website `dist`
+and `output/3d-glasses-store-update.zip` contain the update.

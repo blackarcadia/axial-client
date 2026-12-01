@@ -233,5 +233,25 @@
     "name": "Christmas Tree",
     "image": "christmas_tree.png",
     "category": "Nametags"
+  },
+  "snowball": {
+    "name": "Snowball",
+    "image": "snowball.png",
+    "category": "Nametags"
+  },
+  "arcade": {
+    "name": "Arcade",
+    "image": "arcade.png",
+    "category": "Nametags"
+  },
+  "heart": {
+    "name": "<3",
+    "image": "heart.png",
+    "category": "Nametags"
+  },
+  "sherif": {
+    "name": "Sherif",
+    "image": "sherif.png",
+    "category": "Nametags"
   }
 }

@@ -24,6 +24,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private WardrobeItem reward;
     private float scale=1,ox,oy;
     private WardrobeScreen cards;
+    private static final net.minecraft.util.Identifier BANNER=net.minecraft.util.Identifier.of("axial_cosmetics","textures/gui/advent/calendar_banner.png");
     private static final int GOLD=0xFFE4BF72,CREAM=0xFFFFF1D6,SOFT=0xFFBEBFA9,FIR=0xFF10251F;
     private static final Rect CLAIM=new Rect(440,277,177,29),PREVIEW=new Rect(440,315,177,22),CLOSE=new Rect(607,12,22,22);
     public AdventCalendarScreen(Screen parent){super("12 Days of Axial",parent);account=net.minecraft.client.MinecraftClient.getInstance().getSession().getUuidOrNull();for(int i=0;i<12;i++)doors[i]=new UiMotion(0,14,System::nanoTime);}
@@ -90,7 +91,10 @@ public final class AdventCalendarScreen extends NavigationScreen {
             frame(c,new Rect(5,5,630,390),0xFF2A4134,0xFE101D19);
             c.fill(20,83,620,84,0xFF6B5837);
             greenery(c,470,18);
-            text(c,"OPEN A NEW GIFT EVERY DAY UNTIL CHRISTMAS",20,42,CREAM,.9f,410,true);text(c,"X",613,18,CREAM,1,20,true);
+            c.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED,BANNER,221,3,0,0,198,66,2172,724,2172,724,tint(0xFFFFFFFF));
+            String caption="OPEN A NEW GIFT EVERY DAY UNTIL CHRISTMAS";
+            text(c,caption,(640-UiTypography.width(textRenderer,caption,.65f,true))/2,74,CREAM,.65f,600,true);
+            text(c,"X",613,18,CREAM,1,20,true);
             text(c,"DEVELOPER PREVIEW",440,38,GOLD,.8f,180,true);
             if(reward!=null){renderGift(c);return;}
             int claimed=status==null?0:status.claimed().size();text(c,claimed+" / 12 REWARDS CLAIMED",440,63,SOFT,.7f,180,false);
@@ -123,7 +127,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
         try{
             c.getMatrices().translate(0,offset);
             frame(c,r,day==12?GOLD:mixColor(0xFF385244,GOLD,hover),mixColor(done?0xFF18392C:FIR,0xFF4D2426,hover));
-            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,done?0:AdventMotion.bob(seconds,day)*(hover*.6f+.4f));gift(c,r.x()+r.width()/2,r.y()+40,38,done?1:0);}finally{c.getMatrices().popMatrix();}
+            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,done?0:AdventMotion.bob(seconds,day)*(hover*.6f+.4f));gift(c,r.x()+r.width()/2,r.y()+40,38,done?1:0,day);}finally{c.getMatrices().popMatrix();}
             if(done)text(c,"✓",r.right()-17,r.y()+7,0xFFA9D5AB,.8f,12,true);
             if(!done&&!available)text(c,"LOCKED",r.x()+29,r.y()+42,CREAM,.6f,60,true);
             if(!done&&available&&day==selected)text(c,"READY",r.right()-32,r.y()+9,GOLD,.55f,29,true);
@@ -150,7 +154,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
         try{
             c.getMatrices().translate(offset,0);
             text(c,"DAY "+day+"’S SURPRISE",450,103,GOLD,.85f,165,true);
-            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,AdventMotion.bob(seconds,day));gift(c,528,172,102,status!=null&&status.claimed().contains(day)?1:0);}finally{c.getMatrices().popMatrix();}
+            c.getMatrices().pushMatrix();try{c.getMatrices().translate(0,AdventMotion.bob(seconds,day));gift(c,528,172,102,status!=null&&status.claimed().contains(day)?1:0,day);}finally{c.getMatrices().popMatrix();}
             String id=status==null?"":status.rewards().get(day-1);var item=WardrobeItem.fromId(id);
             text(c,item==null?"A festive surprise":item.label(),449,232,CREAM,.95f,165,true);
             text(c,item==null?"Reward not configured yet.":"A new addition to your wardrobe.",449,251,SOFT,.6f,165,false);
@@ -160,7 +164,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private void renderGift(DrawContext c){
         double t=elapsed();
         if(t<AdventMotion.REVEAL){
-            float lid=AdventMotion.lid(t),shake=AdventMotion.shake(t);gift(c,320+Math.round(shake),224,154,lid);
+            float lid=AdventMotion.lid(t),shake=AdventMotion.shake(t);gift(c,320+Math.round(shake),224,154,lid,selected);
             for(int i=0;i<16;i++){double a=i*Math.PI/8;float travel=lid*115;int x=320+(int)(Math.cos(a)*travel),y=180+(int)(Math.sin(a)*travel);c.fill(x,y,x+2,y+2,(Math.round((1-lid)*180)<<24)|0xF5D28B);}
             text(c,"UNWRAPPING YOUR GIFT…",212,339,GOLD,1,280,true);return;
         }
@@ -179,5 +183,6 @@ public final class AdventCalendarScreen extends NavigationScreen {
             for(int i=0;i<3;i++)rounded(c,30+i*7,-3+(i%2)*3,4,4,0xFFB33D32);
         }finally{c.getMatrices().popMatrix();}
     }
+    static void gift(DrawContext c,int x,int y,int size,float open,int day){AdventPresent.draw(c,x,y,size,open,day);}
     static void gift(DrawContext c,int x,int y,int size,float open){AdventPresent.draw(c,x,y,size,open);}
 }

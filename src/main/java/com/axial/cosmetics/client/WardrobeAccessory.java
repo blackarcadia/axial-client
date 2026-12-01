@@ -6,6 +6,10 @@ import net.minecraft.util.Identifier;
 
 /** Independently equipped, server-granted model cosmetics. */
 enum WardrobeAccessory {
+    SNOWBALL("snowball","Snowball","NAMETAG",CosmeticSlot.NAMETAG),
+    ARCADE("arcade","Arcade","NAMETAG",CosmeticSlot.NAMETAG),
+    HEART("heart","<3","NAMETAG",CosmeticSlot.NAMETAG),
+    SHERIF("sherif","Sherif","NAMETAG",CosmeticSlot.NAMETAG),
     CHRISTMAS_TREE("christmas_tree","Christmas Tree","NAMETAG",CosmeticSlot.NAMETAG),
     GLASSES_3D("3d_glasses","3D Glasses","GLASSES",CosmeticSlot.HEAD),
     KORGIE("korgie","Korgie","SLIPPERS",CosmeticSlot.BOOTS),

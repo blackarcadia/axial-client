@@ -25,3 +25,19 @@ Focused client tests cover formatting preservation, independent equipment,
 category filtering and revocation. VPS tests exercise signed purchase/refund
 mapping in an isolated in-memory database. A real checkout and in-game visual
 check remain unverified. Players need an updated client to render the icon.
+
+
+Additional nametags:
+
+| Name | Cosmetic ID | PayNow product |
+| --- | --- | --- |
+| Snowball | `snowball` | `631301253116207104` |
+| Arcade | `arcade` | `631301542175055872` |
+| <3 | `heart` | `631301734039293952` |
+| Sherif | `sherif` | `631301960946946048` |
+
+Each uses its supplied artwork and a unique font glyph. Arcade has a transparent
+background cutout. Selecting any nametag replaces the current nametag only.
+The VPS catalog, images and mappings are deployed. The website source and
+rebuilt `dist` contain all four products and per-icon label previews. The
+incremental upload is `output/nametags-collection-store-update.zip`.

@@ -34,6 +34,35 @@ class NametagCosmeticsTest {
             assertEquals(10,bitmap.get("height").getAsInt());
         }
     }
+    @Test void allNametagsUseDistinctGlyphsAndReplaceOnlyTheNametagSlot() throws Exception {
+        var tags=List.of(WardrobeAccessory.CHRISTMAS_TREE,WardrobeAccessory.SNOWBALL,WardrobeAccessory.ARCADE,WardrobeAccessory.HEART,WardrobeAccessory.SHERIF);
+        var glyphs=new HashSet<String>();
+        var uuid=UUID.fromString("12345678-1234-4234-8234-123456789012");
+        var field=CosmeticAssignments.class.getDeclaredField("grants");field.setAccessible(true);var previous=field.get(null);
+        try {
+            var owned=new HashSet<String>();tags.forEach(tag->owned.add(tag.id));owned.add("ufo");
+            field.set(null,Map.of(uuid,owned));
+            var values=new Properties();values.setProperty(uuid+".accessories","ufo,christmas_tree");
+            for(var tag:tags) {
+                assertTrue(glyphs.add(NametagCosmetics.glyph(tag)));
+                assertEquals("Player "+NametagCosmetics.glyph(tag),NametagCosmetics.append(Text.literal("Player"),tag).getString());
+                assertEquals(Set.of(CosmeticSlot.NAMETAG),tag.slots);
+                values.setProperty(uuid+".accessories","ufo");
+                values=WardrobePreferences.accessoryToggle(values,uuid,tag);
+                assertEquals(List.of(WardrobeAccessory.UFO,tag),WardrobePreferences.accessorySelections(values,uuid));
+                var next=tags.get((tags.indexOf(tag)+1)%tags.size());
+                var replaced=WardrobePreferences.accessoryToggle(values,uuid,next);
+                assertEquals(List.of(WardrobeAccessory.UFO,next),WardrobePreferences.accessorySelections(replaced,uuid));
+                try(var stream=getClass().getResourceAsStream("/assets/axial_cosmetics/textures/nametags/"+tag.id+".png")) {
+                    assertNotNull(stream);var image=javax.imageio.ImageIO.read(stream);
+                    assertTrue(image.getWidth()<=256&&image.getHeight()<=256);
+                    assertTrue(image.getColorModel().hasAlpha());
+                    assertEquals(0,image.getRGB(0,0)>>>24);
+                }
+            }
+            assertEquals(5,WardrobeItem.owned(uuid,WardrobeCategory.NAMETAGS).size());
+        } finally {field.set(null,previous);}
+    }
     @Test void grantSelectionAndNametagSlotRemainIndependentOfPetAndHat() throws Exception {
         var uuid=UUID.fromString("12345678-1234-4234-8234-123456789012");
         var field=CosmeticAssignments.class.getDeclaredField("grants");field.setAccessible(true);var previous=field.get(null);

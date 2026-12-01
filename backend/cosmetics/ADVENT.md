@@ -61,3 +61,19 @@ While the calendar is open on the main menu, the normal menu stream stops and
 track and restarts the usual custom menu music at its saved volume. Joining a
 world stops both menu tracks. The calendar music does not overwrite the saved
 menu-volume preference. Audio is streamed from the supplied MP3 converted to Ogg.
+
+
+## Reset testing progress
+
+In VPS admin → Advent calendar, use **Reset a player’s calendar**. Enter the
+current Java Edition name or Minecraft UUID, check the acknowledgement and click **Reset player calendar**.
+This clears only that player's current-season claims. Close and reopen the client
+calendar to reload its doors. Cosmetics sourced only from those claims are
+removed; independent purchases, manual grants, redeemed codes, other seasons
+and other players remain intact. Resets are transactional, audited and protected
+by the existing admin session and CSRF token. No reset has been run automatically.
+
+Gift artwork varies by door: days 3, 6 and 9 use the purple present with a silver
+ribbon; day 12 uses the yellow present with a red ribbon. Remaining days use
+the original red/gold present. Door thumbnails, selected-day previews and the
+opening animation share the same design, including separately animated lids.

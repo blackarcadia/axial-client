@@ -5,6 +5,11 @@ request. Product IDs are strings; preserve all digits when copying them.
 
 | PayNow product ID | Product | Cosmetic ID |
 | --- | --- | --- |
+| `631301253116207104` | Snowball | `snowball` |
+| `631301542175055872` | Arcade | `arcade` |
+| `631301734039293952` | <3 | `heart` |
+| `631301960946946048` | Sherif | `sherif` |
+| `631308677411774464` | UFO | `ufo` |
 | `631291358346219520` | Christmas Tree | `christmas_tree` |
 | `630610059063205888` | White Ghost | `white_ghost` |
 | `628318350954471424` | 3D Glasses | `3d_glasses` |

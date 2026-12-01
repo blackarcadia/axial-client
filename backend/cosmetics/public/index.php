@@ -68,6 +68,7 @@ try {
     if(isset($_SESSION['last'])&&time()-(int)$_SESSION['last']>3600)$_SESSION=[];
     $_SESSION['csrf']??=bin2hex(random_bytes(32));
     require_once dirname(__DIR__).'/AdminDashboard.php';
+    require_once dirname(__DIR__).'/PlayerLookup.php';
     $page=AdminDashboard::page($_GET['page']??(isset($_GET['uuid'])?'cosmetics':'overview'));
     $error='';
     if($method==='POST') {
@@ -93,6 +94,16 @@ try {
         } elseif(!empty($_SESSION['admin'])) {
             $_SESSION['last']=time();
             if($action==='logout'){$_SESSION=[];session_destroy();header('Location: /admin',true,303);exit;}
+            if($action==='advent_reset') {
+                require_once dirname(__DIR__).'/AdventCalendar.php';
+                try {
+                    if(($_POST['confirm_reset']??null)!=='yes')throw new FeedbackError('Confirm that you want to reset this player’s calendar.',400);
+                    $target=PlayerLookup::resolve($_POST['uuid']??null);
+                    $removed=AdventCalendar::reset($db,$target['uuid']);
+                }catch(FeedbackError $ex){reply(['error'=>$ex->getMessage()],$ex->status);}
+                $_SESSION['notice']='Reset '.$removed.' claimed doors for '.$target['uuid'].'. Close and reopen the client calendar to refresh.';
+                header('Location: /admin?page=advent',true,303);exit;
+            }
             if($action==='advent_configure') {
                 require_once dirname(__DIR__).'/AdventCalendar.php';
                 try {if(!is_array($_POST['rewards']??null))throw new FeedbackError('Choose twelve rewards.',400);AdventCalendar::configure($db,$catalog,$_POST['rewards']);}
@@ -102,9 +113,9 @@ try {
             }
             if($action==='developer_grant'||$action==='developer_revoke') {
                 try {
-                    if(!is_string($_POST['uuid']??null))throw new InvalidArgumentException('Use a full Minecraft UUID');
-                    DeveloperRoles::set($db,trim($_POST['uuid']),$action==='developer_grant');
-                }catch(InvalidArgumentException $ex){reply(['error'=>$ex->getMessage()],400);}
+                    $target=PlayerLookup::resolve($_POST['uuid']??null);
+                    DeveloperRoles::set($db,$target['uuid'],$action==='developer_grant');
+                }catch(InvalidArgumentException|FeedbackError $ex){reply(['error'=>$ex->getMessage()],$ex instanceof FeedbackError?$ex->status:400);}
                 $_SESSION['notice']=$action==='developer_grant'?'Developer access granted. Client updates within 60 seconds.':'Developer access revoked.';
                 header('Location: /admin?page=developers',true,303);exit;
             }
@@ -181,6 +192,11 @@ try {
     $logged=!empty($_SESSION['admin']);if($logged)$_SESSION['last']=time();
     $uuid=strtolower(trim(is_string($_GET['uuid']??null)?$_GET['uuid']:''));
     if($method==='POST'&&isset($_POST['uuid'])&&is_string($_POST['uuid']))$uuid=strtolower(trim($_POST['uuid']));
+    $lookupInput=$uuid;$playerName='';
+    if($logged&&$page==='cosmetics'&&$lookupInput!=='') {
+        try {$target=PlayerLookup::resolve($lookupInput);$uuid=$target['uuid'];$playerName=$target['name']??'';}
+        catch(FeedbackError $ex){$uuid='';$error=$ex->getMessage();}
+    }
     $owned=[];
     if($logged&&preg_match('/\A[0-9a-f-]{36}\z/',$uuid)){$q=$db->prepare('SELECT cape FROM grants WHERE uuid=?');$q->execute([$uuid]);$owned=$q->fetchAll(PDO::FETCH_COLUMN);}
     $notice=$_SESSION['notice']??'';unset($_SESSION['notice']);

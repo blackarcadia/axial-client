@@ -8,6 +8,42 @@
       "chars": [
         "\ue100"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "axial_cosmetics:nametags/snowball.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue101"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "axial_cosmetics:nametags/arcade.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue102"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "axial_cosmetics:nametags/heart.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue103"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "axial_cosmetics:nametags/sherif.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": [
+        "\ue104"
+      ]
     }
   ]
 }

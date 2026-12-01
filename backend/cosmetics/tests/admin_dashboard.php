@@ -35,7 +35,7 @@ foreach(AdminDashboard::PAGES as $page=>$meta){
     check(str_contains($html,'name="csrf"'),'CSRF tokens remain in forms: '.$page);
     check(!str_contains($html,'<script>'),'No script or unescaped feedback: '.$page);
     if($page==='developers'){check(str_contains($html,'developer_grant')&&str_contains($html,'developer_revoke'),'Developer assignment and revocation forms are available');check(str_contains($html,$uuid),'Assigned developer is listed');}
-    if($page==='advent')check(substr_count($html,'name="rewards[]"')===12,'All twelve real rewards can be configured');
+    if($page==='advent'){check(substr_count($html,'name="rewards[]"')===12,'All twelve real rewards can be configured');check(str_contains($html,'value="advent_reset"')&&str_contains($html,'name="confirm_reset"'),'Player reset includes explicit acknowledgement');}
     if($page==='feedback')check(str_contains($html,'&lt;script&gt;alert(1)&lt;/script&gt;'),'Feedback is escaped');
     if($page==='payments')check(!str_contains($html,'value="test-secret"'),'No signing secret output');
     if($out)file_put_contents($out.'/'.$page.'.html',$html);
