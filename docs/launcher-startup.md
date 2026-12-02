@@ -1,0 +1,48 @@
+# Launcher startup
+
+Opening the application shows the launcher and starts the existing release check,
+transactional game-payload update, and installation check. Play becomes available
+after preparation finishes. It authenticates the saved account using the existing
+account selection and launches the same Fabric profile in the same client folder.
+The launcher exits after starting the detached game process.
+
+Closing during preparation lets active installation work finish before exiting.
+Preparation failures offer Retry; launch failures return to Play. Preparation
+never authenticates or starts Minecraft.
+
+## Existing players
+
+The old updater delivers the game payload, not the launcher executable. A small
+JDK-only bridge in that payload finds the matching, already downloaded release
+bundle and schedules a launcher upgrade after that game process exits. On the
+next opening, the existing application/shortcut shows the launcher. A new player
+gets this flow immediately from the new application download.
+
+The upgrade keeps the installed launcher JAR filename and native launcher/runtime
+configuration. It only accepts a newer numeric release from the same repository,
+backs up the original JAR under the existing AxialLauncher data folder, and
+re-signs macOS bundles. Signing failure restores the original JAR, executable, and
+signature. Development classpaths are excluded. Failures are nonfatal to the game
+and recorded in `launcher-migration.log` in the AxialLauncher data folder.
+
+Later launcher releases schedule the same replacement from the launcher after a
+successful game-payload update, waiting for the launcher process to exit. A
+staged upgrade is retried on later openings if its previous handover failed.
+Accounts, options, worlds and other player data are outside the replacement.
+
+## Verification
+
+`./gradlew :test --tests 'org.example.launcher.*' --tests 'com.axial.cosmetics.launcher.*' verifyReleasePayload`
+
+The tests cover the explicit Play gate, retries, duplicate clicks, closure,
+minimum-window layout, packaged-launcher detection, exact release matching,
+backup preservation, downgrade/repository protection and signing rollback.
+Launcher layout renders are written to `build/reports/launcher/`.
+
+A disposable macOS app has also passed an actual helper-process JAR upgrade and
+strict code-signature verification.
+
+Before publishing, smoke-test the packaged application on macOS and Windows with
+a test account: normal startup/update, Play, existing account login, and one
+old-to-new installation handover. Automated tests use temporary fixtures and do
+not change the developer's installed launcher or Minecraft data.

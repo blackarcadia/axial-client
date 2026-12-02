@@ -59,6 +59,7 @@ public class AxialCosmetics implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        com.axial.cosmetics.launcher.LegacyLauncherMigration.schedule();
         BundledEmoteSynchronizer.synchronize();
         com.axial.cosmetics.client.VpsEmoteAssets.start();
         com.axial.cosmetics.client.EmoteMenuTheme.initialize();

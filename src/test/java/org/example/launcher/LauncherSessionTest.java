@@ -1,0 +1,111 @@
+package org.example.launcher;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayDeque;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class LauncherSessionTest {
+    private final ArrayDeque<Runnable> jobs = new ArrayDeque<>();
+    private int preparations, launches;
+    private boolean failPreparation, failLaunch;
+    private final LauncherSession session = new LauncherSession(jobs::add, new LauncherSession.Actions() {
+        public void prepare(Consumer<String> progress) throws Exception {
+            preparations++;
+            if (failPreparation) throw new Exception("Update unavailable");
+        }
+
+        public void launch(Consumer<String> progress) throws Exception {
+            launches++;
+            if (failLaunch) throw new Exception("Sign-in unavailable");
+        }
+    }, state -> {
+    });
+
+    @Test
+    void preparesOnOpeningButOnlyStartsGameAfterPlay() {
+        session.play();
+        assertTrue(jobs.isEmpty());
+        session.prepare();
+        session.prepare();
+        session.play();
+        assertEquals(1, jobs.size());
+        jobs.remove().run();
+        assertEquals(1, preparations);
+        assertEquals(0, launches);
+        assertEquals(LauncherSession.Phase.READY, session.state().phase());
+        session.play();
+        session.play();
+        assertEquals(1, jobs.size());
+        jobs.remove().run();
+        assertEquals(1, launches);
+        assertEquals(LauncherSession.Phase.LAUNCHED, session.state().phase());
+    }
+
+    @Test
+    void failedPreparationCanBeRetriedWithoutStartingGame() {
+        failPreparation = true;
+        session.prepare();
+        jobs.remove().run();
+        assertEquals(LauncherSession.Phase.FAILED, session.state().phase());
+        session.play();
+        assertTrue(jobs.isEmpty());
+        failPreparation = false;
+        session.prepare();
+        jobs.remove().run();
+        assertEquals(2, preparations);
+        assertEquals(0, launches);
+        assertEquals(LauncherSession.Phase.READY, session.state().phase());
+    }
+
+    @Test
+    void failedLaunchCanBeRetriedWithoutReinstalling() {
+        session.prepare();
+        jobs.remove().run();
+        failLaunch = true;
+        session.play();
+        jobs.remove().run();
+        assertEquals(LauncherSession.Phase.READY, session.state().phase());
+        assertEquals("Sign-in unavailable", session.state().message());
+        failLaunch = false;
+        session.play();
+        jobs.remove().run();
+        assertEquals(1, preparations);
+        assertEquals(2, launches);
+        assertEquals(LauncherSession.Phase.LAUNCHED, session.state().phase());
+    }
+
+    @Test
+    void closingBeforeQueuedWorkPreventsInstallationAndLaunch() {
+        session.prepare();
+        session.close();
+        jobs.remove().run();
+        session.play();
+        assertEquals(0, preparations);
+        assertEquals(0, launches);
+        assertTrue(jobs.isEmpty());
+        assertEquals(LauncherSession.Phase.CLOSED, session.state().phase());
+    }
+
+    @Test
+    void closingWhilePreparationCompletesDoesNotReenablePlay() {
+        LauncherSession[] current = new LauncherSession[1];
+        current[0] = new LauncherSession(Runnable::run, new LauncherSession.Actions() {
+            public void prepare(Consumer<String> progress) {
+                current[0].close();
+                progress.accept("Finished");
+            }
+
+            public void launch(Consumer<String> progress) {
+                fail("Must not launch after close");
+            }
+        }, state -> {
+        });
+        current[0].prepare();
+        current[0].play();
+        assertEquals(LauncherSession.Phase.CLOSED, current[0].state().phase());
+    }
+}

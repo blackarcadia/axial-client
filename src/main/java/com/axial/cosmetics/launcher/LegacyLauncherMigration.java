@@ -1,0 +1,108 @@
+package com.axial.cosmetics.launcher;
+
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
+
+/**
+ * A one-time bridge delivered by the old launcher's normal game update.
+ */
+public final class LegacyLauncherMigration {
+    private static final AtomicBoolean SCHEDULED = new AtomicBoolean();
+
+    private LegacyLauncherMigration() {
+    }
+
+    public static void schedule() {
+        if (LauncherUpgradeInstaller.PROTOCOL.equals(System.getProperty(LauncherUpgradeInstaller.PROTOCOL_PROPERTY)) || !SCHEDULED.compareAndSet(false, true))
+            return;
+        var worker = new Thread(() -> {
+            try {
+                var current = new Properties();
+                try (var in = LegacyLauncherMigration.class.getResourceAsStream("/version.properties")) {
+                    if (in == null) return;
+                    current.load(in);
+                }
+                if (!"release".equals(current.getProperty("app.channel")) || !LauncherUpgradeInstaller.PROTOCOL.equals(current.getProperty("launcher.protocol")))
+                    return;
+                Path target = launcherOnClasspath(System.getProperty("axial.login.classpath", ""));
+                if (target == null) return;
+                String version = current.getProperty("app.version");
+                if (version == null || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return;
+                Path source = stagedRelease(LauncherUpgradeInstaller.appRoot().resolve("updates"), version);
+                if (source != null) schedule(source, target, ProcessHandle.current().pid());
+            } catch (Exception error) {
+                System.err.println("Launcher handover deferred: " + error.getMessage());
+            }
+        }, "axial-launcher-handover");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    public static void resumeFromLauncher(String installedVersion) {
+        try {
+            Path target = launcherOnClasspath(System.getProperty("java.class.path", ""));
+            if (target == null) return;
+            if (installedVersion == null || !installedVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return;
+            Path source = stagedRelease(LauncherUpgradeInstaller.appRoot().resolve("updates"), installedVersion);
+            if (source != null) schedule(source, target, ProcessHandle.current().pid());
+        } catch (Exception error) {
+            System.err.println("Launcher update deferred: " + error.getMessage());
+        }
+    }
+
+    static Path launcherOnClasspath(String classpath) {
+        for (String entry : classpath.split(Pattern.quote(File.pathSeparator))) {
+            try {
+                Path path = Path.of(entry).toAbsolutePath().normalize();
+                if (Files.isRegularFile(path) && path.getFileName().toString().endsWith(".jar") && "app".equals(path.getParent().getFileName().toString())) {
+                    LauncherUpgradeInstaller.metadata(path);
+                    return path;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    static Path stagedRelease(Path updates, String version) throws IOException {
+        if (!Files.isDirectory(updates)) return null;
+        String build = version.substring(version.lastIndexOf('.') + 1);
+        try (var directories = Files.list(updates)) {
+            for (var dir : directories.filter(Files::isDirectory).filter(p -> p.getFileName().toString().startsWith("build-" + build + "-")).sorted(Comparator.reverseOrder()).toList()) {
+                Path source = launcherInside(dir.resolve("payload"), version);
+                if (source != null) return source;
+            }
+        }
+        return null;
+    }
+
+    private static Path launcherInside(Path root, String version) throws IOException {
+        if (!Files.isDirectory(root)) return null;
+        try (var files = Files.walk(root, 8)) {
+            for (var file : files.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().endsWith("-all.jar")).toList()) {
+                try {
+                    var properties = LauncherUpgradeInstaller.metadata(file);
+                    if (LauncherUpgradeInstaller.PROTOCOL.equals(properties.getProperty("launcher.protocol")) && (version == null || version.equals(properties.getProperty("app.version"))))
+                        return file;
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private static void schedule(Path source, Path target, long waitFor) throws IOException {
+        var next = LauncherUpgradeInstaller.metadata(source);
+        var old = LauncherUpgradeInstaller.metadata(target);
+        if (LauncherUpgradeInstaller.compare(next.getProperty("app.version"), old.getProperty("app.version")) <= 0)
+            return;
+        Path home = LauncherUpgradeInstaller.appRoot();
+        Files.createDirectories(home);
+        String java = System.getProperty("axial.login.java", Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        new ProcessBuilder(java, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor))
+                .redirectOutput(ProcessBuilder.Redirect.appendTo(home.resolve("launcher-migration.log").toFile())).redirectErrorStream(true).start();
+    }
+}

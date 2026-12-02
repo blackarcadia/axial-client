@@ -1,101 +1,127 @@
 package org.example.launcher;
 
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayList;
+import java.nio.file.*;
+import java.util.*;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
+/**
+ * Prepares the existing installation on opening, then waits for an explicit Play click.
+ */
 public final class StartupController {
-    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "axial-startup");
-        t.setDaemon(false);
-        return t;
-    });
-    private LoadingScreen loadingScreen;
-    private final AppBuildInfo buildInfo = AppBuildInfo.load();
-    private final GitHubReleaseUpdater updater = new GitHubReleaseUpdater(buildInfo);
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> new Thread(r, "axial-launcher"));
+    private final GitHubReleaseUpdater updater = new GitHubReleaseUpdater(AppBuildInfo.load());
+    private LauncherSession session;
+    private LauncherPanel panel;
+    private JFrame frame;
 
     public void start() {
         try {
             SwingUtilities.invokeAndWait(() -> {
-                loadingScreen = new LoadingScreen();
-                loadingScreen.show();
-                loadingScreen.update("Starting", 0);
+                frame = new JFrame("AxialClient Launcher");
+                frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+                frame.setMinimumSize(new Dimension(760, 480));
+                session = new LauncherSession(executor, new LauncherSession.Actions() {
+                    @Override
+                    public void prepare(java.util.function.Consumer<String> progress) throws Exception {
+                        Path gameDir = ClientPaths.clientRoot();
+                        Files.createDirectories(gameDir);
+                        if (!Boolean.getBoolean("axial.skipUpdateCheck")) checkForUpdates(gameDir);
+                        com.axial.cosmetics.launcher.LegacyLauncherMigration.resumeFromLauncher(GitHubReleaseUpdater.installedClientBuild(gameDir));
+                        if (session.closed()) return;
+                        session.progress("Preparing your installed client", 50);
+                        var request = LaunchRequest.builder().versionId("fabric-1.21.11").gameDir(gameDir).build();
+                        new MinecraftLauncher(message -> session.progress(message, 65)).ensureInstalled(request);
+                        SwingUtilities.invokeLater(() -> panel.account(savedAccountName()));
+                    }
+
+                    @Override
+                    public void launch(java.util.function.Consumer<String> progress) throws Exception {
+                        var request = buildLaunchRequest();
+                        if (session.closed()) return;
+                        progress.accept("Starting Minecraft");
+                        new MinecraftLauncher(message -> {
+                        }).startDetached(request);
+                    }
+                }, state -> SwingUtilities.invokeLater(() -> {
+                    panel.state(state);
+                    if (state.phase() == LauncherSession.Phase.LAUNCHED) {
+                        frame.dispose();
+                        executor.shutdown();
+                        System.exit(0);
+                    }
+                }));
+                panel = new LauncherPanel(session::play, session::prepare);
+                panel.account(savedAccountName());
+                frame.setContentPane(panel);
+                try (var in = StartupController.class.getResourceAsStream("/app-icon.png")) {
+                    if (in != null) frame.setIconImage(javax.imageio.ImageIO.read(in));
+                } catch (Exception ignored) {
+                }
+                frame.addWindowListener(new WindowAdapter() {
+                    @Override
+                    public void windowClosing(WindowEvent event) {
+                        session.close();
+                        frame.dispose();
+                        // Let any active transactional installation finish before exiting.
+                        executor.execute(() -> System.exit(0));
+                        executor.shutdown();
+                    }
+                });
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+                session.prepare();
             });
-        } catch (InterruptedException e) {
+        } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException(e);
-        } catch (java.lang.reflect.InvocationTargetException e) {
-            throw new RuntimeException(e.getCause());
-        }
-        executor.submit(this::runStartup);
-    }
-
-    private void runStartup() {
-        try {
-            Instant startupShownAt = Instant.now();
-            Path gameDir = ClientPaths.clientRoot();
-            Files.createDirectories(gameDir);
-            if (!Boolean.getBoolean("axial.skipUpdateCheck")) {
-                checkForUpdates(gameDir);
-            } else {
-                loadingScreen.update("Update check skipped", 10);
-            }
-
-            holdStartupScreen(startupShownAt);
-
-            LaunchRequest request = buildLaunchRequest();
-            loadingScreen.update("Preparing account", 25);
-
-            MinecraftLauncher launcher = new MinecraftLauncher(msg -> loadingScreen.update(msg, 50));
-            loadingScreen.update("Installing client", 55);
-            launcher.ensureInstalled(request);
-
-            loadingScreen.update("Launching client", 90);
-            launcher.startDetached(request);
-            closeScreen();
-            executor.shutdown();
-            System.exit(0);
-        } catch (Exception ex) {
-            ex.printStackTrace(System.err);
-            loadingScreen.showError("Launch failed");
-            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
-                    null,
-                    ex.getMessage(),
-                    "Launch failed",
-                    JOptionPane.ERROR_MESSAGE));
-            closeScreen();
+            throw new RuntimeException(error);
+        } catch (java.lang.reflect.InvocationTargetException error) {
+            throw new RuntimeException(error.getCause());
         }
     }
 
     private void checkForUpdates(Path gameDir) {
         try {
-            loadingScreen.update("Checking for updates", 5);
-            GitHubReleaseUpdater.UpdateStatus update = updater.checkForUpdate(gameDir);
+            session.progress("Checking for updates", 5);
+            var update = updater.checkForUpdate(gameDir);
             if (update.available()) {
-                loadingScreen.update(update.message(), 20);
-                loadingScreen.update("Downloading client update", 35);
-                Path stagedBundle = updater.downloadAndStage(update.downloadUri(), update.version(), loadingScreen::update);
-                loadingScreen.update("Installing client update", 95);
-                updater.installClientUpdate(stagedBundle, update.version(), gameDir);
-                loadingScreen.update("Client updated", 15);
-                return;
-            } else {
-                loadingScreen.update(update.message(), 15);
-            }
-        } catch (Exception ex) {
-            System.err.println("Update check failed; continuing with installed client: " + ex.getMessage());
-            loadingScreen.update("Update unavailable", 15);
+                Path staged = updater.downloadAndStage(update.downloadUri(), update.version(), session::progress);
+                session.progress("Installing client update", 45);
+                updater.installClientUpdate(staged, update.version(), gameDir);
+            } else session.progress(update.message(), 25);
+        } catch (Exception error) {
+            System.err.println("Update check failed; continuing with installed client: " + error.getMessage());
+            session.progress("Using the installed client", 25);
         }
+    }
+
+    private String savedAccountName() {
+        try {
+            Path dir = ClientPaths.accountsDir();
+            Path active = readActiveAccount(dir);
+            if (active != null) {
+                var account = AuthManager.peek(active);
+                if (account != null) return account.playerName;
+            }
+            if (Files.isDirectory(dir)) try (var files = Files.list(dir)) {
+                for (var file : files.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                    try {
+                        var account = AuthManager.peek(file);
+                        if (account != null) return account.playerName;
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return "Player";
     }
 
     private LaunchRequest buildLaunchRequest() throws IOException, InterruptedException, java.util.concurrent.TimeoutException {
@@ -169,54 +195,4 @@ public final class StartupController {
         }
     }
 
-    private void rebuildLauncher() throws IOException, InterruptedException {
-        Path gradlew = Path.of("gradlew").toAbsolutePath().normalize();
-        List<String> command = new ArrayList<>();
-        command.add(gradlew.toString());
-        command.add("classes");
-        ProcessBuilder pb = new ProcessBuilder(command);
-        pb.directory(Path.of("").toAbsolutePath().normalize().toFile());
-        pb.inheritIO();
-        Process process = pb.start();
-        int exit = process.waitFor();
-        if (exit != 0) {
-            throw new IOException("Launcher rebuild failed with exit code " + exit);
-        }
-    }
-
-    private void relaunchUpdatedLauncher() throws IOException {
-        List<String> command = new ArrayList<>();
-        command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
-        command.add("-Daxial.skipUpdateCheck=true");
-        command.add("-cp");
-        command.add(System.getProperty("java.class.path"));
-        command.add("org.example.Main");
-
-        ProcessBuilder pb = new ProcessBuilder(command);
-        pb.directory(Path.of("").toAbsolutePath().normalize().toFile());
-        pb.inheritIO();
-        pb.start();
-        closeScreen();
-        System.exit(0);
-    }
-
-    private void closeScreen() {
-        if (loadingScreen != null) {
-            loadingScreen.close();
-        }
-    }
-
-    private void holdStartupScreen(Instant startedAt) {
-        Duration minimumVisible = Duration.ofSeconds(10);
-        Duration elapsed = Duration.between(startedAt, Instant.now());
-        Duration remaining = minimumVisible.minus(elapsed);
-        if (!remaining.isPositive()) {
-            return;
-        }
-        try {
-            Thread.sleep(remaining.toMillis());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
 }

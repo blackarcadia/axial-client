@@ -223,6 +223,7 @@ public class MinecraftLauncher {
         command.addAll(jvmArgs);
         command.add("-D" + MicrosoftLoginProcess.JAVA_PROPERTY + "=" + MicrosoftLoginProcess.javaExecutable());
         command.add("-D" + MicrosoftLoginProcess.CLASSPATH_PROPERTY + "=" + MicrosoftLoginProcess.launcherClasspath());
+        command.add("-D" + com.axial.cosmetics.launcher.LauncherUpgradeInstaller.PROTOCOL_PROPERTY + "=1");
         command.add(versionJson.get("mainClass").getAsString());
         command.addAll(gameArgs);
 
