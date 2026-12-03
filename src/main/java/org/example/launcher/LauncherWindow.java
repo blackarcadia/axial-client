@@ -15,10 +15,20 @@ final class LauncherWindow extends MouseAdapter {
     private Rectangle original;
     private int resize;
     private boolean moving;
+    private Rectangle pendingBounds;
+    private final Timer resizePulse = new Timer(16, event -> applyPendingBounds());
 
     private LauncherWindow(JFrame frame, JComponent content) {
         this.frame = frame;
         this.content = content;
+        resizePulse.setCoalesce(true);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent event) {
+                resizePulse.stop();
+                pendingBounds = null;
+            }
+        });
     }
 
     static void install(JFrame frame, JComponent content) {
@@ -80,12 +90,16 @@ final class LauncherWindow extends MouseAdapter {
         if (press == null) return;
         Point now = event.getLocationOnScreen();
         int dx = now.x - press.x, dy = now.y - press.y;
-        if (moving) frame.setLocation(original.x + dx, original.y + dy);
-        else frame.setBounds(resized(original, resize, dx, dy, frame.getMinimumSize()));
+        pendingBounds = moving ? new Rectangle(original.x + dx, original.y + dy, original.width, original.height)
+                : resized(original, resize, dx, dy, frame.getMinimumSize());
+        if (!resizePulse.isRunning()) resizePulse.start();
     }
 
     @Override
     public void mouseReleased(MouseEvent event) {
+        // Flush the final pointer position, so frame pacing never leaves the window behind.
+        applyPendingBounds();
+        resizePulse.stop();
         press = null;
         moving = false;
         resize = 0;
@@ -96,6 +110,16 @@ final class LauncherWindow extends MouseAdapter {
     public void mouseClicked(MouseEvent event) {
         if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 2 && local(event).y < 86)
             toggleMaximise(frame);
+    }
+
+    private void applyPendingBounds() {
+        if (pendingBounds == null) return;
+        Rectangle next = pendingBounds;
+        pendingBounds = null;
+        if (!frame.getBounds().equals(next)) {
+            frame.setBounds(next);
+            frame.validate();
+        }
     }
 
     private boolean maximised() {

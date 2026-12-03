@@ -65,6 +65,7 @@ public final class StartupController {
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
                         this::openLink);
                 panel.account(savedAccountName());
+                frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
                 LauncherWindow.install(frame, panel);
                 try (var in = StartupController.class.getResourceAsStream("/app-icon.png")) {

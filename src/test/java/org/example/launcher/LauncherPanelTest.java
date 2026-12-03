@@ -21,7 +21,7 @@ class LauncherPanelTest {
             panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready to play", 100));
             assertTrue(panel.playEnabled());
             panel.account("Player");
-            for (Dimension size : new Dimension[]{new Dimension(1120, 720), new Dimension(860, 560), new Dimension(1440, 900)}) {
+            for (Dimension size : new Dimension[]{new Dimension(1120, 720), new Dimension(860, 560), new Dimension(999, 639), new Dimension(1000, 640), new Dimension(1001, 641), new Dimension(1440, 900)}) {
                 panel.setSize(size);
                 layout(panel);
                 Component feature = named(panel, "cosmetics-feature"), dock = named(panel, "launch-dock");
@@ -79,6 +79,23 @@ class LauncherPanelTest {
             panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready", 100));
             findButton(panel).doClick(0);
             assertEquals(1, calls[0]);
+        });
+    }
+
+    @Test
+    void resizingAcrossOldBreakpointsMovesLayoutContinuously() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            LauncherPanel panel = new LauncherPanel(() -> {
+            }, () -> {
+            });
+            panel.setSize(999, 639);
+            layout(panel);
+            Rectangle before = named(panel, "cosmetics-feature").getBounds();
+            panel.setSize(1000, 640);
+            layout(panel);
+            Rectangle after = named(panel, "cosmetics-feature").getBounds();
+            assertTrue(Math.abs(after.height - before.height) <= 1, "No height jump at the old compact breakpoint");
+            assertTrue(Math.abs(after.y - before.y) <= 1);
         });
     }
 

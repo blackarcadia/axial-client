@@ -56,3 +56,21 @@ edge/corner to resize. The minimum window size is 860 × 560. Alt+F4 and the pla
 menu shortcut + W use the same update-safe close handler as the close button.
 Website, Discord and store buttons open the existing URLs in the default browser.
 The server card copies `play.axialprisons.com` to the clipboard.
+
+## Motion and resize rendering
+
+Hover, press, Play readiness, progress and the artwork entrance use elapsed-time
+animation on a shared, coalesced Swing pulse. The pulse stops when idle and all
+animation/background work stops when the panel is removed. Clicks and keyboard
+activation still change lifecycle state immediately.
+
+Window gestures retain only the latest pending bounds per pulse and flush the
+final position on release. The responsive layout interpolates continuously across
+compact and normal sizes. During live resizing, optimized image rasters use fast
+bilinear sampling; after 120 ms of settling, a worker renders the high-quality
+background cache off the Swing event thread.
+
+A local software-rendering benchmark of 120 changing window sizes measured median
+paint time decreasing from 22.93 ms to 8.57 ms (p95: 25.57 ms to 10.07 ms). These
+measurements cover panel painting, not total native window latency or a guaranteed
+frame rate on every machine.

@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 final class LauncherPanel extends JPanel {
     private static final Color INK = new Color(244, 241, 250), MUTED = new Color(158, 153, 174), BRAND = new Color(192, 139, 255);
     private static final Font REGULAR = loadFont(false), BOLD = loadFont(true);
-    private final BufferedImage backdrop = image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png");
+    private final LauncherBackdrop backdrop = new LauncherBackdrop(this, image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png"));
     private final BufferedImage icon = trim(image("/app-icon.png"));
     private final JPanel navigation = new Surface(20), dock = new Surface(24), feature = new Surface(20);
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
@@ -21,8 +21,13 @@ final class LauncherPanel extends JPanel {
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
     private final JLabel playingAs = label("PLAYING AS", 10, true, MUTED);
     private final JButton play = new ActionButton("Preparing…", true);
-    private final JButton server, community, featureLink;
-    private final JProgressBar progress = new JProgressBar(0, 100);
+    private final CardButton server, community;
+    private final JButton featureLink;
+    private final AnimatedProgress progress = new AnimatedProgress();
+    private final Timer pulse = new Timer(16, event -> animate());
+    private final java.util.List<ActionButton> buttons = new java.util.ArrayList<>();
+    private long lastFrame;
+    private double entrance = 1;
     private boolean retry;
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
@@ -48,23 +53,25 @@ final class LauncherPanel extends JPanel {
         navigation.add(nav("Website ↗", "Open website", () -> openLink.accept("https://axialclient.com/"), false));
         navigation.add(nav("Discord ↗", "Open Discord", () -> openLink.accept("https://discord.gg/axial"), false));
         navigation.add(nav("Store ↗", "Open store", () -> openLink.accept("https://axialclient.com/store/"), false));
+        for (Component child : navigation.getComponents()) ((ActionButton) child).quiet = true;
         add(navigation);
         windowControls.add(control("minimise", "Minimise window", window.minimise()));
         windowControls.add(control("maximise", "Maximise or restore window", window.maximise()));
         windowControls.add(control("close", "Close launcher", window.close()));
         add(windowControls);
-        server = new ActionButton("<html><span style='color:#c08bff;font-size:10px'>AXIAL PRISONS</span><br><b>play.axialprisons.com</b></html>", false);
+        server = new CardButton("AXIAL PRISONS", "play.axialprisons.com");
         server.setToolTipText("Copy server address");
         server.addActionListener(e -> {
             try {
                 Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection("play.axialprisons.com"), null);
                 server.setToolTipText("Server address copied");
-                server.setText("<html><span style='color:#c08bff;font-size:10px'>ADDRESS COPIED</span><br><b>play.axialprisons.com</b></html>");
+                server.title = "ADDRESS COPIED";
+                server.repaint();
             } catch (IllegalStateException error) {
                 status.setText("Clipboard busy. Please try again.");
             }
         });
-        community = new ActionButton("<html><span style='color:#c08bff;font-size:10px'>JOIN THE COMMUNITY ↗</span><br><b>discord.gg/axial</b></html>", false);
+        community = new CardButton("COMMUNITY ↗", "discord.gg/axial");
         community.addActionListener(e -> openLink.accept("https://discord.gg/axial"));
         add(server);
         add(community);
@@ -83,6 +90,9 @@ final class LauncherPanel extends JPanel {
         featureText.add(label("Pets, headwear, backpacks & nametags", 11, false, MUTED));
         featureText.add(Box.createVerticalGlue());
         feature.add(featureText, BorderLayout.CENTER);
+        BufferedImage pet = image("/assets/axial_cosmetics/textures/gui/ufo_preview.png");
+        if (pet != null)
+            feature.add(new JLabel(new ImageIcon(pet.getScaledInstance(58, 58, Image.SCALE_SMOOTH))), BorderLayout.WEST);
         featureLink = nav("Browse store ↗", "Browse cosmetics", () -> openLink.accept("https://axialclient.com/store/"), false);
         featureLink.setName("store-link");
         featureLink.setPreferredSize(new Dimension(146, 48));
@@ -93,7 +103,6 @@ final class LauncherPanel extends JPanel {
         dock.add(account);
         dock.add(status);
         dock.add(version);
-        progress.setUI(new javax.swing.plaf.basic.BasicProgressBarUI());
         progress.setForeground(BRAND);
         progress.setBackground(new Color(52, 43, 66));
         progress.setBorderPainted(false);
@@ -108,19 +117,76 @@ final class LauncherPanel extends JPanel {
         });
         dock.add(play);
         add(dock);
+        collectButtons(this);
+        pulse.setCoalesce(true);
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        entrance = 0;
+        SwingUtilities.invokeLater(this::requestAnimation);
+    }
+
+    @Override
+    public void removeNotify() {
+        pulse.stop();
+        backdrop.stop();
+        super.removeNotify();
+    }
+
+    private void collectButtons(Container container) {
+        for (Component child : container.getComponents()) {
+            if (child instanceof ActionButton button) buttons.add(button);
+            else if (child instanceof Container nested) collectButtons(nested);
+        }
+    }
+
+    private void requestAnimation() {
+        if (isShowing() && !pulse.isRunning()) {
+            lastFrame = System.nanoTime();
+            pulse.start();
+        }
+    }
+
+    private void animate() {
+        if (!isShowing()) {
+            pulse.stop();
+            return;
+        }
+        long now = System.nanoTime();
+        double elapsed = Math.min(64, (now - lastFrame) / 1_000_000.0);
+        lastFrame = now;
+        boolean active = false;
+        if (entrance < 1) {
+            entrance = Math.min(1, entrance + elapsed / 600);
+            repaint();
+            active = true;
+        }
+        for (ActionButton button : buttons)
+            if (button.advance(elapsed)) {
+                button.repaint();
+                active = true;
+            }
+        if (progress.advance(elapsed)) {
+            progress.repaint();
+            active = true;
+        }
+        if (!active) pulse.stop();
     }
 
     @Override
     public void doLayout() {
         int w = getWidth(), h = getHeight();
+        double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);
         navigation.setBounds((w - 440) / 2, 19, 440, 54);
         windowControls.setBounds(w - 112, 12, 100, 30);
         int sideWidth = Math.clamp((w - 470) / 2, 170, 240);
         int heroY = (int) (h * .35);
         server.setBounds(25, heroY, sideWidth, 76);
         community.setBounds(w - 25 - sideWidth, heroY, sideWidth, 76);
-        int featureWidth = Math.min(560, w - 100);
-        feature.setBounds((w - featureWidth) / 2, (int) (h * .60), featureWidth, h < 640 ? 80 : 94);
+        int featureWidth = Math.min(660, w - 100);
+        feature.setBounds((w - featureWidth) / 2, (int) (h * .60), featureWidth, (int) Math.round(LauncherMotion.mix(88, 98, heightBlend)));
         int dockWidth = Math.min(940, w - 64);
         dock.setBounds((w - dockWidth) / 2, h - 124, dockWidth, 96);
         int buttonWidth = Math.clamp(dockWidth / 3, 210, 300);
@@ -144,8 +210,10 @@ final class LauncherPanel extends JPanel {
         status.setText(state.message());
         status.setToolTipText(state.message());
         progress.setValue(state.progress());
+        progress.busy = state.phase() == LauncherSession.Phase.PREPARING || state.phase() == LauncherSession.Phase.LAUNCHING;
         play.setEnabled(state.phase() == LauncherSession.Phase.READY || retry);
         play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "PLAY" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
+        requestAnimation();
     }
 
     void linkError(String message) {
@@ -163,27 +231,27 @@ final class LauncherPanel extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
         quality(g);
         int w = getWidth(), h = getHeight();
-        if (backdrop != null) {
-            double scale = Math.max(w / (double) backdrop.getWidth(), h / (double) backdrop.getHeight());
-            int bw = (int) (backdrop.getWidth() * scale), bh = (int) (backdrop.getHeight() * scale);
-            g.drawImage(backdrop, (w - bw) / 2, (h - bh) / 2, bw, bh, null);
-        }
-        g.setPaint(new GradientPaint(0, 0, new Color(5, 4, 10, 180), 0, h, new Color(5, 4, 10, 225)));
-        g.fillRect(0, 0, w, h);
+        backdrop.paint(g, w, h);
+        // The short entrance affects artwork only, leaving interactive targets fixed.
+        Graphics2D hero = (Graphics2D) g.create();
+        double reveal = 1 - Math.pow(1 - entrance, 3);
+        hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));
+        hero.translate(0, (1 - reveal) * 12);
         if (icon != null) g.drawImage(icon, 24, 23, 54, 32, null);
         int logoWidth = Math.min(330, (int) (w * .32));
         int logoHeight = icon == null ? 0 : logoWidth * icon.getHeight() / icon.getWidth();
-        int logoY = (int) (h * (h < 640 ? .16 : .19));
-        if (icon != null) g.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
-        g.setFont(face(w < 1000 ? 35 : 43, true));
-        g.setColor(INK);
+        int logoY = (int) (h * LauncherMotion.mix(.16, .19, (h - 560) / 160.0));
+        if (icon != null) hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
+        hero.setFont(BOLD.deriveFont((float) LauncherMotion.mix(35, 43, (w - 860) / 260.0)));
+        hero.setColor(INK);
         String wordmark = "AXIALCLIENT";
         int baseline = logoY + logoHeight + 40;
-        g.drawString(wordmark, (w - g.getFontMetrics().stringWidth(wordmark)) / 2, baseline);
-        g.setFont(face(11, false));
-        g.setColor(new Color(217, 207, 234));
+        hero.drawString(wordmark, (w - hero.getFontMetrics().stringWidth(wordmark)) / 2, baseline);
+        hero.setFont(face(11, false));
+        hero.setColor(new Color(217, 207, 234));
         String caption = "MINECRAFT 1.21.11  /  FABRIC";
-        g.drawString(caption, (w - g.getFontMetrics().stringWidth(caption)) / 2, baseline + 24);
+        hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, baseline + 24);
+        hero.dispose();
         g.setColor(new Color(255, 255, 255, 32));
         g.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
         g.dispose();
@@ -203,8 +271,9 @@ final class LauncherPanel extends JPanel {
             protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 quality(g);
-                if (getModel().isRollover()) {
-                    g.setColor(kind.equals("close") ? new Color(160, 48, 75) : new Color(70, 57, 87));
+                syncHidden();
+                if (hover > .001) {
+                    g.setColor(LauncherMotion.blend(new Color(70, 57, 87, 0), kind.equals("close") ? new Color(160, 48, 75) : new Color(70, 57, 87), hover));
                     g.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
                 }
                 g.setColor(INK);
@@ -228,6 +297,8 @@ final class LauncherPanel extends JPanel {
 
     private static class ActionButton extends JButton {
         private final boolean primary;
+        private boolean quiet;
+        protected double hover, pressed, enabledAmount = 1;
 
         ActionButton(String text, boolean primary) {
             super(text);
@@ -240,23 +311,130 @@ final class LauncherPanel extends JPanel {
             setFocusPainted(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setRolloverEnabled(true);
+            getModel().addChangeListener(event -> wake());
+            addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent event) {
+                    wake();
+                }
+
+                @Override
+                public void focusLost(java.awt.event.FocusEvent event) {
+                    wake();
+                }
+            });
+        }
+
+        private void wake() {
+            Container parent = getParent();
+            while (parent != null && !(parent instanceof LauncherPanel)) parent = parent.getParent();
+            if (parent instanceof LauncherPanel panel) panel.requestAnimation();
+        }
+
+        boolean advance(double elapsed) {
+            double h = LauncherMotion.approach(hover, isEnabled() && (getModel().isRollover() || isFocusOwner()) ? 1 : 0, elapsed, 75);
+            double p = LauncherMotion.approach(pressed, getModel().isPressed() && getModel().isArmed() ? 1 : 0, elapsed, 45);
+            double e = LauncherMotion.approach(enabledAmount, isEnabled() ? 1 : 0, elapsed, 95);
+            boolean changed = h != hover || p != pressed || e != enabledAmount;
+            hover = h;
+            pressed = p;
+            enabledAmount = e;
+            return changed;
+        }
+
+        protected void syncHidden() {
+            if (!isShowing()) {
+                hover = isEnabled() && getModel().isRollover() ? 1 : 0;
+                pressed = getModel().isPressed() ? 1 : 0;
+                enabledAmount = isEnabled() ? 1 : 0;
+            }
         }
 
         @Override
         protected void paintComponent(Graphics graphics) {
+            syncHidden();
             Graphics2D g = (Graphics2D) graphics.create();
             quality(g);
-            boolean hover = getModel().isRollover() || isFocusOwner();
+            int inset = (int) Math.round(pressed * 2);
             if (primary) {
-                Color top = isEnabled() ? (hover ? new Color(220, 183, 255) : new Color(206, 162, 255)) : new Color(101, 79, 128);
-                g.setPaint(new GradientPaint(0, 0, top, getWidth(), getHeight(), isEnabled() ? new Color(158, 94, 229) : new Color(66, 49, 87)));
-            } else
-                g.setColor(isSelected() ? new Color(73, 47, 103, 230) : hover ? new Color(52, 40, 68, 245) : new Color(17, 14, 25, 235));
-            g.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
-            g.setColor(primary || isSelected() ? new Color(213, 173, 255, 130) : new Color(255, 255, 255, hover ? 50 : 25));
-            g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 18, 18);
+                Color top = LauncherMotion.blend(new Color(101, 79, 128), LauncherMotion.blend(new Color(207, 165, 255), new Color(227, 196, 255), hover), enabledAmount);
+                Color bottom = LauncherMotion.blend(new Color(66, 49, 87), new Color(151, 84, 222), enabledAmount);
+                g.setPaint(new GradientPaint(0, 0, top, getWidth(), getHeight(), bottom));
+            } else {
+                Color base = isSelected() ? new Color(72, 45, 100, 230) : new Color(17, 14, 25, quiet ? 0 : 220);
+                g.setColor(LauncherMotion.blend(base, new Color(60, 43, 80, 240), hover));
+            }
+            g.fillRoundRect(inset, inset, getWidth() - 2 * inset, getHeight() - 2 * inset, 17, 17);
+            int alpha = (int) LauncherMotion.mix(quiet && !isSelected() ? 0 : 35, 110, hover);
+            g.setColor(primary || isSelected() ? new Color(222, 190, 255, 115) : new Color(203, 177, 236, alpha));
+            g.drawRoundRect(inset, inset, getWidth() - 1 - 2 * inset, getHeight() - 1 - 2 * inset, 17, 17);
+            if (primary) {
+                g.setColor(new Color(255, 255, 255, (int) (45 * enabledAmount)));
+                g.drawLine(13, inset + 1, getWidth() - 13, inset + 1);
+            }
             g.dispose();
+            Graphics2D text = (Graphics2D) graphics.create();
+            text.translate(0, pressed);
+            super.paintComponent(text);
+            text.dispose();
+        }
+    }
+
+    private static final class CardButton extends ActionButton {
+        private String title;
+        private final String detail;
+
+        CardButton(String title, String detail) {
+            super("", false);
+            this.title = title;
+            this.detail = detail;
+            getAccessibleContext().setAccessibleName(title + ": " + detail);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            quality(g);
+            g.setColor(LauncherMotion.blend(BRAND, INK, hover * .5));
+            g.setFont(face(10, true));
+            g.drawString(title, 18, 28);
+            g.setColor(INK);
+            g.setFont(face(12, true));
+            g.drawString(detail, 18, 49);
+            g.dispose();
+        }
+    }
+
+    private static final class AnimatedProgress extends JProgressBar {
+        private double displayed, sweep;
+        private boolean busy = true;
+
+        boolean advance(double elapsed) {
+            double next = LauncherMotion.approach(displayed, getValue(), elapsed, 110);
+            boolean changed = Math.abs(next - displayed) > .0001;
+            displayed = next;
+            if (busy) sweep = (sweep + elapsed / 1700) % 1;
+            return changed || busy;
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            if (!isShowing()) displayed = getValue();
+            Graphics2D g = (Graphics2D) graphics.create();
+            quality(g);
+            int w = getWidth(), h = getHeight(), fill = (int) Math.round(w * displayed / 100.0);
+            g.setColor(new Color(52, 43, 66));
+            g.fillRoundRect(0, 0, w, h, h, h);
+            g.setPaint(new GradientPaint(0, 0, new Color(147, 94, 216), w, 0, new Color(217, 180, 255)));
+            g.fillRoundRect(0, 0, fill, h, h, h);
+            if (busy && isShowing()) {
+                int x = (int) (sweep * (w + 70)) - 70;
+                g.clipRect(0, 0, Math.max(fill, w / 5), h);
+                g.setPaint(new GradientPaint(x, 0, new Color(255, 255, 255, 0), x + 60, 0, new Color(255, 255, 255, 150)));
+                g.fillRect(x, 0, 60, h);
+            }
+            g.dispose();
         }
     }
 
@@ -272,9 +450,9 @@ final class LauncherPanel extends JPanel {
         protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             quality(g);
-            g.setColor(new Color(15, 12, 23, 237));
+            g.setPaint(new GradientPaint(0, 0, new Color(24, 19, 34, 241), 0, getHeight(), new Color(13, 11, 19, 246)));
             g.fillRoundRect(0, 0, getWidth(), getHeight(), radius, radius);
-            g.setColor(new Color(184, 147, 224, 55));
+            g.setColor(new Color(184, 147, 224, 65));
             g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
             g.dispose();
         }
@@ -307,7 +485,17 @@ final class LauncherPanel extends JPanel {
 
     private static BufferedImage image(String resource) {
         try (var in = LauncherPanel.class.getResourceAsStream(resource)) {
-            return in == null ? null : ImageIO.read(in);
+            if (in == null) return null;
+            BufferedImage loaded = ImageIO.read(in);
+            if (loaded == null) return null;
+            // PNG decoders often return byte-based rasters. Convert once so repeated
+            // live-resize blits use Java2D's faster integer/premultiplied image paths.
+            BufferedImage ready = new BufferedImage(loaded.getWidth(), loaded.getHeight(),
+                    loaded.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB_PRE : BufferedImage.TYPE_INT_RGB);
+            Graphics2D graphics = ready.createGraphics();
+            graphics.drawImage(loaded, 0, 0, null);
+            graphics.dispose();
+            return ready;
         } catch (Exception ignored) {
             return null;
         }
@@ -330,6 +518,7 @@ final class LauncherPanel extends JPanel {
 
     private static void quality(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     }
 }
