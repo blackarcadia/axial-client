@@ -46,3 +46,13 @@ Before publishing, smoke-test the packaged application on macOS and Windows with
 a test account: normal startup/update, Play, existing account login, and one
 old-to-new installation handover. Automated tests use temporary fixtures and do
 not change the developer's installed launcher or Minecraft data.
+
+## Borderless launcher
+
+The launcher uses Axial artwork, a floating navigation bar and a bottom Play dock.
+The custom controls minimise, maximise/restore, and close the window. Drag the
+empty header area to move it, double-click it to maximise/restore, or drag a window
+edge/corner to resize. The minimum window size is 860 × 560. Alt+F4 and the platform
+menu shortcut + W use the same update-safe close handler as the close button.
+Website, Discord and store buttons open the existing URLs in the default browser.
+The server card copies `play.axialprisons.com` to the clipboard.

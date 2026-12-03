@@ -285,6 +285,13 @@ tasks.register('obfuscateRelease', proguard.gradle.ProGuardTask) {
             filter: '!module-info.class'
     )
 
+    // The launcher's copy-server-address action uses the desktop clipboard module.
+    libraryjars(
+            "${javaHome}/jmods/java.datatransfer.jmod",
+            jarfilter: '!**.jar',
+            filter: '!module-info.class'
+    )
+
     libraryjars(
             "${javaHome}/jmods/java.logging.jmod",
             jarfilter: '!**.jar',

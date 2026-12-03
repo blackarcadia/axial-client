@@ -25,8 +25,9 @@ public final class StartupController {
         try {
             SwingUtilities.invokeAndWait(() -> {
                 frame = new JFrame("AxialClient Launcher");
+                frame.setUndecorated(true);
                 frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-                frame.setMinimumSize(new Dimension(760, 480));
+                frame.setMinimumSize(new Dimension(860, 560));
                 session = new LauncherSession(executor, new LauncherSession.Actions() {
                     @Override
                     public void prepare(java.util.function.Consumer<String> progress) throws Exception {
@@ -57,9 +58,15 @@ public final class StartupController {
                         System.exit(0);
                     }
                 }));
-                panel = new LauncherPanel(session::play, session::prepare);
+                panel = new LauncherPanel(session::play, session::prepare,
+                        new LauncherPanel.WindowActions(
+                                () -> frame.setState(Frame.ICONIFIED),
+                                () -> LauncherWindow.toggleMaximise(frame),
+                                () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
+                        this::openLink);
                 panel.account(savedAccountName());
                 frame.setContentPane(panel);
+                LauncherWindow.install(frame, panel);
                 try (var in = StartupController.class.getResourceAsStream("/app-icon.png")) {
                     if (in != null) frame.setIconImage(javax.imageio.ImageIO.read(in));
                 } catch (Exception ignored) {
@@ -67,6 +74,7 @@ public final class StartupController {
                 frame.addWindowListener(new WindowAdapter() {
                     @Override
                     public void windowClosing(WindowEvent event) {
+                        if (session.closed()) return;
                         session.close();
                         frame.dispose();
                         // Let any active transactional installation finish before exiting.
@@ -85,6 +93,22 @@ public final class StartupController {
         } catch (java.lang.reflect.InvocationTargetException error) {
             throw new RuntimeException(error.getCause());
         }
+    }
+
+    private void openLink(String address) {
+        // Browsers may take time to start; keep the Swing event thread responsive.
+        var worker = new Thread(() -> {
+            try {
+                if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))
+                    throw new IOException("No default browser available");
+                Desktop.getDesktop().browse(java.net.URI.create(address));
+            } catch (Exception error) {
+                System.err.println("Could not open launcher link: " + error.getMessage());
+                SwingUtilities.invokeLater(() -> panel.linkError("Could not open browser: " + address));
+            }
+        }, "axial-launcher-browser");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void checkForUpdates(Path gameDir) {

@@ -21,9 +21,13 @@ class LauncherPanelTest {
             panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready to play", 100));
             assertTrue(panel.playEnabled());
             panel.account("Player");
-            for (Dimension size : new Dimension[]{new Dimension(960, 600), new Dimension(760, 440)}) {
+            for (Dimension size : new Dimension[]{new Dimension(1120, 720), new Dimension(860, 560), new Dimension(1440, 900)}) {
                 panel.setSize(size);
                 layout(panel);
+                Component feature = named(panel, "cosmetics-feature"), dock = named(panel, "launch-dock");
+                assertFalse(feature.getBounds().intersects(dock.getBounds()), "Feature and launch dock must not overlap");
+                Component description = named(panel, "cosmetics-description");
+                assertTrue(description.getHeight() >= description.getPreferredSize().height, "Cosmetics description must fit without clipping");
                 JButton play = findButton(panel);
                 assertTrue(play.getWidth() >= 180);
                 assertTrue(play.getHeight() >= 58);
@@ -48,6 +52,41 @@ class LauncherPanelTest {
         });
     }
 
+    @Test
+    void customControlsLinksAndRetryCallTheirOwnActions() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            int[] calls = new int[5];
+            var links = new java.util.ArrayList<String>();
+            LauncherPanel panel = new LauncherPanel(() -> calls[0]++, () -> calls[1]++,
+                    new LauncherPanel.WindowActions(() -> calls[2]++, () -> calls[3]++, () -> calls[4]++), links::add);
+            ((JButton) named(panel, "minimise")).doClick(0);
+            ((JButton) named(panel, "maximise")).doClick(0);
+            ((JButton) named(panel, "close")).doClick(0);
+            ((JButton) named(panel, "store-link")).doClick(0);
+            assertEquals(java.util.List.of("https://axialclient.com/store/"), links);
+            assertArrayEquals(new int[]{0, 0, 1, 1, 1}, calls);
+            findButton(panel).doClick(0);
+            assertEquals(0, calls[0]);
+            panel.state(new LauncherSession.State(LauncherSession.Phase.FAILED, "Try again", 0));
+            findButton(panel).doClick(0);
+            assertEquals(1, calls[1]);
+            panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready", 100));
+            findButton(panel).doClick(0);
+            assertEquals(1, calls[0]);
+        });
+    }
+
+    private static Component named(Container parent, String name) {
+        for (Component child : parent.getComponents()) {
+            if (name.equals(child.getName())) return child;
+            if (child instanceof Container container) {
+                Component result = named(container, name);
+                if (result != null) return result;
+            }
+        }
+        return null;
+    }
+
     private static void layout(Container parent) {
         parent.doLayout();
         for (Component child : parent.getComponents()) if (child instanceof Container container) layout(container);
@@ -55,7 +94,7 @@ class LauncherPanelTest {
 
     private static JButton findButton(Container parent) {
         for (Component child : parent.getComponents()) {
-            if (child instanceof JButton button) return button;
+            if (child instanceof JButton button && "play".equals(button.getName())) return button;
             if (child instanceof Container container) {
                 JButton button = findButton(container);
                 if (button != null) return button;
