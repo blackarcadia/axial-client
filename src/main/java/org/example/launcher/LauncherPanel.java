@@ -70,8 +70,18 @@ final class LauncherPanel extends JPanel {
         add(community);
         feature.setLayout(new BorderLayout(16, 0));
         feature.setBorder(new EmptyBorder(8, 20, 8, 16));
-        JLabel featureText = label("<html><span style='color:#c08bff;font-size:10px'>AXIAL COSMETICS</span><br><span style='font-size:17px'>The collection</span><br><span style='color:#9e99ae;font-size:11px'>Pets, headwear, backpacks &amp; nametags</span></html>", 14, true, INK);
+        // Swing HTML converts CSS pixel sizes using platform display metrics. Plain
+        // labels with our bundled font keep this compact card consistent on Windows.
+        JPanel featureText = transparent(null);
+        featureText.setLayout(new BoxLayout(featureText, BoxLayout.Y_AXIS));
         featureText.setName("cosmetics-description");
+        featureText.add(Box.createVerticalGlue());
+        featureText.add(label("AXIAL COSMETICS", 10, true, BRAND));
+        featureText.add(Box.createVerticalStrut(3));
+        featureText.add(label("The collection", 18, true, INK));
+        featureText.add(Box.createVerticalStrut(3));
+        featureText.add(label("Pets, headwear, backpacks & nametags", 11, false, MUTED));
+        featureText.add(Box.createVerticalGlue());
         feature.add(featureText, BorderLayout.CENTER);
         featureLink = nav("Browse store ↗", "Browse cosmetics", () -> openLink.accept("https://axialclient.com/store/"), false);
         featureLink.setName("store-link");

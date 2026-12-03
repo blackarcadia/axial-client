@@ -28,6 +28,12 @@ class LauncherPanelTest {
                 assertFalse(feature.getBounds().intersects(dock.getBounds()), "Feature and launch dock must not overlap");
                 Component description = named(panel, "cosmetics-description");
                 assertTrue(description.getHeight() >= description.getPreferredSize().height, "Cosmetics description must fit without clipping");
+                for (Component row : ((Container) description).getComponents()) {
+                    if (row instanceof JLabel) {
+                        assertTrue(row.getHeight() >= row.getPreferredSize().height, "Each text row must fit vertically");
+                        assertTrue(row.getWidth() >= row.getPreferredSize().width, "Each text row must fit horizontally");
+                    }
+                }
                 JButton play = findButton(panel);
                 assertTrue(play.getWidth() >= 180);
                 assertTrue(play.getHeight() >= 58);
