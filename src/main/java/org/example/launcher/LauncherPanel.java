@@ -15,14 +15,14 @@ final class LauncherPanel extends JPanel {
     private static final Font REGULAR = loadFont(false), BOLD = loadFont(true);
     private final LauncherBackdrop backdrop = new LauncherBackdrop(this, image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png"));
     private final BufferedImage icon = trim(image("/assets/axial_cosmetics/textures/gui/title/launcher_logo.png"));
-    private final JPanel navigation = new Surface(20), dock = new Surface(24), feature = new Surface(20);
+    private final JPanel navigation = new Surface(20), dock = new Surface(24);
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
     private final JLabel account = label("Player", 16, true, INK), status = label("Checking for updates", 12, false, INK);
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
     private final JLabel playingAs = label("PLAYING AS", 10, true, MUTED);
     private final JButton play = new LauncherLaunchButton();
-    private final CardButton server, community;
-    private final JButton featureLink;
+    private final LauncherPromotionCard feature;
+    private LauncherPromotion promotion;
     private final AnimatedProgress progress = new AnimatedProgress();
     private final Timer pulse = new Timer(16, event -> animate());
     private final Timer shineWake = new Timer(6800, event -> startShine());
@@ -57,7 +57,7 @@ final class LauncherPanel extends JPanel {
         setPreferredSize(new Dimension(1120, 720));
         setBackground(new Color(11, 9, 17));
         dock.setName("launch-dock");
-        feature.setName("cosmetics-feature");
+        feature = new LauncherPromotionCard(openLink);
         navigation.setLayout(new GridLayout(1, 4, 5, 0));
         navigation.setBorder(new EmptyBorder(7, 7, 7, 7));
         playTab = nav("Play", "Return to Play", () -> {
@@ -77,44 +77,6 @@ final class LauncherPanel extends JPanel {
         windowControls.add(control("maximise", "Maximise or restore window", window.maximise()));
         windowControls.add(control("close", "Close launcher", window.close()));
         add(windowControls);
-        server = new CardButton("AXIAL PRISONS", "play.axialprisons.com");
-        server.setToolTipText("Copy server address");
-        server.addActionListener(e -> {
-            try {
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection("play.axialprisons.com"), null);
-                server.setToolTipText("Server address copied");
-                server.title = "ADDRESS COPIED";
-                server.repaint();
-            } catch (IllegalStateException error) {
-                status.setText("Clipboard busy. Please try again.");
-            }
-        });
-        community = new CardButton("COMMUNITY ↗", "discord.gg/axial");
-        community.addActionListener(e -> openLink.accept("https://discord.gg/axial"));
-        add(server);
-        add(community);
-        feature.setLayout(new BorderLayout(16, 0));
-        feature.setBorder(new EmptyBorder(8, 20, 8, 16));
-        // Swing HTML converts CSS pixel sizes using platform display metrics. Plain
-        // labels with our bundled font keep this compact card consistent on Windows.
-        JPanel featureText = transparent(null);
-        featureText.setLayout(new BoxLayout(featureText, BoxLayout.Y_AXIS));
-        featureText.setName("cosmetics-description");
-        featureText.add(Box.createVerticalGlue());
-        featureText.add(label("AXIAL COSMETICS", 10, true, BRAND));
-        featureText.add(Box.createVerticalStrut(3));
-        featureText.add(label("The collection", 18, true, INK));
-        featureText.add(Box.createVerticalStrut(3));
-        featureText.add(label("Pets, headwear, backpacks & nametags", 11, false, MUTED));
-        featureText.add(Box.createVerticalGlue());
-        feature.add(featureText, BorderLayout.CENTER);
-        BufferedImage pet = image("/assets/axial_cosmetics/textures/gui/ufo_preview.png");
-        if (pet != null)
-            feature.add(new JLabel(new ImageIcon(pet.getScaledInstance(58, 58, Image.SCALE_SMOOTH))), BorderLayout.WEST);
-        featureLink = nav("Browse store ↗", "Browse cosmetics", () -> openLink.accept("https://axialclient.com/store/"), false);
-        featureLink.setName("store-link");
-        featureLink.setPreferredSize(new Dimension(146, 48));
-        feature.add(featureLink, BorderLayout.EAST);
         add(feature);
         dock.setLayout(null);
         dock.add(playingAs);
@@ -143,6 +105,11 @@ final class LauncherPanel extends JPanel {
         super.addNotify();
         entrance = 0;
         shineWake.start();
+        promotion = new LauncherPromotion();
+        LauncherPromotion currentPromotion = promotion;
+        promotion.start(loaded -> SwingUtilities.invokeLater(() -> {
+            if (promotion == currentPromotion) { feature.apply(loaded); requestAnimation(); }
+        }));
         SwingUtilities.invokeLater(this::requestAnimation);
     }
 
@@ -150,6 +117,7 @@ final class LauncherPanel extends JPanel {
     public void removeNotify() {
         pulse.stop();
         shineWake.stop();
+        if (promotion != null) { promotion.close(); promotion = null; }
         backdrop.stop();
         super.removeNotify();
     }
@@ -161,7 +129,7 @@ final class LauncherPanel extends JPanel {
         }
     }
 
-    private void requestAnimation() {
+    void requestAnimation() {
         if (isShowing() && !pulse.isRunning()) {
             lastFrame = System.nanoTime();
             pulse.start();
@@ -170,6 +138,7 @@ final class LauncherPanel extends JPanel {
 
     private void startShine() {
         if (!isShowing() || websiteVisible) return;
+        feature.shine();
         int index = 0;
         for (ActionButton button : buttons)
             if (button.isShowing() && !button.quiet) button.shineMillis = -90 * index++;
@@ -199,6 +168,7 @@ final class LauncherPanel extends JPanel {
             progress.repaint();
             active = true;
         }
+        if (feature.isShowing()) active |= feature.advance(elapsed);
         if (!active) pulse.stop();
     }
 
@@ -213,7 +183,7 @@ final class LauncherPanel extends JPanel {
         websiteVisible = true;
         playTab.setSelected(false);
         websiteTab.setSelected(true);
-        for (JComponent body : new JComponent[]{server, community, feature, dock}) body.setVisible(false);
+        for (JComponent body : new JComponent[]{feature, dock}) body.setVisible(false);
         content.setVisible(true);
         doLayout();
         revalidate();
@@ -226,7 +196,7 @@ final class LauncherPanel extends JPanel {
         playTab.setSelected(true);
         websiteTab.setSelected(false);
         if (websiteContent != null) websiteContent.setVisible(false);
-        for (JComponent body : new JComponent[]{server, community, feature, dock}) body.setVisible(true);
+        for (JComponent body : new JComponent[]{feature, dock}) body.setVisible(true);
         entrance = 0;
         doLayout();
         revalidate();
@@ -241,12 +211,9 @@ final class LauncherPanel extends JPanel {
         double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);
         navigation.setBounds((w - 440) / 2, 19, 440, 54);
         windowControls.setBounds(w - 112, 12, 100, 30);
-        int sideWidth = Math.clamp((w - 470) / 2, 170, 240);
-        int heroY = (int) (h * .35);
-        server.setBounds(25, heroY, sideWidth, 76);
-        community.setBounds(w - 25 - sideWidth, heroY, sideWidth, 76);
-        int featureWidth = Math.min(660, w - 100);
-        feature.setBounds((w - featureWidth) / 2, (int) (h * .60), featureWidth, (int) Math.round(LauncherMotion.mix(88, 98, heightBlend)));
+        int featureWidth = Math.min(940, w - 64);
+        int featureHeight = (int) Math.round(LauncherMotion.mix(162, 192, heightBlend));
+        feature.setBounds((w - featureWidth) / 2, h - 148 - featureHeight, featureWidth, featureHeight);
         int dockWidth = Math.min(940, w - 64);
         dock.setBounds((w - dockWidth) / 2, h - 124, dockWidth, 96);
         int buttonWidth = Math.clamp(dockWidth / 3, 210, 300);
@@ -304,7 +271,7 @@ final class LauncherPanel extends JPanel {
             hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));
             hero.translate(0, (1 - reveal) * 12);
             int logoY = (int) (h * LauncherMotion.mix(.16, .19, (h - 560) / 160.0));
-            int availableHeight = Math.max(1, (int) (h * .60) - logoY - 32);
+            int availableHeight = Math.max(1, feature.getY() - logoY - 38);
             int availableWidth = Math.min(360, (int) (w * .40));
             int logoHeight = 0;
             if (icon != null) {
@@ -474,32 +441,6 @@ final class LauncherPanel extends JPanel {
 
         protected void paintContent(Graphics2D graphics) {
             super.paintComponent(graphics);
-        }
-    }
-
-    private static final class CardButton extends ActionButton {
-        private String title;
-        private final String detail;
-
-        CardButton(String title, String detail) {
-            super("", false);
-            this.title = title;
-            this.detail = detail;
-            getAccessibleContext().setAccessibleName(title + ": " + detail);
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            super.paintComponent(graphics);
-            Graphics2D g = (Graphics2D) graphics.create();
-            quality(g);
-            g.setColor(LauncherMotion.blend(BRAND, INK, hover * .5));
-            g.setFont(face(10, true));
-            g.drawString(title, 18, 28);
-            g.setColor(INK);
-            g.setFont(face(12, true));
-            g.drawString(detail, 18, 49);
-            g.dispose();
         }
     }
 

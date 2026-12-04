@@ -134,13 +134,18 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
                 try {
                     installBrowser(initialized);
                 } catch (RuntimeException | LinkageError failure) {
+                    failure.printStackTrace(System.err);
                     initialized.dispose();
+                    browser = null;
+                    client = null;
+                    app = null;
                     starting = false;
                     if (!closed) error("Website browser could not start. Use Open in browser, or restart the launcher to retry.");
                 }
             });
         } catch (Exception | LinkageError failure) {
             System.err.println("Website browser unavailable: " + failure.getClass().getSimpleName());
+            failure.printStackTrace(System.err);
             ui(() -> {
                 starting = false;
                 if (!closed) error("Website browser could not start. Use Open in browser, or restart the launcher to retry.");
@@ -289,6 +294,7 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
 
     @Override
     public void close() {
+        if (closed) return;
         closed = true;
         active = false;
         loading.setIndeterminate(false);

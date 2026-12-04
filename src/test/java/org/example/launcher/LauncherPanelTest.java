@@ -12,6 +12,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherPanelTest {
     @Test
+    void promotionCanChangeItsCopyAndDestinationWithoutChangingPlay() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            var links = new java.util.ArrayList<String>();
+            LauncherPanel panel = new LauncherPanel(() -> fail("Promotion must not start Minecraft"), () -> {},
+                    new LauncherPanel.WindowActions(() -> {}, () -> {}, () -> {}), links::add);
+            LauncherPromotionCard card = (LauncherPromotionCard) named(panel, "cosmetics-feature");
+            var content = LauncherPromotion.parse("""
+                    {"title":"Winter arrivals", "button":"Shop winter", "link":"https://axialclient.com/store/?campaign=winter"}
+                    """, LauncherPromotion.ENDPOINT);
+            card.apply(new LauncherPromotion.Loaded(content, null));
+            JButton button = (JButton) named(panel, "store-link");
+            assertEquals("Shop winter", button.getText());
+            button.doClick(0);
+            assertEquals(java.util.List.of("https://axialclient.com/store/?campaign=winter"), links);
+        });
+    }
+
+    @Test
     void playIsAvailableOnlyAfterPreparationAndLayoutFitsMinimumWindow() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             LauncherPanel panel = new LauncherPanel(() -> {

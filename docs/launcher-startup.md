@@ -77,6 +77,14 @@ frame rate on every machine.
 
 ## Website view
 
+The Play view uses a wide cosmetics promotion in place of the server address and
+community cards. Its image, wording and store destination refresh from
+`https://api.axialclient.com/launcher/promotion.json` every five minutes, off the
+UI thread, with a bundled fallback and last-working local cache. See
+[`LAUNCHER_PROMOTIONS.md`](../backend/cosmetics/LAUNCHER_PROMOTIONS.md) for the VPS
+upload location, editable fields and banner sizing. Motion is limited to brief
+hover transitions, refresh fades and occasional highlight sweeps.
+
 Website opens `https://axialprisons.com/` in the same launcher window using a
 native, windowed Chromium view. Chromium renders into its native component rather
 than copying JavaFX WebView frames into Swing. Runtime extraction and browser
@@ -99,3 +107,7 @@ The macOS app image and Gradle application launch include Chromium's required
 `java.desktop` package opens. Release verification checks for the Chromium API,
 native bundle loader and native archive. JavaFX remains bundled for the startup
 video, but is no longer used by the website view.
+Older macOS bundles may retain a jpackage configuration without those options.
+Before opening any UI, the launcher checks the running JVM and relaunches once
+with the required package opens when necessary. This also covers direct JAR
+launches. Browser startup errors include the full cause in the launcher log.
