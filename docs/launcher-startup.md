@@ -74,3 +74,20 @@ A local software-rendering benchmark of 120 changing window sizes measured media
 paint time decreasing from 22.93 ms to 8.57 ms (p95: 25.57 ms to 10.07 ms). These
 measurements cover panel painting, not total native window latency or a guaranteed
 frame rate on every machine.
+
+## Website view
+
+Website opens `https://axialprisons.com/` inside the same launcher window using a
+JavaFX WebView. The header stays visible with back/forward/reload and an optional
+Open in browser action. The launcher animates to the monitor's usable desktop
+area, keeping the OS menu/taskbar available. Play restores its earlier size,
+position and maximised state; switching tabs never starts Minecraft.
+
+The page and its history are retained when switching to Play and back. Rapid tab
+changes cancel the old size transition and preserve the original Play bounds.
+Browser storage lives separately under `website-browser-javafx` in AxialLauncher
+application data. No Microsoft sign-in, game installation or account-selection
+behaviour changes. Rendering initializes only after the first Website expansion.
+Release verification checks both the WebView classes and the platform's WebKit
+native library. A live macOS smoke test verified page rendering, internal
+navigation, Back, exact Play bounds restoration and retaining the same engine.

@@ -38,7 +38,7 @@ repositories {
 
 javafx {
     version = '21.0.7'
-    modules = [ 'javafx.controls', 'javafx.media', 'javafx.swing' ]
+    modules = [ 'javafx.controls', 'javafx.media', 'javafx.swing', 'javafx.web' ]
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -437,6 +437,12 @@ tasks.register('verifyReleasePayload') {
             if (launcherProperties.getProperty('launcher.protocol') != '1'
                     || outer.getJarEntry('com/axial/cosmetics/launcher/LauncherUpgradeInstaller.class') == null) {
                 throw new GradleException('Release launcher upgrade entry point is missing')
+            }
+            def webPlatform = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+            def webNative = webPlatform.contains('mac') ? 'libjfxwebkit.dylib'
+                    : webPlatform.contains('win') ? 'jfxwebkit.dll' : 'libjfxwebkit.so'
+            if (outer.getJarEntry('javafx/scene/web/WebView.class') == null || outer.getJarEntry(webNative) == null) {
+                throw new GradleException('Embedded website renderer or platform native library is missing')
             }
             def clientEntry = outer.getJarEntry('axial-cosmetics.jar')
             if (clientEntry == null) throw new GradleException('Release game payload is missing')

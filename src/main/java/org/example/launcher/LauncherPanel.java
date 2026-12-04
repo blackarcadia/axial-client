@@ -29,6 +29,9 @@ final class LauncherPanel extends JPanel {
     private long lastFrame;
     private double entrance = 1;
     private boolean retry;
+    private boolean websiteVisible;
+    private JComponent websiteContent;
+    private final JButton playTab, websiteTab;
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
     }
@@ -42,6 +45,13 @@ final class LauncherPanel extends JPanel {
     }
 
     LauncherPanel(Runnable onPlay, Runnable onRetry, WindowActions window, Consumer<String> openLink) {
+        this(onPlay, onRetry, window, openLink, () -> {
+        }, () -> {
+        });
+    }
+
+    LauncherPanel(Runnable onPlay, Runnable onRetry, WindowActions window, Consumer<String> openLink,
+                  Runnable onWebsite, Runnable onPlayTab) {
         setLayout(null);
         setPreferredSize(new Dimension(1120, 720));
         setBackground(new Color(11, 9, 17));
@@ -49,8 +59,15 @@ final class LauncherPanel extends JPanel {
         feature.setName("cosmetics-feature");
         navigation.setLayout(new GridLayout(1, 4, 5, 0));
         navigation.setBorder(new EmptyBorder(7, 7, 7, 7));
-        navigation.add(nav("Play", "Open Play", () -> play.requestFocusInWindow(), true));
-        navigation.add(nav("Website ↗", "Open website", () -> openLink.accept("https://axialclient.com/"), false));
+        playTab = nav("Play", "Return to Play", () -> {
+            onPlayTab.run();
+            play.requestFocusInWindow();
+        }, true);
+        websiteTab = nav("Website", "View Axial Prisons website", onWebsite, false);
+        playTab.setName("play-tab");
+        websiteTab.setName("website-tab");
+        navigation.add(playTab);
+        navigation.add(websiteTab);
         navigation.add(nav("Discord ↗", "Open Discord", () -> openLink.accept("https://discord.gg/axial"), false));
         navigation.add(nav("Store ↗", "Open store", () -> openLink.accept("https://axialclient.com/store/"), false));
         for (Component child : navigation.getComponents()) ((ActionButton) child).quiet = true;
@@ -158,7 +175,7 @@ final class LauncherPanel extends JPanel {
         double elapsed = Math.min(64, (now - lastFrame) / 1_000_000.0);
         lastFrame = now;
         boolean active = false;
-        if (entrance < 1) {
+        if (entrance < 1 && !websiteVisible) {
             entrance = Math.min(1, entrance + elapsed / 600);
             repaint();
             active = true;
@@ -175,9 +192,42 @@ final class LauncherPanel extends JPanel {
         if (!active) pulse.stop();
     }
 
+    void showWebsite(JComponent content) {
+        if (websiteContent != content) {
+            if (websiteContent != null) remove(websiteContent);
+            websiteContent = content;
+            add(content);
+            buttons.clear();
+            collectButtons(this);
+        }
+        websiteVisible = true;
+        playTab.setSelected(false);
+        websiteTab.setSelected(true);
+        for (JComponent body : new JComponent[]{server, community, feature, dock}) body.setVisible(false);
+        content.setVisible(true);
+        doLayout();
+        revalidate();
+        repaint();
+        requestAnimation();
+    }
+
+    void showPlay() {
+        websiteVisible = false;
+        playTab.setSelected(true);
+        websiteTab.setSelected(false);
+        if (websiteContent != null) websiteContent.setVisible(false);
+        for (JComponent body : new JComponent[]{server, community, feature, dock}) body.setVisible(true);
+        entrance = 0;
+        doLayout();
+        revalidate();
+        repaint();
+        requestAnimation();
+    }
+
     @Override
     public void doLayout() {
         int w = getWidth(), h = getHeight();
+        if (websiteContent != null) websiteContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);
         navigation.setBounds((w - 440) / 2, 19, 440, 54);
         windowControls.setBounds(w - 112, 12, 100, 30);
@@ -233,28 +283,34 @@ final class LauncherPanel extends JPanel {
         int w = getWidth(), h = getHeight();
         backdrop.paint(g, w, h);
         // The short entrance affects artwork only, leaving interactive targets fixed.
-        Graphics2D hero = (Graphics2D) g.create();
-        double reveal = 1 - Math.pow(1 - entrance, 3);
-        hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));
-        hero.translate(0, (1 - reveal) * 12);
         if (icon != null) g.drawImage(icon, 24, 23, 54, 32, null);
-        int logoWidth = Math.min(330, (int) (w * .32));
-        int logoHeight = icon == null ? 0 : logoWidth * icon.getHeight() / icon.getWidth();
-        int logoY = (int) (h * LauncherMotion.mix(.16, .19, (h - 560) / 160.0));
-        if (icon != null) hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
-        hero.setFont(BOLD.deriveFont((float) LauncherMotion.mix(35, 43, (w - 860) / 260.0)));
-        hero.setColor(INK);
-        String wordmark = "AXIALCLIENT";
-        int baseline = logoY + logoHeight + 40;
-        hero.drawString(wordmark, (w - hero.getFontMetrics().stringWidth(wordmark)) / 2, baseline);
-        hero.setFont(face(11, false));
-        hero.setColor(new Color(217, 207, 234));
-        String caption = "MINECRAFT 1.21.11  /  FABRIC";
-        hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, baseline + 24);
-        hero.dispose();
+        if (!websiteVisible) {
+            Graphics2D hero = (Graphics2D) g.create();
+            double reveal = 1 - Math.pow(1 - entrance, 3);
+            hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));
+            hero.translate(0, (1 - reveal) * 12);
+            int logoWidth = Math.min(330, (int) (w * .32));
+            int logoHeight = icon == null ? 0 : logoWidth * icon.getHeight() / icon.getWidth();
+            int logoY = (int) (h * LauncherMotion.mix(.16, .19, (h - 560) / 160.0));
+            if (icon != null) hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
+            hero.setFont(BOLD.deriveFont((float) LauncherMotion.mix(35, 43, (w - 860) / 260.0)));
+            hero.setColor(INK);
+            String wordmark = "AXIALCLIENT";
+            int baseline = logoY + logoHeight + 40;
+            hero.drawString(wordmark, (w - hero.getFontMetrics().stringWidth(wordmark)) / 2, baseline);
+            hero.setFont(face(11, false));
+            hero.setColor(new Color(217, 207, 234));
+            String caption = "MINECRAFT 1.21.11  /  FABRIC";
+            hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, baseline + 24);
+            hero.dispose();
+        }
         g.setColor(new Color(255, 255, 255, 32));
         g.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
         g.dispose();
+    }
+
+    static JButton browserAction(String text, String accessible, Runnable action) {
+        return nav(text, accessible, action, false);
     }
 
     private static JButton nav(String text, String accessible, Runnable action, boolean active) {
@@ -471,7 +527,7 @@ final class LauncherPanel extends JPanel {
         return l;
     }
 
-    private static Font face(int size, boolean bold) {
+    static Font face(int size, boolean bold) {
         return (bold ? BOLD : REGULAR).deriveFont((float) size);
     }
 

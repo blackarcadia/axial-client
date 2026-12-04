@@ -20,12 +20,16 @@ public final class StartupController {
     private LauncherSession session;
     private LauncherPanel panel;
     private JFrame frame;
+    private final LauncherViewState views = new LauncherViewState();
+    private LauncherWindowTransition transition;
+    private LauncherWebsite website;
 
     public void start() {
         try {
             SwingUtilities.invokeAndWait(() -> {
                 frame = new JFrame("AxialClient Launcher");
                 frame.setUndecorated(true);
+                transition = new LauncherWindowTransition(frame);
                 frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
                 frame.setMinimumSize(new Dimension(860, 560));
                 session = new LauncherSession(executor, new LauncherSession.Actions() {
@@ -53,6 +57,7 @@ public final class StartupController {
                 }, state -> SwingUtilities.invokeLater(() -> {
                     panel.state(state);
                     if (state.phase() == LauncherSession.Phase.LAUNCHED) {
+                        closeWebsite();
                         frame.dispose();
                         executor.shutdown();
                         System.exit(0);
@@ -63,7 +68,7 @@ public final class StartupController {
                                 () -> frame.setState(Frame.ICONIFIED),
                                 () -> LauncherWindow.toggleMaximise(frame),
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
-                        this::openLink);
+                        this::openLink, this::showWebsite, this::showPlay);
                 panel.account(savedAccountName());
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
@@ -77,6 +82,7 @@ public final class StartupController {
                     public void windowClosing(WindowEvent event) {
                         if (session.closed()) return;
                         session.close();
+                        closeWebsite();
                         frame.dispose();
                         // Let any active transactional installation finish before exiting.
                         executor.execute(() -> System.exit(0));
@@ -93,6 +99,48 @@ public final class StartupController {
             throw new RuntimeException(error);
         } catch (java.lang.reflect.InvocationTargetException error) {
             throw new RuntimeException(error.getCause());
+        }
+    }
+
+    private void showWebsite() {
+        if (!views.enterWebsite(frame.getBounds(), frame.getExtendedState())) return;
+        if (website == null) website = new LauncherWebsite(this::openLink);
+        website.prepareView();
+        panel.showWebsite(website);
+        Rectangle bounds = frame.getGraphicsConfiguration().getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(frame.getGraphicsConfiguration());
+        Rectangle desktop = new Rectangle(bounds.x + insets.left, bounds.y + insets.top,
+                bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom);
+        transition.to(desktop, () -> {
+            if (views.website() && !session.closed()) website.open();
+        });
+    }
+
+    private void showPlay() {
+        if (!views.leaveWebsite()) return;
+        website.hideView();
+        panel.showPlay();
+        if ((views.playState() & Frame.MAXIMIZED_BOTH) != 0) {
+            transition.stop();
+            views.restored();
+            frame.setExtendedState(views.playState());
+            return;
+        }
+        frame.setExtendedState(Frame.NORMAL);
+        transition.to(views.playBounds(), () -> {
+            views.restored();
+            frame.setExtendedState(views.playState());
+        });
+    }
+
+    private void closeWebsite() {
+        transition.stop();
+        if (website != null) {
+            try {
+                website.close();
+            } catch (RuntimeException failure) {
+                System.err.println("Website shutdown: " + failure.getMessage());
+            }
         }
     }
 
