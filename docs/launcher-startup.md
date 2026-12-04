@@ -88,6 +88,13 @@ changes cancel the old size transition and preserve the original Play bounds.
 Browser storage lives separately under `website-browser-javafx` in AxialLauncher
 application data. No Microsoft sign-in, game installation or account-selection
 behaviour changes. Rendering initializes only after the first Website expansion.
+The forum defaults to its native dark variation because WebView does not inherit
+the desktop colour-scheme preference. An explicit site variation is preserved;
+the default applies only to axialprisons.com and www.axialprisons.com.
+The embedded forum also reduces CSS animations/transitions and disables backdrop
+blur to reduce rendering work. Switching to Play detaches the JavaFX scene and
+hides the WebView while retaining the document and history; returning reattaches
+the same scene. This suspends rendering, not the site's JavaScript timers.
 Release verification checks both the WebView classes and the platform's WebKit
 native library. A live macOS smoke test verified page rendering, internal
 navigation, Back, exact Play bounds restoration and retaining the same engine.

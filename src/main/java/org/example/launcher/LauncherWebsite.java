@@ -30,8 +30,10 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
     private JFXPanel surface;
     private WebEngine engine; // JavaFX thread only after initialization.
     private WebView webView;
+    private Scene browserScene;
     private volatile boolean closed;
-    private boolean starting, failed, active;
+    private volatile boolean active;
+    private boolean starting, failed;
     private String current = HOME;
 
     LauncherWebsite(Consumer<String> external) {
@@ -85,19 +87,26 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
 
     void prepareView() {
         // Keep browser painting hidden until the window expansion has completed.
-        active = false;
+        hideView();
         if (!failed) message.setText("Opening website…");
         cards.show(page, "message");
     }
 
     void hideView() {
         active = false;
+        fx(() -> {
+            if (!active && webView != null) {
+                webView.setVisible(false);
+                surface.setScene(null);
+            }
+        });
     }
 
     void open() {
         if (closed) return;
         active = true;
         if (surface != null) {
+            fx(this::showBrowserScene);
             cards.show(page, failed ? "message" : "browser");
             return;
         }
@@ -121,6 +130,17 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
         try {
             webView = new WebView();
             engine = webView.getEngine();
+            engine.documentProperty().addListener((observable, old, document) -> {
+                if (document == null || !forumAddress(engine.getLocation())) return;
+                // WebView does not inherit the desktop's dark colour preference.
+                // Use XenForo's native dark variation, preserving saved choices.
+                org.w3c.dom.Element root = document.getDocumentElement();
+                if (root != null && "XF".equals(root.getAttribute("id"))
+                        && !root.hasAttribute("data-variation")) {
+                    root.setAttribute("data-variation", "alternate");
+                    root.setAttribute("data-color-scheme", "dark");
+                }
+            });
             try {
                 engine.setUserDataDirectory(Files.createDirectories(ClientPaths.appRoot().resolve("website-browser-javafx")).toFile());
             } catch (java.io.IOException failure) {
@@ -139,6 +159,8 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
             });
             engine.getHistory().currentIndexProperty().addListener((observable, old, value) -> updateHistory());
             engine.getLoadWorker().stateProperty().addListener((observable, old, state) -> {
+                if (state == Worker.State.SUCCEEDED)
+                    reduceForumEffects(engine.getDocument(), engine.getLocation());
                 updateHistory();
                 ui(() -> {
                     boolean busy = state == Worker.State.SCHEDULED || state == Worker.State.RUNNING;
@@ -161,7 +183,9 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
                 });
                 return popup;
             });
-            surface.setScene(new Scene(new StackPane(webView), javafx.scene.paint.Color.web("#100d17")));
+            browserScene = new Scene(new StackPane(webView), javafx.scene.paint.Color.web("#100d17"));
+            webView.setVisible(false);
+            showBrowserScene();
             engine.load(HOME);
         } catch (RuntimeException | LinkageError failure) {
             System.err.println("Website page unavailable: " + failure);
@@ -175,6 +199,41 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
             back.setEnabled(index > 0);
             forward.setEnabled(index >= 0 && index < count - 1);
         });
+    }
+
+    private void showBrowserScene() {
+        if (active && browserScene != null) {
+            webView.setVisible(true);
+            surface.setScene(browserScene);
+        }
+    }
+
+    static void reduceForumEffects(org.w3c.dom.Document document, String location) {
+        if (document == null || !forumAddress(location)) return;
+        org.w3c.dom.Element root = document.getDocumentElement();
+        if (root == null || !"XF".equals(root.getAttribute("id"))) return;
+        org.w3c.dom.NodeList heads = document.getElementsByTagName("head");
+        if (heads.getLength() == 0) return;
+        org.w3c.dom.NodeList styles = document.getElementsByTagName("style");
+        for (int i = 0; i < styles.getLength(); i++)
+            if ("axial-reduced-effects".equals(((org.w3c.dom.Element) styles.item(i)).getAttribute("id"))) return;
+        org.w3c.dom.Element style = document.createElement("style");
+        style.setAttribute("id", "axial-reduced-effects");
+        // Finish animations rather than pausing them mid-transition: menus and
+        // overlays must still reach their final state and dispatch completion events.
+        style.setTextContent("""
+                *, *::before, *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    animation-delay: 0s !important;
+                    transition-duration: 0.01ms !important;
+                    transition-delay: 0s !important;
+                    scroll-behavior: auto !important;
+                    backdrop-filter: none !important;
+                    -webkit-backdrop-filter: none !important;
+                }
+                """);
+        heads.item(0).appendChild(style);
     }
 
     private void reload() {
@@ -224,6 +283,12 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
         return LauncherPanel.browserAction(text, accessible, action);
     }
 
+    static boolean forumAddress(String value) {
+        if (!webAddress(value)) return false;
+        String host = URI.create(value).getHost();
+        return "axialprisons.com".equalsIgnoreCase(host) || "www.axialprisons.com".equalsIgnoreCase(host);
+    }
+
     @Override
     public void close() {
         closed = true;
@@ -237,6 +302,7 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
             surface.setScene(null);
             engine = null;
             webView = null;
+            browserScene = null;
         });
     }
 }

@@ -10,6 +10,35 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherWebsiteTest {
     @Test
+    void reducedEffectsPreservePageContentAndOnlyInstallOnceOnTheForum() throws Exception {
+        var document = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        var html = document.createElement("html");
+        html.setAttribute("id", "XF");
+        document.appendChild(html);
+        html.appendChild(document.createElement("head"));
+        var body = document.createElement("body");
+        body.setTextContent("Forum content");
+        html.appendChild(body);
+        LauncherWebsite.reduceForumEffects(document, "https://example.com/");
+        assertEquals(0, document.getElementsByTagName("style").getLength());
+        LauncherWebsite.reduceForumEffects(document, LauncherWebsite.HOME);
+        LauncherWebsite.reduceForumEffects(document, LauncherWebsite.HOME);
+        assertEquals(1, document.getElementsByTagName("style").getLength());
+        assertEquals("Forum content", body.getTextContent());
+        assertTrue(document.getElementsByTagName("style").item(0).getTextContent().contains("backdrop-filter: none"));
+    }
+
+    @Test
+    void forumThemeOnlyAppliesToTheForumHost() {
+        assertTrue(LauncherWebsite.forumAddress(LauncherWebsite.HOME));
+        assertTrue(LauncherWebsite.forumAddress("https://www.axialprisons.com/login/"));
+        assertFalse(LauncherWebsite.forumAddress("https://store.axialprisons.com/"));
+        assertFalse(LauncherWebsite.forumAddress("https://axialprisons.com.example.com/"));
+        assertFalse(LauncherWebsite.forumAddress("about:blank"));
+        assertFalse(LauncherWebsite.forumAddress(null));
+    }
+
+    @Test
     void repeatedWebsiteClicksKeepOriginalPlayBounds() {
         LauncherViewState state = new LauncherViewState();
         Rectangle original = new Rectangle(120, 80, 1120, 720);
