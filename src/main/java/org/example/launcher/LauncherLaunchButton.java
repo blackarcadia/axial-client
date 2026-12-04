@@ -37,7 +37,17 @@ final class LauncherLaunchButton extends LauncherPanel.ActionButton {
     @Override
     protected void paintContent(Graphics2D graphics) {
         if (!"LAUNCH".equals(getText()) || ROCKET == null) {
-            super.paintContent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            Font font = LABEL_FONT;
+            while (font.getSize2D() > 16 && g.getFontMetrics(font).stringWidth(getText()) > getWidth() - 28)
+                font = font.deriveFont(font.getSize2D() - 1);
+            g.setFont(font);
+            FontMetrics metrics = g.getFontMetrics();
+            g.setColor(LauncherMotion.blend(new Color(218, 203, 236), getForeground(), enabledAmount));
+            g.drawString(getText(), (getWidth() - metrics.stringWidth(getText())) / 2,
+                    (getHeight() - metrics.getHeight()) / 2 + metrics.getAscent() + 1);
+            g.dispose();
             return;
         }
         Graphics2D g = (Graphics2D) graphics.create();

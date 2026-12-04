@@ -25,6 +25,7 @@ final class LauncherPanel extends JPanel {
     private final JButton featureLink;
     private final AnimatedProgress progress = new AnimatedProgress();
     private final Timer pulse = new Timer(16, event -> animate());
+    private final Timer shineWake = new Timer(6800, event -> startShine());
     private final java.util.List<ActionButton> buttons = new java.util.ArrayList<>();
     private long lastFrame;
     private double entrance = 1;
@@ -141,12 +142,14 @@ final class LauncherPanel extends JPanel {
     public void addNotify() {
         super.addNotify();
         entrance = 0;
+        shineWake.start();
         SwingUtilities.invokeLater(this::requestAnimation);
     }
 
     @Override
     public void removeNotify() {
         pulse.stop();
+        shineWake.stop();
         backdrop.stop();
         super.removeNotify();
     }
@@ -165,6 +168,14 @@ final class LauncherPanel extends JPanel {
         }
     }
 
+    private void startShine() {
+        if (!isShowing() || websiteVisible) return;
+        int index = 0;
+        for (ActionButton button : buttons)
+            if (button.isShowing() && !button.quiet) button.shineMillis = -90 * index++;
+        requestAnimation();
+    }
+
     private void animate() {
         if (!isShowing()) {
             pulse.stop();
@@ -180,11 +191,11 @@ final class LauncherPanel extends JPanel {
             active = true;
         }
         for (ActionButton button : buttons)
-            if (button.advance(elapsed)) {
+            if (button.isShowing() && button.advance(elapsed)) {
                 button.repaint();
                 active = true;
             }
-        if (progress.advance(elapsed)) {
+        if (progress.isShowing() && progress.advance(elapsed)) {
             progress.repaint();
             active = true;
         }
@@ -359,6 +370,7 @@ final class LauncherPanel extends JPanel {
         private final boolean primary;
         private boolean quiet;
         protected double hover, pressed, enabledAmount = 1;
+        private double shineMillis = Double.NaN;
 
         ActionButton(String text, boolean primary) {
             super(text);
@@ -392,13 +404,18 @@ final class LauncherPanel extends JPanel {
         }
 
         boolean advance(double elapsed) {
-            double h = LauncherMotion.approach(hover, isEnabled() && (getModel().isRollover() || isFocusOwner()) ? 1 : 0, elapsed, 75);
-            double p = LauncherMotion.approach(pressed, getModel().isPressed() && getModel().isArmed() ? 1 : 0, elapsed, 45);
+            double h = LauncherMotion.approach(hover, isEnabled() && (getModel().isRollover() || isFocusOwner()) ? 1 : 0, elapsed, 100);
+            double p = LauncherMotion.approach(pressed, getModel().isPressed() && getModel().isArmed() ? 1 : 0, elapsed, 60);
             double e = LauncherMotion.approach(enabledAmount, isEnabled() ? 1 : 0, elapsed, 95);
             boolean changed = h != hover || p != pressed || e != enabledAmount;
             hover = h;
             pressed = p;
             enabledAmount = e;
+            if (!Double.isNaN(shineMillis)) {
+                shineMillis += elapsed;
+                if (shineMillis >= 1250) shineMillis = Double.NaN;
+                changed = true;
+            }
             return changed;
         }
 
@@ -415,7 +432,11 @@ final class LauncherPanel extends JPanel {
             syncHidden();
             Graphics2D g = (Graphics2D) graphics.create();
             quality(g);
-            int inset = (int) Math.round(pressed * 2);
+            double inset = pressed * 1.6;
+            double lift = hover * (1 - pressed);
+            g.translate(0, -lift);
+            Shape shape = new java.awt.geom.RoundRectangle2D.Double(inset, inset + 1,
+                    getWidth() - 1 - 2 * inset, getHeight() - 3 - 2 * inset, 17, 17);
             if (primary) {
                 Color top = LauncherMotion.blend(new Color(101, 79, 128), LauncherMotion.blend(new Color(207, 165, 255), new Color(227, 196, 255), hover), enabledAmount);
                 Color bottom = LauncherMotion.blend(new Color(66, 49, 87), new Color(151, 84, 222), enabledAmount);
@@ -424,17 +445,29 @@ final class LauncherPanel extends JPanel {
                 Color base = isSelected() ? new Color(72, 45, 100, 230) : new Color(17, 14, 25, quiet ? 0 : 220);
                 g.setColor(LauncherMotion.blend(base, new Color(60, 43, 80, 240), hover));
             }
-            g.fillRoundRect(inset, inset, getWidth() - 2 * inset, getHeight() - 2 * inset, 17, 17);
+            g.fill(shape);
+            if (!Double.isNaN(shineMillis) && shineMillis >= 0) {
+                Graphics2D sheen = (Graphics2D) g.create();
+                sheen.clip(shape);
+                float band = Math.max(40, getWidth() * .24f);
+                float center = (float) (-band - getHeight() + (getWidth() + 2 * band + getHeight()) * shineMillis / 1250);
+                sheen.setPaint(new LinearGradientPaint(center - band, 0, center + band, getHeight(),
+                        new float[]{0, .38f, .5f, .62f, 1},
+                        new Color[]{new Color(255,255,255,0), new Color(215,225,255,12),
+                                new Color(255,255,255, primary ? 85 : 40), new Color(215,225,255,12), new Color(255,255,255,0)}));
+                sheen.fill(shape);
+                sheen.dispose();
+            }
             int alpha = (int) LauncherMotion.mix(quiet && !isSelected() ? 0 : 35, 110, hover);
             g.setColor(primary || isSelected() ? new Color(222, 190, 255, 115) : new Color(203, 177, 236, alpha));
-            g.drawRoundRect(inset, inset, getWidth() - 1 - 2 * inset, getHeight() - 1 - 2 * inset, 17, 17);
+            g.draw(shape);
             if (primary) {
                 g.setColor(new Color(255, 255, 255, (int) (45 * enabledAmount)));
-                g.drawLine(13, inset + 1, getWidth() - 13, inset + 1);
+                g.draw(new java.awt.geom.Line2D.Double(13, inset + 2, getWidth() - 13, inset + 2));
             }
             g.dispose();
             Graphics2D text = (Graphics2D) graphics.create();
-            text.translate(0, pressed);
+            text.translate(0, pressed - lift);
             paintContent(text);
             text.dispose();
         }
