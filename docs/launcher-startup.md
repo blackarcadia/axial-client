@@ -77,24 +77,22 @@ frame rate on every machine.
 
 ## Website view
 
-Website opens `https://axialprisons.com/` inside the same launcher window using a
-JavaFX WebView. The header stays visible with back/forward/reload and an optional
-Open in browser action. The launcher animates to the monitor's usable desktop
-area, keeping the OS menu/taskbar available. Play restores its earlier size,
-position and maximised state; switching tabs never starts Minecraft.
+Website opens `https://axialprisons.com/` in the same launcher window using a
+native, windowed Chromium view. Chromium renders into its native component rather
+than copying JavaFX WebView frames into Swing. Runtime extraction and browser
+startup run off Swing's event thread. The header retains back/forward/reload and
+Open in browser. Website expands to the monitor's usable desktop; Play restores
+its earlier bounds without starting Minecraft.
 
-The page and its history are retained when switching to Play and back. Rapid tab
-changes cancel the old size transition and preserve the original Play bounds.
-Browser storage lives separately under `website-browser-javafx` in AxialLauncher
-application data. No Microsoft sign-in, game installation or account-selection
-behaviour changes. Rendering initializes only after the first Website expansion.
-The forum defaults to its native dark variation because WebView does not inherit
-the desktop colour-scheme preference. An explicit site variation is preserved;
-the default applies only to axialprisons.com and www.axialprisons.com.
-The embedded forum also reduces CSS animations/transitions and disables backdrop
-blur to reduce rendering work. Switching to Play detaches the JavaFX scene and
-hides the WebView while retaining the document and history; returning reattaches
-the same scene. This suspends rendering, not the site's JavaScript timers.
-Release verification checks both the WebView classes and the platform's WebKit
-native library. A live macOS smoke test verified page rendering, internal
-navigation, Back, exact Play bounds restoration and retaining the same engine.
+The same browser, document and navigation history are retained across tab changes.
+Play hides the native browser component. Browser storage lives separately under
+`website-browser-chromium` in AxialLauncher application data; previous WebView
+cookies are not migrated, so an existing forum session requires signing in again.
+Microsoft sign-in remains in its own process with its own browser profile.
+The forum defaults to its native dark variation when no explicit variation is set.
+The page's normal animations and effects are retained.
+
+The macOS app image and Gradle application launch include Chromium's required
+`java.desktop` package opens. Release verification checks for the Chromium API,
+native bundle loader and native archive. JavaFX remains bundled for the startup
+video, but is no longer used by the website view.

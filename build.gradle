@@ -170,6 +170,11 @@ tasks.register('bundleCosmeticsJar', Jar) {
 
 application {
     mainClass = 'org.example.Main'
+    applicationDefaultJvmArgs = org.gradle.internal.os.OperatingSystem.current().isMacOsX() ? [
+            '--add-opens=java.desktop/sun.awt=ALL-UNNAMED',
+            '--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED',
+            '--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED'
+    ] : []
 }
 
 
@@ -438,11 +443,10 @@ tasks.register('verifyReleasePayload') {
                     || outer.getJarEntry('com/axial/cosmetics/launcher/LauncherUpgradeInstaller.class') == null) {
                 throw new GradleException('Release launcher upgrade entry point is missing')
             }
-            def webPlatform = System.getProperty('os.name').toLowerCase(Locale.ROOT)
-            def webNative = webPlatform.contains('mac') ? 'libjfxwebkit.dylib'
-                    : webPlatform.contains('win') ? 'jfxwebkit.dll' : 'libjfxwebkit.so'
-            if (outer.getJarEntry('javafx/scene/web/WebView.class') == null || outer.getJarEntry(webNative) == null) {
-                throw new GradleException('Embedded website renderer or platform native library is missing')
+            if (outer.getJarEntry('org/cef/browser/CefBrowser.class') == null
+                    || outer.getJarEntry('me/friwi/jcefmaven/CefNativeBundle.class') == null
+                    || !outer.entries().toList().any { it.name.startsWith('jcef-natives-') && it.name.endsWith('.tar.gz') }) {
+                throw new GradleException('Embedded Chromium renderer or platform native bundle is missing')
             }
             def clientEntry = outer.getJarEntry('axial-cosmetics.jar')
             if (clientEntry == null) throw new GradleException('Release game payload is missing')
@@ -598,6 +602,10 @@ tasks.register('jpackageMac') {
                 '--runtime-image', runtimeDir.absolutePath,
                 '--dest', packageDir.absolutePath
         ]
+
+        application.applicationDefaultJvmArgs.each { option ->
+            appImageCommand += ['--java-options', option]
+        }
 
         def iconPath =
                 layout.projectDirectory.file("src/main/resources/icon.icns").asFile

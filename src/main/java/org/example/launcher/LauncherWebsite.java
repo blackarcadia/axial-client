@@ -1,12 +1,17 @@
 package org.example.launcher;
 
-import javafx.application.Platform;
-import javafx.concurrent.Worker;
-import javafx.embed.swing.JFXPanel;
-import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
-import javafx.scene.web.WebEngine;
-import javafx.scene.web.WebView;
+import me.friwi.jcefmaven.CefAppBuilder;
+import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
+import org.cef.CefApp;
+import org.cef.CefClient;
+import org.cef.CefSettings;
+import org.cef.browser.CefBrowser;
+import org.cef.browser.CefFrame;
+import org.cef.handler.CefDisplayHandlerAdapter;
+import org.cef.handler.CefLifeSpanHandlerAdapter;
+import org.cef.handler.CefLoadHandlerAdapter;
+import org.cef.handler.CefRequestHandlerAdapter;
+import org.cef.network.CefRequest;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -16,7 +21,7 @@ import java.nio.file.Files;
 import java.util.function.Consumer;
 
 /**
- * A persistent embedded website view; Swing and JavaFX callbacks stay on their own UI threads.
+ * Persistent native Chromium view. Browser callbacks marshal UI updates onto Swing.
  */
 final class LauncherWebsite extends JPanel implements AutoCloseable {
     static final String HOME = "https://axialprisons.com/";
@@ -27,13 +32,11 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
     private final JLabel address = new JLabel(HOME);
     private final JProgressBar loading = new JProgressBar();
     private final JButton back, forward, reload;
-    private JFXPanel surface;
-    private WebEngine engine; // JavaFX thread only after initialization.
-    private WebView webView;
-    private Scene browserScene;
+    private CefApp app;
+    private CefClient client;
+    private CefBrowser browser; // Created and disposed on the Swing thread.
     private volatile boolean closed;
-    private volatile boolean active;
-    private boolean starting, failed;
+    private boolean active, starting, failed;
     private String current = HOME;
 
     LauncherWebsite(Consumer<String> external) {
@@ -45,13 +48,8 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
         toolbar.setBorder(new EmptyBorder(8, 10, 8, 10));
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
         controls.setOpaque(false);
-        back = button("←", "Back", () -> fx(() -> {
-            if (engine != null && engine.getHistory().getCurrentIndex() > 0) engine.getHistory().go(-1);
-        }));
-        forward = button("→", "Forward", () -> fx(() -> {
-            if (engine != null && engine.getHistory().getCurrentIndex() < engine.getHistory().getEntries().size() - 1)
-                engine.getHistory().go(1);
-        }));
+        back = button("←", "Back", () -> { if (browser != null) browser.goBack(); });
+        forward = button("→", "Forward", () -> { if (browser != null) browser.goForward(); });
         reload = button("Reload", "Reload website", this::reload);
         controls.add(back);
         controls.add(forward);
@@ -94,160 +92,133 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
 
     void hideView() {
         active = false;
-        fx(() -> {
-            if (!active && webView != null) {
-                webView.setVisible(false);
-                surface.setScene(null);
-            }
-        });
+        if (browser != null) browser.getUIComponent().setVisible(false);
     }
 
     void open() {
         if (closed) return;
         active = true;
-        if (surface != null) {
-            fx(this::showBrowserScene);
+        if (browser != null) {
+            browser.getUIComponent().setVisible(true);
             cards.show(page, failed ? "message" : "browser");
             return;
         }
         if (starting) return;
         starting = true;
-        try {
-            surface = new JFXPanel();
-            browserHost.add(surface, BorderLayout.CENTER);
-            browserHost.revalidate();
-            Platform.setImplicitExit(false);
-            fx(this::initialize);
-        } catch (RuntimeException | LinkageError failure) {
-            starting = false;
-            surface = null;
-            System.err.println("Website browser unavailable: " + failure);
-            error("Website browser could not start. Use Open in browser, or restart the launcher to retry.");
-        }
+        // Native extraction and Chromium startup must never block Swing's event queue.
+        Thread initializer = new Thread(this::initialize, "axial-website-browser");
+        initializer.setDaemon(true);
+        initializer.start();
     }
 
     private void initialize() {
         try {
-            webView = new WebView();
-            engine = webView.getEngine();
-            engine.documentProperty().addListener((observable, old, document) -> {
-                if (document == null || !forumAddress(engine.getLocation())) return;
-                // WebView does not inherit the desktop's dark colour preference.
-                // Use XenForo's native dark variation, preserving saved choices.
-                org.w3c.dom.Element root = document.getDocumentElement();
-                if (root != null && "XF".equals(root.getAttribute("id"))
-                        && !root.hasAttribute("data-variation")) {
-                    root.setAttribute("data-variation", "alternate");
-                    root.setAttribute("data-color-scheme", "dark");
+            var builder = new CefAppBuilder();
+            builder.setInstallDir(ClientPaths.appRoot().resolve("browser-runtime").resolve("chromium-146.0.7680.179")
+                    .resolve(System.getProperty("os.arch")).toFile());
+            String profile = Files.createDirectories(ClientPaths.appRoot().resolve("website-browser-chromium"))
+                    .toAbsolutePath().toString();
+            builder.getCefSettings().windowless_rendering_enabled = false;
+            builder.getCefSettings().root_cache_path = profile;
+            builder.getCefSettings().cache_path = profile;
+            builder.getCefSettings().persist_session_cookies = true;
+            builder.getCefSettings().log_severity = CefSettings.LogSeverity.LOGSEVERITY_DISABLE;
+            builder.setAppHandler(new MavenCefAppHandlerAdapter() {});
+            builder.setProgressHandler((stage, progress) -> {});
+            CefApp initialized = builder.build();
+            ui(() -> {
+                try {
+                    installBrowser(initialized);
+                } catch (RuntimeException | LinkageError failure) {
+                    initialized.dispose();
+                    starting = false;
+                    if (!closed) error("Website browser could not start. Use Open in browser, or restart the launcher to retry.");
                 }
             });
-            try {
-                engine.setUserDataDirectory(Files.createDirectories(ClientPaths.appRoot().resolve("website-browser-javafx")).toFile());
-            } catch (java.io.IOException failure) {
-                System.err.println("Website storage unavailable: " + failure.getMessage());
-            }
-            engine.locationProperty().addListener((observable, old, url) -> {
-                if (webAddress(url)) ui(() -> {
+        } catch (Exception | LinkageError failure) {
+            System.err.println("Website browser unavailable: " + failure.getClass().getSimpleName());
+            ui(() -> {
+                starting = false;
+                if (!closed) error("Website browser could not start. Use Open in browser, or restart the launcher to retry.");
+            });
+        }
+    }
+
+    private void installBrowser(CefApp initialized) {
+        if (closed) {
+            initialized.dispose();
+            return;
+        }
+        app = initialized;
+        client = app.createClient();
+        client.addDisplayHandler(new CefDisplayHandlerAdapter() {
+            @Override public void onAddressChange(CefBrowser source, CefFrame frame, String url) {
+                if (frame.isMain() && webAddress(url)) ui(() -> {
+                    if (closed) return;
                     current = url;
                     address.setText(url);
                     address.setToolTipText(url);
                 });
-                else if (url != null && !url.isBlank() && !url.equals("about:blank")) {
-                    engine.getLoadWorker().cancel();
-                    ui(() -> error("This link can be opened using Open in browser."));
-                }
-            });
-            engine.getHistory().currentIndexProperty().addListener((observable, old, value) -> updateHistory());
-            engine.getLoadWorker().stateProperty().addListener((observable, old, state) -> {
-                if (state == Worker.State.SUCCEEDED)
-                    reduceForumEffects(engine.getDocument(), engine.getLocation());
-                updateHistory();
+            }
+        });
+        client.addLoadHandler(new CefLoadHandlerAdapter() {
+            @Override public void onLoadingStateChange(CefBrowser source, boolean busy, boolean canBack, boolean canForward) {
                 ui(() -> {
-                    boolean busy = state == Worker.State.SCHEDULED || state == Worker.State.RUNNING;
+                    if (closed) return;
+                    back.setEnabled(canBack);
+                    forward.setEnabled(canForward);
                     loading.setIndeterminate(busy);
                     loading.setVisible(busy);
-                    if (busy || state == Worker.State.SUCCEEDED) {
-                        failed = false;
-                        if (active) cards.show(page, "browser");
-                    } else if (state == Worker.State.FAILED)
-                        error("Website could not load. Check your connection, then click Reload.");
+                    if (busy) failed = false;
+                    if (active && !failed) cards.show(page, "browser");
                 });
-            });
-            engine.setCreatePopupHandler(features -> {
-                WebEngine popup = new WebEngine();
-                popup.locationProperty().addListener((observable, old, url) -> {
-                    if (webAddress(url)) {
-                        engine.load(url);
-                        popup.getLoadWorker().cancel();
-                    }
-                });
-                return popup;
-            });
-            browserScene = new Scene(new StackPane(webView), javafx.scene.paint.Color.web("#100d17"));
-            webView.setVisible(false);
-            showBrowserScene();
-            engine.load(HOME);
-        } catch (RuntimeException | LinkageError failure) {
-            System.err.println("Website page unavailable: " + failure);
-            ui(() -> error("Website browser could not start. Use Open in browser, or restart the launcher to retry."));
-        }
-    }
-
-    private void updateHistory() {
-        int index = engine.getHistory().getCurrentIndex(), count = engine.getHistory().getEntries().size();
-        ui(() -> {
-            back.setEnabled(index > 0);
-            forward.setEnabled(index >= 0 && index < count - 1);
+            }
+            @Override public void onLoadEnd(CefBrowser source, CefFrame frame, int status) {
+                if (frame.isMain() && forumAddress(frame.getURL()))
+                    source.executeJavaScript("""
+                            (() => {
+                                const root = document.documentElement;
+                                if (root.id === 'XF' && !root.hasAttribute('data-variation')) {
+                                    root.setAttribute('data-variation', 'alternate');
+                                    root.setAttribute('data-color-scheme', 'dark');
+                                }
+                            })();
+                            """, frame.getURL(), 0);
+            }
+            @Override public void onLoadError(CefBrowser source, CefFrame frame, ErrorCode code, String text, String url) {
+                if (frame.isMain() && code != ErrorCode.ERR_ABORTED)
+                    ui(() -> { if (!closed) error("Website could not load. Check your connection, then click Reload."); });
+            }
         });
-    }
-
-    private void showBrowserScene() {
-        if (active && browserScene != null) {
-            webView.setVisible(true);
-            surface.setScene(browserScene);
-        }
-    }
-
-    static void reduceForumEffects(org.w3c.dom.Document document, String location) {
-        if (document == null || !forumAddress(location)) return;
-        org.w3c.dom.Element root = document.getDocumentElement();
-        if (root == null || !"XF".equals(root.getAttribute("id"))) return;
-        org.w3c.dom.NodeList heads = document.getElementsByTagName("head");
-        if (heads.getLength() == 0) return;
-        org.w3c.dom.NodeList styles = document.getElementsByTagName("style");
-        for (int i = 0; i < styles.getLength(); i++)
-            if ("axial-reduced-effects".equals(((org.w3c.dom.Element) styles.item(i)).getAttribute("id"))) return;
-        org.w3c.dom.Element style = document.createElement("style");
-        style.setAttribute("id", "axial-reduced-effects");
-        // Finish animations rather than pausing them mid-transition: menus and
-        // overlays must still reach their final state and dispatch completion events.
-        style.setTextContent("""
-                *, *::before, *::after {
-                    animation-duration: 0.01ms !important;
-                    animation-iteration-count: 1 !important;
-                    animation-delay: 0s !important;
-                    transition-duration: 0.01ms !important;
-                    transition-delay: 0s !important;
-                    scroll-behavior: auto !important;
-                    backdrop-filter: none !important;
-                    -webkit-backdrop-filter: none !important;
-                }
-                """);
-        heads.item(0).appendChild(style);
+        client.addRequestHandler(new CefRequestHandlerAdapter() {
+            @Override public boolean onBeforeBrowse(CefBrowser source, CefFrame frame, CefRequest request,
+                                                     boolean gesture, boolean redirect) {
+                return !webAddress(request.getURL());
+            }
+        });
+        client.addLifeSpanHandler(new CefLifeSpanHandlerAdapter() {
+            @Override public boolean onBeforePopup(CefBrowser source, CefFrame frame, String url, String name) {
+                if (webAddress(url)) source.loadURL(url);
+                return true;
+            }
+        });
+        browser = client.createBrowser(current, false, false);
+        browserHost.add(browser.getUIComponent(), BorderLayout.CENTER);
+        browser.getUIComponent().setVisible(active);
+        browserHost.revalidate();
+        starting = false;
+        if (active) cards.show(page, "browser");
     }
 
     private void reload() {
         failed = false;
-        message.setText("Reloading website…");
         loading.setVisible(true);
         loading.setIndeterminate(true);
-        if (surface == null) open();
-        else fx(() -> {
-            if (engine != null) {
-                if (webAddress(engine.getLocation())) engine.reload();
-                else engine.load(current);
-            }
-        });
+        if (browser == null) open();
+        else {
+            if (active) cards.show(page, "browser");
+            browser.reload();
+        }
     }
 
     private void error(String text) {
@@ -259,13 +230,7 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
 
     private void ui(Runnable task) {
         SwingUtilities.invokeLater(() -> {
-            if (!closed) task.run();
-        });
-    }
-
-    private void fx(Runnable task) {
-        if (surface != null) Platform.runLater(() -> {
-            if (!closed) task.run();
+            task.run();
         });
     }
 
@@ -294,15 +259,12 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
         closed = true;
         active = false;
         loading.setIndeterminate(false);
-        if (surface != null) Platform.runLater(() -> {
-            if (engine != null) {
-                engine.getLoadWorker().cancel();
-                engine.load(null);
-            }
-            surface.setScene(null);
-            engine = null;
-            webView = null;
-            browserScene = null;
-        });
+        loading.setVisible(false);
+        if (browser != null) browser.close(true);
+        if (client != null) client.dispose();
+        if (app != null) app.dispose();
+        browser = null;
+        client = null;
+        app = null;
     }
 }
