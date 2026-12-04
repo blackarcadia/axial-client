@@ -6,6 +6,12 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherPromotionTest {
+    @Test void seasonalStyleRequiresAnExplicitBoolean() {
+        assertTrue(LauncherPromotion.parseChristmas("{\"christmas\":true}"));
+        assertFalse(LauncherPromotion.parseChristmas("{\"christmas\":false}"));
+        for (String json : new String[]{"{}", "{\"christmas\":\"true\"}", "{\"christmas\":1}"})
+            assertThrows(RuntimeException.class, () -> LauncherPromotion.parseChristmas(json));
+    }
     @Test void onlyEnabledSlidesRotateInConfiguredOrderAndLegacyFeedStillWorks() {
         var slides = LauncherPromotion.parseSlides("""
                 {"slides":[

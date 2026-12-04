@@ -7,7 +7,7 @@ edit the wording and click **Save slide**. No SFTP is needed.
 The Play screen reads `https://api.axialclient.com/launcher/promotion.json` on
 opening and every five minutes while the launcher is open. Updates require no
 new launcher build after players install this version. The banner crossfades
-when refreshed; hover gently zooms the artwork, and an occasional light sweep
+when refreshed; hover highlights the frame, and an occasional light sweep
 runs across the promotion. Animation pauses while Website is selected.
 
 ## First deployment
@@ -22,9 +22,10 @@ JSON document directly with HTTP 200, without a sign-in or redirect.
 
 ## Change a promotion
 
-1. Upload a PNG or JPEG banner to that VPS folder. Recommended size: **2160 × 720**.
+1. Upload a PNG or JPEG banner to that VPS folder. Recommended size: **1880 × 384**.
    Keep key artwork on the right and leave the left half quiet for the text.
-   The image fills the card and crops at the edges for different window sizes.
+   The full image fits inside the card without cropping at any window size.
+   Images with different proportions have a dark background around the unused space.
 2. Edit `promotion.json`: `eyebrow`, `title`, `description`, `button`, `link`, and
    `banner` can all be changed independently. `banner` may be a relative filename
    in this folder or a full HTTPS URL. `link` is the HTTPS destination opened in
@@ -93,3 +94,26 @@ first enabled slide using the legacy fields mirrored at the top level. Existing
 single-promotion JSON is read as slide 1, with slots 2–5 disabled, so deploying
 this admin update preserves the live promotion. The rotating slideshow requires
 the updated launcher; future slide edits refresh within five minutes.
+
+## Optional Christmas launcher style
+
+At the top of **Launcher promotions**, use **Launcher appearance** → **Christmas
+style** → **Save launcher style**. Check it for falling snow, snow caps/icicles
+on buttons and holly on LAUNCH; uncheck it for the exact original appearance.
+This setting is independent of all five promotional slides.
+
+Updated launchers read `/launcher/style.json` immediately on opening and every
+60 seconds. The public setting is `{"christmas":true}` or `{"christmas":false}`.
+Normal style is the default. On first launch, an unavailable or invalid setting
+keeps the normal style; during a session, failed requests retain the last valid
+setting. The seasonal state is not restored from a disk cache.
+
+Snow uses 56 reusable particles with a 30 FPS cap and pauses in the Website view,
+when minimized or when the launcher is hidden. Turning Christmas off stops its
+animation timer and removes all snow decorations. Hover/launch animations and
+the normal artwork and promotion settings are preserved.
+
+Deploy the updated PHP helper, dashboard, controller and view. Install
+`public/launcher/style.json` only if it does not already exist; never overwrite an
+operator's live style choice during a later deployment. The launcher must be
+updated once to support this feature; future on/off changes need no client build.

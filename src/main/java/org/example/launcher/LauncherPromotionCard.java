@@ -159,8 +159,12 @@ final class LauncherPromotionCard extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setComposite(AlphaComposite.SrcOver.derive((float) alpha));
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        double scale = Math.max(getWidth() / (double) image.getWidth(), getHeight() / (double) image.getHeight()) * (1 + .018 * hover);
-        int w = (int) Math.ceil(image.getWidth() * scale), h = (int) Math.ceil(image.getHeight() * scale);
+        // Fit the complete artwork, including its corners, inside the rounded card.
+        // Hover highlights the frame rather than zooming and cropping the image.
+        double scale = Math.min(Math.max(1, getWidth() - 16) / (double) image.getWidth(),
+                Math.max(1, getHeight() - 16) / (double) image.getHeight());
+        int w = Math.max(1, (int) Math.floor(image.getWidth() * scale));
+        int h = Math.max(1, (int) Math.floor(image.getHeight() * scale));
         g.drawImage(image, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, null); g.dispose();
     }
 }

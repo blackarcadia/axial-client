@@ -95,6 +95,14 @@ try {
         } elseif(!empty($_SESSION['admin'])) {
             $_SESSION['last']=time();
             if($action==='logout'){$_SESSION=[];session_destroy();header('Location: /admin',true,303);exit;}
+            if($action==='launcher_style_save') {
+                require_once dirname(__DIR__).'/LauncherPromotions.php';
+                LauncherPromotions::saveStyle(__DIR__.'/launcher',($_POST['christmas']??null)==='1');
+                $_SESSION['notice']=($_POST['christmas']??null)==='1'
+                    ?'Christmas style enabled. Updated launchers refresh within one minute.'
+                    :'Original launcher style restored. Updated launchers refresh within one minute.';
+                header('Location: /admin?page=promotions',true,303);exit;
+            }
             if($action==='promotion_save') {
                 $page='promotions';
                 require_once dirname(__DIR__).'/LauncherPromotions.php';

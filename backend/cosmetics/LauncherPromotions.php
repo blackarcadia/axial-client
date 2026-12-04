@@ -8,6 +8,22 @@ final class LauncherPromotions {
         'button'=>'Explore cosmetics ↗','link'=>'https://axialclient.com/store/',
         'banner'=>'cosmetics-banner.png',
     ];
+    public static function christmas(string $directory): bool {
+        $path=$directory.'/style.json';
+        if(!is_file($path))return false;
+        $style=json_decode(file_get_contents($path),true);
+        return is_array($style)&&($style['christmas']??false)===true;
+    }
+    public static function saveStyle(string $directory,bool $christmas): void {
+        $temporary=tempnam($directory,'.style-');
+        if($temporary===false)throw new RuntimeException('Could not prepare launcher style.');
+        try {
+            if(file_put_contents($temporary,json_encode(['christmas'=>$christmas],JSON_THROW_ON_ERROR)."\n",LOCK_EX)===false)
+                throw new RuntimeException('Could not save launcher style.');
+            chmod($temporary,0644);
+            if(!rename($temporary,$directory.'/style.json'))throw new RuntimeException('Could not publish launcher style.');
+        } finally {if(is_file($temporary))unlink($temporary);}
+    }
     public static function read(string $directory): array {
         $path=$directory.'/promotion.json';
         if(!is_file($path))return self::DEFAULTS;

@@ -30,7 +30,10 @@ final class LauncherPanel extends JPanel {
     private long lastFrame;
     private double entrance = 1;
     private boolean retry;
-    private boolean websiteVisible;
+    private boolean websiteVisible, christmas;
+    private final LauncherSnow snow = new LauncherSnow();
+    private long snowLastFrame;
+    private final Timer snowPulse = new Timer(33, event -> animateSnow());
     private JComponent websiteContent;
     private final JButton playTab, websiteTab;
 
@@ -109,13 +112,17 @@ final class LauncherPanel extends JPanel {
         LauncherPromotion currentPromotion = promotion;
         promotion.start(loaded -> SwingUtilities.invokeLater(() -> {
             if (promotion == currentPromotion) { feature.slides(loaded); requestAnimation(); }
+        }), enabled -> SwingUtilities.invokeLater(() -> {
+            if (promotion == currentPromotion) christmas(enabled);
         }));
+        if (christmas) startSnow();
         SwingUtilities.invokeLater(this::requestAnimation);
     }
 
     @Override
     public void removeNotify() {
         pulse.stop();
+        snowPulse.stop();
         shineWake.stop();
         if (promotion != null) { promotion.close(); promotion = null; }
         backdrop.stop();
@@ -134,6 +141,33 @@ final class LauncherPanel extends JPanel {
             lastFrame = System.nanoTime();
             pulse.start();
         }
+    }
+
+    void christmas(boolean enabled) {
+        christmas = enabled;
+        for (ActionButton button : buttons) button.christmas = enabled && !button.getText().isBlank();
+        if (enabled && !websiteVisible) startSnow(); else snowPulse.stop();
+        repaint();
+    }
+
+    private void startSnow() {
+        if (isShowing() && !snowPulse.isRunning()) { snowLastFrame = System.nanoTime(); snowPulse.start(); }
+    }
+
+    private void animateSnow() {
+        if (!christmas || websiteVisible || !isShowing()) { snowPulse.stop(); return; }
+        long now = System.nanoTime();
+        double elapsed = Math.min(64, (now - snowLastFrame) / 1_000_000.0);
+        snowLastFrame = now;
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        if (owner instanceof Frame frame && (frame.getExtendedState() & Frame.ICONIFIED) != 0) return;
+        snow.advance(elapsed);
+        repaint();
+    }
+
+    @Override protected void paintChildren(Graphics graphics) {
+        super.paintChildren(graphics);
+        if (christmas && !websiteVisible) snow.paint((Graphics2D) graphics, getWidth(), getHeight());
     }
 
     private void startShine() {
@@ -181,6 +215,8 @@ final class LauncherPanel extends JPanel {
             collectButtons(this);
         }
         websiteVisible = true;
+        snowPulse.stop();
+        christmas(christmas);
         playTab.setSelected(false);
         websiteTab.setSelected(true);
         for (JComponent body : new JComponent[]{feature, dock}) body.setVisible(false);
@@ -193,6 +229,7 @@ final class LauncherPanel extends JPanel {
 
     void showPlay() {
         websiteVisible = false;
+        if (christmas) startSnow();
         playTab.setSelected(true);
         websiteTab.setSelected(false);
         if (websiteContent != null) websiteContent.setVisible(false);
@@ -335,7 +372,7 @@ final class LauncherPanel extends JPanel {
 
     static class ActionButton extends JButton {
         private final boolean primary;
-        private boolean quiet;
+        private boolean quiet, christmas;
         protected double hover, pressed, enabledAmount = 1;
         private double shineMillis = Double.NaN;
 
@@ -432,6 +469,7 @@ final class LauncherPanel extends JPanel {
                 g.setColor(new Color(255, 255, 255, (int) (45 * enabledAmount)));
                 g.draw(new java.awt.geom.Line2D.Double(13, inset + 2, getWidth() - 13, inset + 2));
             }
+            if (christmas) LauncherSnow.paintCap(g, getWidth(), primary);
             g.dispose();
             Graphics2D text = (Graphics2D) graphics.create();
             text.translate(0, pressed - lift);

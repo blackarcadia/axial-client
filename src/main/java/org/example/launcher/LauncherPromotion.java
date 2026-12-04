@@ -30,6 +30,26 @@ final class LauncherPromotion implements AutoCloseable {
             .callTimeout(Duration.ofSeconds(15)).followRedirects(false).followSslRedirects(false).build();
     private final Path cache = ClientPaths.appRoot().resolve("promotion-cache");
     private volatile boolean closed;
+    private final ScheduledExecutorService styleWorker = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "axial-launcher-style"); t.setDaemon(true); return t;
+    });
+
+    void start(Consumer<java.util.List<Loaded>> update, Consumer<Boolean> styleUpdate) {
+        start(update);
+        styleWorker.scheduleWithFixedDelay(() -> {
+            try {
+                boolean enabled = parseChristmas(new String(fetch(ENDPOINT.resolve("style.json"), 1024), StandardCharsets.UTF_8));
+                if (!closed) styleUpdate.accept(enabled);
+            } catch (Exception ignored) { /* Normal by default; retain the last valid setting during this session. */ }
+        }, 0, 60, TimeUnit.SECONDS);
+    }
+
+    static boolean parseChristmas(String json) {
+        var value = JsonParser.parseString(json).getAsJsonObject().get("christmas");
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean())
+            throw new IllegalArgumentException("Christmas style must be a boolean");
+        return value.getAsBoolean();
+    }
 
     void start(Consumer<java.util.List<Loaded>> update) {
         worker.execute(() -> {
@@ -149,5 +169,5 @@ final class LauncherPromotion implements AutoCloseable {
         Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    @Override public void close() { closed = true; worker.shutdownNow(); }
+    @Override public void close() { closed = true; worker.shutdownNow(); styleWorker.shutdownNow(); }
 }

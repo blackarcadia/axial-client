@@ -1,3 +1,9 @@
+<section class="panel"><div class="panel-heading"><div><h2>Launcher appearance</h2><p>Current style: <strong><?=$dashboard['christmas']?'Christmas':'Original'?></strong>. Switch the festive decorations on or return to the original purple launcher whenever you like.</p></div></div>
+<form method="post" action="/admin?page=promotions"><?php admin_csrf()?><input type="hidden" name="action" value="launcher_style_save">
+<label><input type="checkbox" name="christmas" value="1" <?=$dashboard['christmas']?'checked':''?>> Christmas style — falling snow, snowy buttons and festive details</label>
+<p>Updated launchers pick up this setting within one minute. Uncheck it to restore the original look. Snow pauses in the Website view and when the launcher is minimized.</p>
+<div class="form-footer"><button class="primary">Save launcher style</button></div></form></section>
+
 <section class="panel"><div class="panel-heading"><div><h2>Promotion slideshow</h2><p>Enable up to five slides. The launcher shows enabled slides in order, changing every eight seconds. Save each slide separately. Keep at least one enabled. Open launchers refresh settings within five minutes.</p></div></div></section>
 <?php foreach($dashboard['promotionSlides'] as $slot=>$promotion):
 $editing=$method==='POST'&&$error&&(string)($_POST['slide']??'')===(string)$slot;
@@ -18,7 +24,7 @@ $enabled=$editing?($_POST['enabled']??null)==='1':($promotion['enabled']===true)
 <label>Button destination<input name="link" type="url" maxlength="2048" required value="<?=h($draft['link'])?>" placeholder="https://axialclient.com/store/"></label>
 </div>
 <label>New banner<input name="banner" type="file" accept="image/png,image/jpeg"></label>
-<p>PNG or JPEG, up to 8 MB. Recommended: 2160 × 720 pixels. Keep the left side quiet for the text and important artwork on the right. Leave this empty to keep the current banner.</p>
+<p>PNG or JPEG, up to 8 MB. Recommended: 1880 × 384 pixels. The updated launcher fits the full image without cropping. Keep the left side quiet for the text. Leave this empty to keep the current banner.</p>
 <div class="form-footer"><button class="primary">Save slide <?=h((string)($slot+1))?> <?=admin_icon('arrow')?></button><a class="button" href="/launcher/promotion.json" target="_blank" rel="noopener">View live promotion feed</a></div>
 </form></section>
 <section class="panel"><div class="panel-heading"><div><h2>Slide <?=h((string)($slot+1))?> banner</h2><p><?=h($promotion['title'])?> · <?=h($promotion['button'])?></p></div></div>

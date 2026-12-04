@@ -24,7 +24,7 @@ final class AdminDashboard {
             'polls'=>(int)self::query($db,'SELECT COUNT(*) FROM polls WHERE closed=0 AND closes_at>?',[time()])->fetchColumn(),
             'cosmetics'=>count($catalog),
         ]];
-        if($page==='promotions'){require_once __DIR__.'/LauncherPromotions.php';$data['promotionSlides']=LauncherPromotions::slides(__DIR__.'/public/launcher');}
+        if($page==='promotions'){require_once __DIR__.'/LauncherPromotions.php';$data['promotionSlides']=LauncherPromotions::slides(__DIR__.'/public/launcher');$data['christmas']=LauncherPromotions::christmas(__DIR__.'/public/launcher');}
         if($page==='advent'){require_once __DIR__.'/AdventCalendar.php';$data['advent']=AdventCalendar::settings($db);}
         if($page==='developers'){require_once __DIR__.'/DeveloperRoles.php';DeveloperRoles::migrate($db);$data['developers']=DeveloperRoles::members($db);}
         if($page==='codes'){require_once __DIR__.'/RedeemCodes.php';RedeemCodes::migrate($db);$data['codes']=RedeemCodes::listing($db);}

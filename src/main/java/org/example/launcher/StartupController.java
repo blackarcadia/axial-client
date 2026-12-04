@@ -74,7 +74,15 @@ public final class StartupController {
                 frame.setContentPane(panel);
                 LauncherWindow.install(frame, panel);
                 try (var in = StartupController.class.getResourceAsStream("/app-icon.png")) {
-                    if (in != null) frame.setIconImage(javax.imageio.ImageIO.read(in));
+                    if (in != null) {
+                        var skull = javax.imageio.ImageIO.read(in);
+                        frame.setIconImage(skull);
+                        // A direct JVM relaunch does not inherit jpackage's Dock icon.
+                        if (skull != null && Taskbar.isTaskbarSupported()) {
+                            Taskbar taskbar = Taskbar.getTaskbar();
+                            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) taskbar.setIconImage(skull);
+                        }
+                    }
                 } catch (Exception ignored) {
                 }
                 frame.addWindowListener(new WindowAdapter() {

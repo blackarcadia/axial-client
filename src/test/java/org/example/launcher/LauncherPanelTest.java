@@ -12,6 +12,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherPanelTest {
     @Test
+    void switchingOffChristmasRestoresTheOriginalAppearanceExactly() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                LauncherPanel panel = new LauncherPanel(() -> {}, () -> {});
+                panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready to play", 100));
+                panel.setSize(1120, 720); layout(panel);
+                BufferedImage original = capture(panel);
+                panel.christmas(true);
+                BufferedImage festive = capture(panel);
+                panel.christmas(false);
+                BufferedImage restored = capture(panel);
+                assertArrayEquals(original.getRGB(0,0,1120,720,null,0,1120), restored.getRGB(0,0,1120,720,null,0,1120));
+                assertFalse(java.util.Arrays.equals(original.getRGB(0,0,1120,720,null,0,1120), festive.getRGB(0,0,1120,720,null,0,1120)));
+                Path directory = Path.of("build/reports/launcher"); Files.createDirectories(directory);
+                ImageIO.write(festive, "png", directory.resolve("christmas-preview.png").toFile());
+            } catch (java.io.IOException error) { throw new RuntimeException(error); }
+        });
+    }
+
+    private static BufferedImage capture(JComponent component) {
+        BufferedImage image = new BufferedImage(component.getWidth(), component.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics(); component.printAll(graphics); graphics.dispose(); return image;
+    }
+    @Test
     void promotionCanChangeItsCopyAndDestinationWithoutChangingPlay() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             var links = new java.util.ArrayList<String>();

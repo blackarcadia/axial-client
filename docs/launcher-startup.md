@@ -84,6 +84,12 @@ UI thread, with a bundled fallback and last-working local cache. See
 [`LAUNCHER_PROMOTIONS.md`](../backend/cosmetics/LAUNCHER_PROMOTIONS.md) for the VPS
 upload location, editable fields and banner sizing. Motion is limited to brief
 hover transitions, refresh fades and occasional highlight sweeps.
+An optional Christmas style is controlled independently at `/launcher/style.json`
+through Launcher appearance in the VPS promotions admin page. It defaults off and
+refreshes every minute. When enabled, 56 snow particles render at up to 30 FPS,
+with snowy button caps and holly on LAUNCH. Snow pauses in Website view and while
+minimized/hidden; disabling the style stops its timer and restores the original
+rendering. A pixel-comparison test verifies that restoration.
 
 Website opens `https://axialprisons.com/` in the same launcher window using a
 native, windowed Chromium view. Chromium renders into its native component rather
@@ -111,3 +117,5 @@ Older macOS bundles may retain a jpackage configuration without those options.
 Before opening any UI, the launcher checks the running JVM and relaunches once
 with the required package opens when necessary. This also covers direct JAR
 launches. Browser startup errors include the full cause in the launcher log.
+The recovery JVM retains the AxialLauncher Dock name, and startup explicitly sets
+the bundled skull as its Dock icon so direct Java launches keep the same branding.

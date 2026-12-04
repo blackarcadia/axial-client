@@ -37,6 +37,7 @@ public final class LauncherBrowserRuntime {
                     || option.startsWith("-XX:") || option.startsWith("--add-opens=")
                     || option.startsWith("--add-exports=")) command.add(option);
         command.add("-D" + RETRIED + "=true");
+        if (ClientPaths.isMac()) command.add("-Xdock:name=AxialLauncher");
         command.add("--enable-native-access=ALL-UNNAMED");
         for (String name : PACKAGES) command.add("--add-opens=java.desktop/" + name + "=ALL-UNNAMED");
         command.addAll(List.of("-cp", classpath, mainClass));

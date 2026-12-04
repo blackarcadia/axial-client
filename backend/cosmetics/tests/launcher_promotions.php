@@ -32,5 +32,12 @@ try {
     $before=file_get_contents($directory.'/promotion.json');
     try{LauncherPromotions::save($directory,$input,['error'=>UPLOAD_ERR_INI_SIZE]);throw new RuntimeException('Failed upload accepted');}catch(InvalidArgumentException $expected){}
     check(file_get_contents($directory.'/promotion.json')===$before,'Failed upload preserves live promotion');
+    $promotionBefore=file_get_contents($directory.'/promotion.json');
+    check(!LauncherPromotions::christmas($directory),'Original style is the default');
+    LauncherPromotions::saveStyle($directory,true);
+    check(LauncherPromotions::christmas($directory),'Christmas switch enabled');
+    LauncherPromotions::saveStyle($directory,false);
+    check(!LauncherPromotions::christmas($directory),'Original style restored');
+    check(file_get_contents($directory.'/promotion.json')===$promotionBefore,'Style switch preserves all promotion slides');
     echo "Launcher promotion tests passed\n";
 } finally {foreach(glob($directory.'/*') as $path)unlink($path);if(is_file($directory.'/.promotion.lock'))unlink($directory.'/.promotion.lock');rmdir($directory);}
