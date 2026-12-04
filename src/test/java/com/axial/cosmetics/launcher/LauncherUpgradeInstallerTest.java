@@ -44,6 +44,14 @@ class LauncherUpgradeInstallerTest {
     }
 
     @Test
+    void discoversWindowsParentInstallWhenLegacyClasspathPropertyIsMissing() throws Exception {
+        Path target = jar("windows/AxialLauncher/app/old-all.jar", "1.0.19", "", "axial-client");
+        Path executable = target.getParent().getParent().resolve("AxialLauncher.exe");
+        assertEquals(target, WindowsLauncherUpgrade.packagedLauncher(executable.toString()));
+        assertNull(WindowsLauncherUpgrade.packagedLauncher(executable.resolveSibling("java.exe").toString()));
+    }
+
+    @Test
     void upgradesOriginalFilenameAndPreservesPlayerFilesWithBackup() throws Exception {
         Path target = jar("installed/app/old-all.jar", "1.0.19", "", "axial-client");
         byte[] original = Files.readAllBytes(target);

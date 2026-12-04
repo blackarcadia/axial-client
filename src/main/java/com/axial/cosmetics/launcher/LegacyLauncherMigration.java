@@ -28,13 +28,16 @@ public final class LegacyLauncherMigration {
                 if (!"release".equals(current.getProperty("app.channel")) || !LauncherUpgradeInstaller.PROTOCOL.equals(current.getProperty("launcher.protocol")))
                     return;
                 Path target = launcherOnClasspath(System.getProperty("axial.login.classpath", ""));
-                if (target == null) return;
+                if (target == null && WindowsLauncherUpgrade.windows())
+                    target = ProcessHandle.current().parent().map(parent -> WindowsLauncherUpgrade.packagedLauncher(parent.info().command().orElse(null))).orElse(null);
+                if (target == null) { log("Could not identify the old launcher. Install the latest Windows launcher if automatic handover does not occur."); return; }
                 String version = current.getProperty("app.version");
                 if (version == null || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return;
                 Path source = stagedRelease(LauncherUpgradeInstaller.appRoot().resolve("updates"), version);
                 if (source != null) schedule(source, target, ProcessHandle.current().pid());
+                else log("No staged launcher release found for " + version + ". Allow the old updater to complete before closing the game.");
             } catch (Exception error) {
-                System.err.println("Launcher handover deferred: " + error.getMessage());
+                log("Launcher handover deferred: " + error.getMessage());
             }
         }, "axial-launcher-handover");
         worker.setDaemon(true);
@@ -51,6 +54,15 @@ public final class LegacyLauncherMigration {
         } catch (Exception error) {
             System.err.println("Launcher update deferred: " + error.getMessage());
         }
+    }
+
+    private static void log(String message) {
+        System.err.println(message);
+        try {
+            Path home = LauncherUpgradeInstaller.appRoot();
+            Files.createDirectories(home);
+            Files.writeString(home.resolve("launcher-migration.log"), java.time.Instant.now() + " " + message + System.lineSeparator(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException ignored) { }
     }
 
     static Path launcherOnClasspath(String classpath) {
@@ -102,7 +114,9 @@ public final class LegacyLauncherMigration {
         Path home = LauncherUpgradeInstaller.appRoot();
         Files.createDirectories(home);
         String java = System.getProperty("axial.login.java", Path.of(System.getProperty("java.home"), "bin", "java").toString());
-        new ProcessBuilder(java, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor))
+        long owner = WindowsLauncherUpgrade.windows() ? WindowsLauncherUpgrade.owner(target) : 0;
+        System.out.println("Launcher upgrade scheduled for " + next.getProperty("app.version"));
+        new ProcessBuilder(java, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor), Long.toString(owner))
                 .redirectOutput(ProcessBuilder.Redirect.appendTo(home.resolve("launcher-migration.log").toFile())).redirectErrorStream(true).start();
     }
 }

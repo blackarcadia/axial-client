@@ -30,6 +30,28 @@ successful game-payload update, waiting for the launcher process to exit. A
 staged upgrade is retried on later openings if its previous handover failed.
 Accounts, options, worlds and other player data are outside the replacement.
 
+### Older Windows shortcuts
+
+An old installation can keep launching Minecraft directly when its game payload
+updates but the launcher handover cannot replace the old launcher JAR. Windows
+can lock that JAR while the old launcher JVM remains alive, and Program Files
+installations may require administrator permission to replace it.
+
+The migration can identify the old packaged launcher from its parent executable
+when the legacy classpath hint is absent. After the game exits, it closes only
+that exact old launcher executable to release its files. If Windows then denies
+the replacement, it requests UAC approval once and retries with the same backup,
+repository and version checks. Declining leaves the old launcher intact. Future
+Windows installers use per-user installation to avoid Program Files permissions.
+
+The fix is delivered in the updated game payload: let the old updater complete,
+close Minecraft, approve a Windows update prompt if required, then reopen the
+existing shortcut. If handover still fails, install the latest Windows launcher
+and open its new shortcut. Diagnostic output is in
+`%APPDATA%\AxialLauncher\launcher-migration.log`. Native Windows UAC and packaged
+shortcut behavior must be smoke-tested on Windows; macOS tests cover the shared
+upgrade validation, argument escaping and packaged-launcher discovery.
+
 ## Verification
 
 `./gradlew :test --tests 'org.example.launcher.*' --tests 'com.axial.cosmetics.launcher.*' verifyReleasePayload`

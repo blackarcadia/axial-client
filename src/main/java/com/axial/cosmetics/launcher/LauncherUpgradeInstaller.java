@@ -22,16 +22,30 @@ public final class LauncherUpgradeInstaller {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) throw new IllegalArgumentException("Expected target launcher and process ID");
+        if (args.length < 2 || args.length > 4) throw new IllegalArgumentException("Expected target launcher and process ID");
         long pid = Long.parseLong(args[1]);
         if (pid == ProcessHandle.current().pid()) throw new IllegalArgumentException("Cannot wait for this process");
-        var process = ProcessHandle.of(pid);
+        var process = pid <= 0 ? Optional.<ProcessHandle>empty() : ProcessHandle.of(pid);
         if (process.isPresent()) process.get().onExit().get();
         Path source = Path.of(LauncherUpgradeInstaller.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-        Path home = appRoot();
+        Path home = Path.of(System.getProperty("axial.upgrade.home", appRoot().toString()));
         Files.createDirectories(home);
+        boolean elevated = args.length == 4 && "--elevated".equals(args[3]);
+        if (elevated) {
+            var log = new PrintStream(Files.newOutputStream(home.resolve("launcher-migration.log"), StandardOpenOption.CREATE, StandardOpenOption.APPEND), true);
+            System.setOut(log); System.setErr(log);
+        }
+        Path target = Path.of(args[0]);
+        if (WindowsLauncherUpgrade.windows() && args.length >= 3)
+            WindowsLauncherUpgrade.releaseLauncher(Long.parseLong(args[2]), target);
         try (var channel = FileChannel.open(home.resolve(".launcher-upgrade.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE); var lock = channel.lock()) {
-            install(source, Path.of(args[0]), home, LauncherUpgradeInstaller::signMacBundle);
+            install(source, target, home, LauncherUpgradeInstaller::signMacBundle);
+        } catch (AccessDeniedException denied) {
+            if (!WindowsLauncherUpgrade.windows() || elevated) throw denied;
+            // Release the migration lock before the elevated helper acquires it.
+            System.out.println("Windows blocked the launcher update. Administrator approval is required for this installation.");
+            int exit = WindowsLauncherUpgrade.elevate(source, target, home);
+            if (exit != 0) throw new IOException("Windows launcher update was not approved or could not complete. Install the latest launcher or retry after closing the old launcher.");
         }
     }
 
