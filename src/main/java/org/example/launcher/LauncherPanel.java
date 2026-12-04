@@ -15,7 +15,18 @@ final class LauncherPanel extends JPanel {
     private static final Font REGULAR = loadFont(false), BOLD = loadFont(true);
     private final LauncherBackdrop backdrop = new LauncherBackdrop(this, image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png"));
     private final BufferedImage icon = trim(image("/assets/axial_cosmetics/textures/gui/title/launcher_logo.png"));
-    private final JPanel navigation = new Surface(20), dock = new Surface(24);
+    private final JPanel navigation = new Surface(20) {
+        @Override protected void paintChildren(Graphics graphics) {
+            super.paintChildren(graphics);
+            if (LauncherPanel.this.christmas) {
+                Graphics2D cap = (Graphics2D) graphics.create();
+                cap.clip(new java.awt.geom.RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 20, 20));
+                LauncherSnow.paintCap(cap, getWidth(), false);
+                cap.dispose();
+            }
+        }
+    };
+    private final JPanel dock = new Surface(24);
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
     private final JLabel account = label("Player", 16, true, INK), status = label("Checking for updates", 12, false, INK);
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
@@ -145,7 +156,7 @@ final class LauncherPanel extends JPanel {
 
     void christmas(boolean enabled) {
         christmas = enabled;
-        for (ActionButton button : buttons) button.christmas = enabled && !button.getText().isBlank();
+        for (ActionButton button : buttons) button.christmas = enabled && button == play;
         if (enabled && !websiteVisible) startSnow(); else snowPulse.stop();
         repaint();
     }
@@ -469,7 +480,13 @@ final class LauncherPanel extends JPanel {
                 g.setColor(new Color(255, 255, 255, (int) (45 * enabledAmount)));
                 g.draw(new java.awt.geom.Line2D.Double(13, inset + 2, getWidth() - 13, inset + 2));
             }
-            if (christmas) LauncherSnow.paintCap(g, getWidth(), primary);
+            if (christmas) {
+                Graphics2D cap = (Graphics2D) g.create();
+                cap.clip(shape);
+                cap.translate(inset, inset);
+                LauncherSnow.paintCap(cap, (int) Math.round(getWidth() - 2 * inset), primary);
+                cap.dispose();
+            }
             g.dispose();
             Graphics2D text = (Graphics2D) graphics.create();
             text.translate(0, pressed - lift);
