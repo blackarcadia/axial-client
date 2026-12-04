@@ -189,6 +189,8 @@ public final class LauncherUpgradeInstaller {
     }
 
     public static Path appRoot() {
+        String upgradeHome = System.getProperty("axial.upgrade.home");
+        if (upgradeHome != null && !upgradeHome.isBlank()) return Path.of(upgradeHome);
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         Path home = Path.of(System.getProperty("user.home"));
         if (os.contains("win")) {

@@ -18,6 +18,16 @@ bundle and schedules a launcher upgrade after that game process exits. On the
 next opening, the existing application/shortcut shows the launcher. A new player
 gets this flow immediately from the new application download.
 
+Some older launchers restore their bundled `axial-cosmetics.jar` after downloading
+updates, which can erase migration code carried only in that mod. Releases now
+also deliver `axial-launcher-bridge.jar`: an independently identified Fabric mod
+with isolated helper classes and its own version resource. It survives that old
+overwrite/cleanup path. Updated cosmetics defer handover to the separate bridge
+when present, avoiding duplicate helpers. On Windows the bridge can also locate
+the packaged launcher through the bundled Java runtime after its parent exits.
+Tests simulate the legacy overwrite and run an actual isolated bridge/helper
+process to replace a temporary packaged launcher JAR.
+
 The upgrade keeps the installed launcher JAR filename and native launcher/runtime
 configuration. It only accepts a newer numeric release from the same repository,
 backs up the original JAR under the existing AxialLauncher data folder, and

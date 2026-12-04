@@ -30,6 +30,8 @@ public final class LegacyLauncherMigration {
                 Path target = launcherOnClasspath(System.getProperty("axial.login.classpath", ""));
                 if (target == null && WindowsLauncherUpgrade.windows())
                     target = ProcessHandle.current().parent().map(parent -> WindowsLauncherUpgrade.packagedLauncher(parent.info().command().orElse(null))).orElse(null);
+                if (target == null && WindowsLauncherUpgrade.windows())
+                    target = WindowsLauncherUpgrade.launcherFromJava(System.getProperty("java.home"), System.getProperty("axial.login.java"));
                 if (target == null) { log("Could not identify the old launcher. Install the latest Windows launcher if automatic handover does not occur."); return; }
                 String version = current.getProperty("app.version");
                 if (version == null || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return;
@@ -116,7 +118,7 @@ public final class LegacyLauncherMigration {
         String java = System.getProperty("axial.login.java", Path.of(System.getProperty("java.home"), "bin", "java").toString());
         long owner = WindowsLauncherUpgrade.windows() ? WindowsLauncherUpgrade.owner(target) : 0;
         System.out.println("Launcher upgrade scheduled for " + next.getProperty("app.version"));
-        new ProcessBuilder(java, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor), Long.toString(owner))
+        new ProcessBuilder(java, "-Daxial.upgrade.home=" + home, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor), Long.toString(owner))
                 .redirectOutput(ProcessBuilder.Redirect.appendTo(home.resolve("launcher-migration.log").toFile())).redirectErrorStream(true).start();
     }
 }

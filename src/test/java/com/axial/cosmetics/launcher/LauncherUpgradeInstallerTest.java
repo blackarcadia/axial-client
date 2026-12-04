@@ -44,6 +44,15 @@ class LauncherUpgradeInstallerTest {
     }
 
     @Test
+    void discoversWindowsLauncherFromItsRuntimeAfterTheParentHasExited() throws Exception {
+        Path target = jar("windows-runtime/AxialLauncher/app/old-all.jar", "1.0.19", "", "axial-client");
+        Path home = target.getParent().getParent();
+        assertEquals(target, WindowsLauncherUpgrade.launcherFromJava(home.resolve("runtime").toString(), null));
+        assertEquals(target, WindowsLauncherUpgrade.launcherFromJava(null, home.resolve("runtime/bin/java.exe").toString()));
+        assertNull(WindowsLauncherUpgrade.launcherFromJava(root.resolve("unrelated/runtime").toString(), null));
+    }
+
+    @Test
     void discoversWindowsParentInstallWhenLegacyClasspathPropertyIsMissing() throws Exception {
         Path target = jar("windows/AxialLauncher/app/old-all.jar", "1.0.19", "", "axial-client");
         Path executable = target.getParent().getParent().resolve("AxialLauncher.exe");

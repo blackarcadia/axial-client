@@ -36,6 +36,20 @@ final class WindowsLauncherUpgrade {
         return null;
     }
 
+    static Path launcherFromJava(String javaHome, String loginJava) {
+        var paths = new ArrayList<Path>();
+        try { if (javaHome != null && !javaHome.isBlank()) paths.add(Path.of(javaHome)); } catch (RuntimeException ignored) { }
+        try { if (loginJava != null && !loginJava.isBlank()) paths.add(Path.of(loginJava).getParent()); } catch (RuntimeException ignored) { }
+        for (Path start : paths) {
+            Path directory = start;
+            for (int i = 0; i < 4 && directory != null; i++, directory = directory.getParent()) {
+                Path found = packagedLauncher(directory.resolve("AxialLauncher.exe").toString());
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     static long owner(Path target) {
         return ProcessHandle.current().parent()
                 .filter(parent -> ownsLauncher(parent.info().command().orElse(null), target))

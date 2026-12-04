@@ -177,6 +177,59 @@ application {
     ] : []
 }
 
+// Old launchers can overwrite axial-cosmetics.jar with their bundled version
+// after updating. Keep the handover in a separate, independently loaded mod.
+def bridgeSources = layout.buildDirectory.dir('generated/launcher-bridge/sources')
+def bridgeResources = layout.buildDirectory.dir('generated/launcher-bridge/resources')
+def bridgeClasses = layout.buildDirectory.dir('launcher-bridge-classes')
+tasks.register('generateLauncherBridge') {
+    inputs.files(fileTree('src/main/java/com/axial/cosmetics/launcher') { include '*.java' })
+    inputs.properties(appVersion: appVersion, appChannel: appChannel)
+    outputs.dirs(bridgeSources, bridgeResources)
+    doLast {
+        def sources = bridgeSources.get().dir('com/axial/bootstrap').asFile
+        sources.mkdirs()
+        ['LegacyLauncherMigration', 'LauncherUpgradeInstaller', 'WindowsLauncherUpgrade'].each { name ->
+            def content = file("src/main/java/com/axial/cosmetics/launcher/${name}.java").text
+                    .replace('package com.axial.cosmetics.launcher;', 'package com.axial.bootstrap;')
+            if (name == 'LegacyLauncherMigration') content = content
+                    .replace('"/version.properties"', '"/axial-launcher-bridge.properties"')
+                    .replace('LauncherUpgradeInstaller.class.getName()', '"com.axial.cosmetics.launcher.LauncherUpgradeInstaller"')
+            new File(sources, "${name}.java").text = content
+        }
+        new File(sources, 'LauncherBridge.java').text = '''package com.axial.bootstrap;
+public final class LauncherBridge implements net.fabricmc.api.ClientModInitializer {
+    @Override public void onInitializeClient() { LegacyLauncherMigration.schedule(); }
+}
+'''
+        def resources = bridgeResources.get().asFile
+        resources.mkdirs()
+        new File(resources, 'fabric.mod.json').text = groovy.json.JsonOutput.toJson([
+                schemaVersion: 1, id: 'axial_launcher_bridge', version: appVersion,
+                name: 'Axial Launcher Upgrade', environment: 'client',
+                entrypoints: [client: ['com.axial.bootstrap.LauncherBridge']],
+                depends: [fabricloader: '>=0.16.0', java: '>=21']])
+        new File(resources, 'axial-launcher-bridge.properties').text = """app.version=${appVersion}
+app.channel=${appChannel}
+launcher.protocol=1
+"""
+    }
+}
+tasks.register('compileLauncherBridge', JavaCompile) {
+    dependsOn tasks.generateLauncherBridge
+    source bridgeSources
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = bridgeClasses
+    options.release = 21
+}
+tasks.register('bundleLauncherBridge', Jar) {
+    dependsOn tasks.compileLauncherBridge
+    archiveFileName.set('axial-launcher-bridge.jar')
+    destinationDirectory.set(bundledModsDir)
+    from bridgeClasses
+    from bridgeResources
+}
+
 
 // ============================================================
 // Normal development fat JAR
@@ -194,6 +247,7 @@ tasks.register('fatJar', Jar) {
     from(bundledModsDir)
 
     dependsOn tasks.bundleCosmeticsJar
+    dependsOn tasks.bundleLauncherBridge
     dependsOn(configurations.runtimeClasspath)
 
     from({
@@ -348,6 +402,7 @@ tasks.register('releaseFatJar', Jar) {
 
     dependsOn tasks.obfuscateRelease
     dependsOn tasks.bundleCosmeticsJar
+    dependsOn tasks.bundleLauncherBridge
     dependsOn(configurations.runtimeClasspath)
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -478,6 +533,7 @@ tasks.register('verifyReleasePayload') {
             if (!foundMetadata) throw new GradleException('Release game payload metadata is missing')
             if (!foundLauncherMigration) throw new GradleException('Existing-player launcher migration is missing')
             if (!foundWindowsMigration) throw new GradleException('Windows launcher migration support is missing')
+            if (outer.getJarEntry('axial-launcher-bridge.jar') == null) throw new GradleException('Independent launcher bridge mod is missing')
         }
     }
 }
@@ -864,6 +920,9 @@ echo "Done."
 }
 
 test {
+    dependsOn tasks.bundleLauncherBridge
+    systemProperty 'axial.test.launcherBridge', layout.buildDirectory.file('generated/bundled-mods/axial-launcher-bridge.jar').get().asFile.absolutePath
+    systemProperty 'axial.test.launcherBridgeVersion', appVersion
     useJUnitPlatform()
     doFirst { systemProperty 'axial.test.runtimeClasspath', sourceSets.test.runtimeClasspath.asPath }
     dependsOn tasks.compileRuntimeProbe
