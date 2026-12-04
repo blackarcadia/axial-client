@@ -108,7 +108,7 @@ final class LauncherPanel extends JPanel {
         promotion = new LauncherPromotion();
         LauncherPromotion currentPromotion = promotion;
         promotion.start(loaded -> SwingUtilities.invokeLater(() -> {
-            if (promotion == currentPromotion) { feature.apply(loaded); requestAnimation(); }
+            if (promotion == currentPromotion) { feature.slides(loaded); requestAnimation(); }
         }));
         SwingUtilities.invokeLater(this::requestAnimation);
     }

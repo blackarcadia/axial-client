@@ -6,6 +6,21 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherPromotionTest {
+    @Test void onlyEnabledSlidesRotateInConfiguredOrderAndLegacyFeedStillWorks() {
+        var slides = LauncherPromotion.parseSlides("""
+                {"slides":[
+                  {"enabled":true,"title":"First","banner":"one.png"},
+                  {"enabled":false,"title":"Disabled"},
+                  {"enabled":true,"title":"Third","banner":"three.png"},
+                  {"enabled":false},{"enabled":true,"title":"Fifth"}]}
+                """, LauncherPromotion.ENDPOINT);
+        assertEquals(java.util.List.of("First", "Third", "Fifth"), slides.stream().map(LauncherPromotion.Content::title).toList());
+        assertEquals(URI.create("https://api.axialclient.com/launcher/three.png"), slides.get(1).banner());
+        assertEquals(1, LauncherPromotion.parseSlides("{}", LauncherPromotion.ENDPOINT).size());
+        assertThrows(RuntimeException.class, () -> LauncherPromotion.parseSlides("{\"slides\":[{\"enabled\":false}]}", LauncherPromotion.ENDPOINT));
+        assertThrows(RuntimeException.class, () -> LauncherPromotion.parseSlides("{\"slides\":[{},{},{},{},{},{}]}", LauncherPromotion.ENDPOINT));
+    }
+
     @Test void vpsCopyAndRelativeBannerResolveIndependently() {
         var promotion = LauncherPromotion.parse("""
                 {"title":"Winter arrivals", "banner":"winter.png", "button":"Shop winter"}

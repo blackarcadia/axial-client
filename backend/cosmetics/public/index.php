@@ -72,7 +72,8 @@ try {
     $page=AdminDashboard::page($_GET['page']??(isset($_GET['uuid'])?'cosmetics':'overview'));
     $error='';
     if($method==='POST') {
-        if((int)($_SERVER['CONTENT_LENGTH']??0)>16384)reply(['error'=>'Request too large'],413);
+        $promotionUpload=!empty($_SESSION['admin'])&&$page==='promotions'&&($_POST['action']??null)==='promotion_save';
+        if((int)($_SERVER['CONTENT_LENGTH']??0)>($promotionUpload?9*1024*1024:16384))reply(['error'=>'Request too large; banner uploads are limited to 8 MB'],413);
         if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf']))reply(['error'=>'Invalid form token; reload the page'],403);
         $action=$_POST['action']??'';
         if($action==='login') {
@@ -94,6 +95,15 @@ try {
         } elseif(!empty($_SESSION['admin'])) {
             $_SESSION['last']=time();
             if($action==='logout'){$_SESSION=[];session_destroy();header('Location: /admin',true,303);exit;}
+            if($action==='promotion_save') {
+                $page='promotions';
+                require_once dirname(__DIR__).'/LauncherPromotions.php';
+                try {
+                    LauncherPromotions::save(__DIR__.'/launcher',$_POST,$_FILES['banner']??[]);
+                    $_SESSION['notice']='Launcher promotion published. Open launchers refresh within five minutes.';
+                    header('Location: /admin?page=promotions',true,303);exit;
+                } catch(InvalidArgumentException $ex){$error=$ex->getMessage();}
+            }
             if($action==='advent_reset') {
                 require_once dirname(__DIR__).'/AdventCalendar.php';
                 try {

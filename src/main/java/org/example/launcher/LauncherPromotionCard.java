@@ -15,6 +15,9 @@ final class LauncherPromotionCard extends JPanel {
     private final JTextArea description = new JTextArea();
     private final LauncherPanel.ActionButton button;
     private final JPanel words = new JPanel(null);
+    private java.util.List<LauncherPromotion.Loaded> slides = java.util.List.of(new LauncherPromotion.Loaded(LauncherPromotion.DEFAULT, null));
+    private int slideIndex;
+    private final Timer rotation = new Timer(8000, event -> nextSlide());
     private boolean hovered;
     private double reveal = 1, sweep = -1, hover;
 
@@ -58,6 +61,26 @@ final class LauncherPromotionCard extends JPanel {
         return label;
     }
 
+    @Override public void setVisible(boolean visible) { if (!visible) hovered = false; super.setVisible(visible); }
+
+    @Override public void addNotify() { super.addNotify(); rotation.start(); }
+    @Override public void removeNotify() { rotation.stop(); super.removeNotify(); }
+
+    void slides(java.util.List<LauncherPromotion.Loaded> incoming) {
+        if (incoming.isEmpty() || incoming.size() > 5) throw new IllegalArgumentException("Use one to five slides");
+        slides = java.util.List.copyOf(incoming);
+        slideIndex = 0;
+        apply(slides.get(0));
+        rotation.restart();
+    }
+
+    void nextSlide() {
+        if (!isShowing() || slides.size() < 2 || hovered || button.isFocusOwner()) return;
+        slideIndex = (slideIndex + 1) % slides.size();
+        apply(slides.get(slideIndex));
+        if (getParent() instanceof LauncherPanel panel) panel.requestAnimation();
+    }
+
     void apply(LauncherPromotion.Loaded loaded) {
         previous = banner;
         banner = loaded.image() == null ? bundled : loaded.image();
@@ -99,6 +122,12 @@ final class LauncherPromotionCard extends JPanel {
                 Math.min(getWidth() - margin * 2, Math.max(175, button.getPreferredSize().width + 12)), 35);
     }
 
+    @Override protected void paintChildren(Graphics graphics) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setComposite(AlphaComposite.SrcOver.derive((float) Math.min(1, .2 + reveal * .8)));
+        super.paintChildren(g); g.dispose();
+    }
+
     @Override protected void paintComponent(Graphics graphics) {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -114,6 +143,13 @@ final class LauncherPromotionCard extends JPanel {
             g.setPaint(new LinearGradientPaint(x - 80, 0, x + 80, getHeight(), new float[]{0, .5f, 1},
                     new Color[]{new Color(230, 200, 255, 0), new Color(230, 200, 255, 38), new Color(230, 200, 255, 0)}));
             g.fillRect(0, 0, getWidth(), getHeight());
+        }
+        if (slides.size() > 1) {
+            int start = getWidth() - 22 - slides.size() * 15;
+            for (int i = 0; i < slides.size(); i++) {
+                g.setColor(i == slideIndex ? new Color(235, 211, 255) : new Color(235, 211, 255, 80));
+                g.fillOval(start + i * 15, getHeight() - 25, 6, 6);
+            }
         }
         g.setClip(null); g.setColor(new Color(208, 165, 255, (int) (80 + 75 * hover))); g.draw(shape); g.dispose();
     }

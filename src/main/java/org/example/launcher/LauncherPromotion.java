@@ -31,36 +31,61 @@ final class LauncherPromotion implements AutoCloseable {
     private final Path cache = ClientPaths.appRoot().resolve("promotion-cache");
     private volatile boolean closed;
 
-    void start(Consumer<Loaded> update) {
+    void start(Consumer<java.util.List<Loaded>> update) {
         worker.execute(() -> {
             try {
                 Path snapshot = cache.resolve("snapshot.json");
-                if (Files.size(snapshot) > 12 * 1024 * 1024) return;
+                if (Files.size(snapshot) > 60L * 1024 * 1024) return;
                 JsonObject saved = JsonParser.parseString(Files.readString(snapshot)).getAsJsonObject();
-                Content content = parse(saved.get("configuration").toString(), ENDPOINT);
-                byte[] bytes = java.util.Base64.getDecoder().decode(saved.get("image").getAsString());
-                deliver(update, new Loaded(content, content.banner() == null ? null : decode(bytes)));
+                var content = parseSlides(saved.get("configuration").toString(), ENDPOINT);
+                var loaded = new java.util.ArrayList<Loaded>();
+                for (int i = 0; i < content.size(); i++) {
+                    String encoded = saved.has("images") ? saved.getAsJsonArray("images").get(i).getAsString()
+                            : saved.get("image").getAsString();
+                    byte[] bytes = java.util.Base64.getDecoder().decode(encoded);
+                    loaded.add(new Loaded(content.get(i), bytes.length == 0 ? null : decode(bytes)));
+                }
+                if (!closed) update.accept(java.util.List.copyOf(loaded));
             } catch (Exception ignored) { /* Bundled promotion stays visible. */ }
         });
         worker.scheduleWithFixedDelay(() -> {
             try {
-                String json = new String(fetch(ENDPOINT, 16_384), StandardCharsets.UTF_8);
-                Content content = parse(json, ENDPOINT);
-                byte[] bytes = content.banner() == null ? null : fetch(content.banner(), 8 * 1024 * 1024);
-                BufferedImage image = bytes == null ? null : decode(bytes);
-                deliver(update, new Loaded(content, image));
-                // Publish the cache only after both the configuration and image validate.
+                String json = new String(fetch(ENDPOINT, 65_536), StandardCharsets.UTF_8);
+                var content = parseSlides(json, ENDPOINT);
+                var loaded = new java.util.ArrayList<Loaded>();
+                var images = new com.google.gson.JsonArray();
+                for (Content slide : content) {
+                    byte[] bytes = slide.banner() == null ? null : fetch(slide.banner(), 8 * 1024 * 1024);
+                    loaded.add(new Loaded(slide, bytes == null ? null : decode(bytes)));
+                    images.add(bytes == null ? "" : java.util.Base64.getEncoder().encodeToString(bytes));
+                }
+                if (!closed) update.accept(java.util.List.copyOf(loaded));
                 Files.createDirectories(cache);
                 JsonObject snapshot = new JsonObject();
                 snapshot.add("configuration", JsonParser.parseString(json));
-                snapshot.addProperty("image", bytes == null ? "" : java.util.Base64.getEncoder().encodeToString(bytes));
+                snapshot.add("images", images);
                 write(cache.resolve("snapshot.json"), snapshot.toString().getBytes(StandardCharsets.UTF_8));
-            } catch (Exception ignored) { /* Keep the last working promotion; never interrupt Play. */ }
+            } catch (Exception ignored) { /* Keep the last working slides; never interrupt Play. */ }
         }, 0, 5, TimeUnit.MINUTES);
     }
 
-    private void deliver(Consumer<Loaded> update, Loaded loaded) {
-        if (!closed) update.accept(loaded);
+    static java.util.List<Content> parseSlides(String json, URI base) {
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        if (!root.has("slides")) return java.util.List.of(parse(json, base));
+        var slides = root.getAsJsonArray("slides");
+        if (slides.size() < 1 || slides.size() > 5) throw new IllegalArgumentException("Use one to five slides");
+        var result = new java.util.ArrayList<Content>();
+        for (var entry : slides) {
+            JsonObject slide = entry.getAsJsonObject();
+            if (slide.has("enabled")) {
+                if (!slide.get("enabled").isJsonPrimitive() || !slide.getAsJsonPrimitive("enabled").isBoolean())
+                    throw new IllegalArgumentException("Invalid slide state");
+                if (!slide.get("enabled").getAsBoolean()) continue;
+            }
+            result.add(parse(slide.toString(), base));
+        }
+        if (result.isEmpty()) throw new IllegalArgumentException("Enable at least one slide");
+        return java.util.List.copyOf(result);
     }
 
     private byte[] fetch(URI uri, int limit) throws IOException, InterruptedException {
@@ -110,7 +135,10 @@ final class LauncherPromotion implements AutoCloseable {
                 int w = reader.getWidth(0), h = reader.getHeight(0);
                 if (w < 1 || h < 1 || w > 4096 || h > 2048 || (long) w * h > 8_388_608)
                     throw new IOException("Promotion image dimensions exceed limit");
-                return reader.read(0);
+                var parameters = reader.getDefaultReadParam();
+                int sample = Math.max(1, Math.max((w + 2559) / 2560, (h + 1279) / 1280));
+                parameters.setSourceSubsampling(sample, sample, 0, 0);
+                return reader.read(0, parameters);
             } finally { reader.dispose(); }
         }
     }

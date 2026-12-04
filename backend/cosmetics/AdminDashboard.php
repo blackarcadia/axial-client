@@ -5,6 +5,7 @@ final class AdminDashboard {
     public const PAGES=[
         'overview'=>['Overview','Your client, at a glance.','grid'],
         'cosmetics'=>['Cosmetics','Manage a player’s wardrobe access.','spark'],
+        'promotions'=>['Launcher promotions','Publish banners and cosmetics promotions to the launcher.','spark'],
         'codes'=>['Unlock codes','Private codes. New additions to their wardrobe.','spark'],
         'advent'=>['Advent calendar','Configure the twelve developer-test gifts.','spark'],
         'developers'=>['Developers','Assign developer-only client features by Minecraft UUID.','users'],
@@ -23,6 +24,7 @@ final class AdminDashboard {
             'polls'=>(int)self::query($db,'SELECT COUNT(*) FROM polls WHERE closed=0 AND closes_at>?',[time()])->fetchColumn(),
             'cosmetics'=>count($catalog),
         ]];
+        if($page==='promotions'){require_once __DIR__.'/LauncherPromotions.php';$data['promotionSlides']=LauncherPromotions::slides(__DIR__.'/public/launcher');}
         if($page==='advent'){require_once __DIR__.'/AdventCalendar.php';$data['advent']=AdventCalendar::settings($db);}
         if($page==='developers'){require_once __DIR__.'/DeveloperRoles.php';DeveloperRoles::migrate($db);$data['developers']=DeveloperRoles::members($db);}
         if($page==='codes'){require_once __DIR__.'/RedeemCodes.php';RedeemCodes::migrate($db);$data['codes']=RedeemCodes::listing($db);}

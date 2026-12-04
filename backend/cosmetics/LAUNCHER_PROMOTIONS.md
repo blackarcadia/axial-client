@@ -1,5 +1,9 @@
 # Launcher promotions
 
+Manage promotions directly in the admin panel: **Launcher promotions** in the
+sidebar, or `https://api.axialclient.com/admin?page=promotions`. Upload a banner,
+edit the wording and click **Save slide**. No SFTP is needed.
+
 The Play screen reads `https://api.axialclient.com/launcher/promotion.json` on
 opening and every five minutes while the launcher is open. Updates require no
 new launcher build after players install this version. The banner crossfades
@@ -57,3 +61,35 @@ artwork. Failed requests or invalid content retain the last working promotion;
 a local disk cache restores it on the next launch. Before the first successful
 fetch, the launcher uses its bundled promotion. This is a public read-only feed;
 keep credentials and private material outside `public/`.
+
+## Admin panel uploader
+
+Sign in at `https://api.axialclient.com/admin?page=promotions` and choose
+**Launcher promotions** in the sidebar. Edit the five text fields, optionally
+choose a PNG/JPEG banner, then click **Publish launcher promotion**. Leaving the
+file field empty preserves the current image. The published banner appears below
+the form. Saves use the existing admin session and CSRF protection.
+
+For deployment, update `LauncherPromotions.php`, `AdminDashboard.php`,
+`public/index.php`, `public/admin.css`, and `views/promotions.php`. The
+`public/launcher` directory must be writable by `www-data`; only that directory
+needs upload write access. Set Caddy's request limit to 10 MB and PHP-FPM's
+`upload_max_filesize` to 8M and `post_max_size` to 10M, then validate/reload Caddy
+and reload PHP-FPM. The example Caddyfile includes the upload request limit.
+
+## Five-slide rotation
+
+The admin page contains five numbered slide slots. Each has independent text,
+button destination, banner upload and an **Enable this slide** checkbox. Save each
+slot separately. Disabled slides retain their content but do not appear in the
+launcher. Keep at least one slide enabled. To show three promotions, enable three
+slots and disable the other two. Slides rotate in slot order every eight seconds,
+with a crossfade and position dots. Hovering over the promotion or focusing its
+button pauses rotation; rotation also pauses while the Website view is showing.
+
+The public JSON now includes a `slides` array (at most five objects, each with
+`enabled` plus the usual promotion fields). Older launchers continue to show the
+first enabled slide using the legacy fields mirrored at the top level. Existing
+single-promotion JSON is read as slide 1, with slots 2–5 disabled, so deploying
+this admin update preserves the live promotion. The rotating slideshow requires
+the updated launcher; future slide edits refresh within five minutes.
