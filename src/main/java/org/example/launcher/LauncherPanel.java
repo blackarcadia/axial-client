@@ -20,7 +20,7 @@ final class LauncherPanel extends JPanel {
     private final JLabel account = label("Player", 16, true, INK), status = label("Checking for updates", 12, false, INK);
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
     private final JLabel playingAs = label("PLAYING AS", 10, true, MUTED);
-    private final JButton play = new ActionButton("Preparing…", true);
+    private final JButton play = new LauncherLaunchButton();
     private final CardButton server, community;
     private final JButton featureLink;
     private final AnimatedProgress progress = new AnimatedProgress();
@@ -126,7 +126,6 @@ final class LauncherPanel extends JPanel {
         progress.getAccessibleContext().setAccessibleName("Client preparation progress");
         dock.add(progress);
         play.setName("play");
-        play.setFont(face(22, true));
         play.setEnabled(false);
         play.addActionListener(e -> {
             if (retry) onRetry.run();
@@ -262,7 +261,7 @@ final class LauncherPanel extends JPanel {
         progress.setValue(state.progress());
         progress.busy = state.phase() == LauncherSession.Phase.PREPARING || state.phase() == LauncherSession.Phase.LAUNCHING;
         play.setEnabled(state.phase() == LauncherSession.Phase.READY || retry);
-        play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "PLAY" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
+        play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "LAUNCH" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
         requestAnimation();
     }
 
@@ -356,7 +355,7 @@ final class LauncherPanel extends JPanel {
         return button;
     }
 
-    private static class ActionButton extends JButton {
+    static class ActionButton extends JButton {
         private final boolean primary;
         private boolean quiet;
         protected double hover, pressed, enabledAmount = 1;
@@ -436,8 +435,12 @@ final class LauncherPanel extends JPanel {
             g.dispose();
             Graphics2D text = (Graphics2D) graphics.create();
             text.translate(0, pressed);
-            super.paintComponent(text);
+            paintContent(text);
             text.dispose();
+        }
+
+        protected void paintContent(Graphics2D graphics) {
+            super.paintComponent(graphics);
         }
     }
 
@@ -544,7 +547,7 @@ final class LauncherPanel extends JPanel {
         return new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, 14);
     }
 
-    private static BufferedImage image(String resource) {
+    static BufferedImage image(String resource) {
         try (var in = LauncherPanel.class.getResourceAsStream(resource)) {
             if (in == null) return null;
             BufferedImage loaded = ImageIO.read(in);
@@ -562,7 +565,7 @@ final class LauncherPanel extends JPanel {
         }
     }
 
-    private static BufferedImage trim(BufferedImage source) {
+    static BufferedImage trim(BufferedImage source) {
         if (source == null) return null;
         int left = source.getWidth(), top = source.getHeight(), right = -1, bottom = -1;
         for (int y = 0; y < source.getHeight(); y++)
