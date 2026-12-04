@@ -91,6 +91,9 @@ cookies are not migrated, so an existing forum session requires signing in again
 Microsoft sign-in remains in its own process with its own browser profile.
 The forum defaults to its native dark variation when no explicit variation is set.
 The page's normal animations and effects are retained.
+The embedded forum removes the CLIENT and WIKI navigation entries, including
+mobile menu copies. File downloads are cancelled by the embedded browser's download
+handler. These restrictions do not change the public website or an external browser.
 
 The macOS app image and Gradle application launch include Chromium's required
 `java.desktop` package opens. Release verification checks for the Chromium API,

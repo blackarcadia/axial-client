@@ -8,6 +8,10 @@ import org.cef.CefSettings;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefDisplayHandlerAdapter;
+import org.cef.handler.CefDownloadHandlerAdapter;
+import org.cef.callback.CefBeforeDownloadCallback;
+import org.cef.callback.CefDownloadItem;
+import org.cef.callback.CefDownloadItemCallback;
 import org.cef.handler.CefLifeSpanHandlerAdapter;
 import org.cef.handler.CefLoadHandlerAdapter;
 import org.cef.handler.CefRequestHandlerAdapter;
@@ -178,9 +182,27 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
                     source.executeJavaScript("""
                             (() => {
                                 const root = document.documentElement;
+                                if (root.id !== 'XF') return;
                                 if (root.id === 'XF' && !root.hasAttribute('data-variation')) {
                                     root.setAttribute('data-variation', 'alternate');
                                     root.setAttribute('data-color-scheme', 'dark');
+                                }
+                                // Remove links, including keyboard shortcut targets and
+                                // mobile menu copies, only from the launcher's document.
+                                const selector = '[data-nav-id="AxialClient" i], [data-nav-id="wiki" i]';
+                                const removeLinks = node => {
+                                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+                                    const links = [...node.querySelectorAll(selector)];
+                                    if (node.matches(selector)) links.push(node);
+                                    for (const link of links) (link.closest('li') || link).remove();
+                                };
+                                removeLinks(root);
+                                if (!window.axialLauncherNavigationObserver) {
+                                    window.axialLauncherNavigationObserver = new MutationObserver(records => {
+                                        for (const record of records)
+                                            for (const node of record.addedNodes) removeLinks(node);
+                                    });
+                                    window.axialLauncherNavigationObserver.observe(root, {childList: true, subtree: true});
                                 }
                             })();
                             """, frame.getURL(), 0);
@@ -188,6 +210,17 @@ final class LauncherWebsite extends JPanel implements AutoCloseable {
             @Override public void onLoadError(CefBrowser source, CefFrame frame, ErrorCode code, String text, String url) {
                 if (frame.isMain() && code != ErrorCode.ERR_ABORTED)
                     ui(() -> { if (!closed) error("Website could not load. Check your connection, then click Reload."); });
+            }
+        });
+        client.addDownloadHandler(new CefDownloadHandlerAdapter() {
+            @Override public boolean onBeforeDownload(CefBrowser source, CefDownloadItem item,
+                                                       String name, CefBeforeDownloadCallback callback) {
+                // Windowed JCEF uses Alloy style: default handling cancels the download.
+                return false;
+            }
+            @Override public void onDownloadUpdated(CefBrowser source, CefDownloadItem item,
+                                                     CefDownloadItemCallback callback) {
+                callback.cancel();
             }
         });
         client.addRequestHandler(new CefRequestHandlerAdapter() {
