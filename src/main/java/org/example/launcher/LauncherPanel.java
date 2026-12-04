@@ -14,7 +14,7 @@ final class LauncherPanel extends JPanel {
     private static final Color INK = new Color(244, 241, 250), MUTED = new Color(158, 153, 174), BRAND = new Color(192, 139, 255);
     private static final Font REGULAR = loadFont(false), BOLD = loadFont(true);
     private final LauncherBackdrop backdrop = new LauncherBackdrop(this, image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png"));
-    private final BufferedImage icon = trim(image("/app-icon.png"));
+    private final BufferedImage icon = trim(image("/assets/axial_cosmetics/textures/gui/title/launcher_logo.png"));
     private final JPanel navigation = new Surface(20), dock = new Surface(24), feature = new Surface(20);
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
     private final JLabel account = label("Player", 16, true, INK), status = label("Checking for updates", 12, false, INK);
@@ -283,25 +283,30 @@ final class LauncherPanel extends JPanel {
         int w = getWidth(), h = getHeight();
         backdrop.paint(g, w, h);
         // The short entrance affects artwork only, leaving interactive targets fixed.
-        if (icon != null) g.drawImage(icon, 24, 23, 54, 32, null);
+        if (icon != null) {
+            int headerHeight = 48;
+            int headerWidth = headerHeight * icon.getWidth() / icon.getHeight();
+            g.drawImage(icon, 24, 14, headerWidth, headerHeight, null);
+        }
         if (!websiteVisible) {
             Graphics2D hero = (Graphics2D) g.create();
             double reveal = 1 - Math.pow(1 - entrance, 3);
             hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));
             hero.translate(0, (1 - reveal) * 12);
-            int logoWidth = Math.min(330, (int) (w * .32));
-            int logoHeight = icon == null ? 0 : logoWidth * icon.getHeight() / icon.getWidth();
             int logoY = (int) (h * LauncherMotion.mix(.16, .19, (h - 560) / 160.0));
-            if (icon != null) hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
-            hero.setFont(BOLD.deriveFont((float) LauncherMotion.mix(35, 43, (w - 860) / 260.0)));
-            hero.setColor(INK);
-            String wordmark = "AXIALCLIENT";
-            int baseline = logoY + logoHeight + 40;
-            hero.drawString(wordmark, (w - hero.getFontMetrics().stringWidth(wordmark)) / 2, baseline);
+            int availableHeight = Math.max(1, (int) (h * .60) - logoY - 32);
+            int availableWidth = Math.min(360, (int) (w * .40));
+            int logoHeight = 0;
+            if (icon != null) {
+                double scale = Math.min(availableWidth / (double) icon.getWidth(), availableHeight / (double) icon.getHeight());
+                int logoWidth = (int) Math.round(icon.getWidth() * scale);
+                logoHeight = (int) Math.round(icon.getHeight() * scale);
+                hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
+            }
             hero.setFont(face(11, false));
             hero.setColor(new Color(217, 207, 234));
             String caption = "MINECRAFT 1.21.11  /  FABRIC";
-            hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, baseline + 24);
+            hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, logoY + logoHeight + 22);
             hero.dispose();
         }
         g.setColor(new Color(255, 255, 255, 32));
