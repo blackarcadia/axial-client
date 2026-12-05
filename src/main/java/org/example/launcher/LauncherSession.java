@@ -45,7 +45,7 @@ final class LauncherSession {
             try {
                 actions.prepare(this::progress);
                 finish(Phase.READY, "Ready to play", 100);
-            } catch (Exception failure) {
+            } catch (Exception | LinkageError failure) {
                 finish(Phase.FAILED, message(failure), 0);
             }
         });
@@ -59,7 +59,7 @@ final class LauncherSession {
             try {
                 actions.launch(this::progress);
                 finish(Phase.LAUNCHED, "Minecraft started", 100);
-            } catch (Exception failure) {
+            } catch (Exception | LinkageError failure) {
                 finish(Phase.READY, message(failure), 100);
             }
         });
@@ -86,7 +86,8 @@ final class LauncherSession {
         observer.accept(state);
     }
 
-    private static String message(Exception error) {
+    private static String message(Throwable error) {
+        if (error instanceof LinkageError) return "A launcher component could not load. Please update or reinstall the launcher.";
         return error.getMessage() == null ? "Could not complete this step. Please try again." : error.getMessage();
     }
 }

@@ -79,6 +79,24 @@ class LauncherSessionTest {
     }
 
     @Test
+    void missingRuntimeComponentDoesNotLeavePreparingOrLaunchingStuck() {
+        boolean[] missing={true};
+        var current=new LauncherSession(Runnable::run,new LauncherSession.Actions(){
+            public void prepare(Consumer<String> progress){if(missing[0])throw new NoClassDefFoundError("optional/RuntimeComponent");}
+            public void launch(Consumer<String> progress){if(missing[0])throw new NoClassDefFoundError("optional/RuntimeComponent");}
+        },state->{});
+        current.prepare();
+        assertEquals(LauncherSession.Phase.FAILED,current.state().phase());
+        assertTrue(current.state().message().contains("could not load"));
+        missing[0]=false;current.prepare();
+        assertEquals(LauncherSession.Phase.READY,current.state().phase());
+        missing[0]=true;current.play();
+        assertEquals(LauncherSession.Phase.READY,current.state().phase());
+        missing[0]=false;current.play();
+        assertEquals(LauncherSession.Phase.LAUNCHED,current.state().phase());
+    }
+
+    @Test
     void closingBeforeQueuedWorkPreventsInstallationAndLaunch() {
         session.prepare();
         session.close();

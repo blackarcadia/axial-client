@@ -14,6 +14,30 @@ import static org.junit.jupiter.api.Assertions.*;
 class LauncherSettingsTest {
     @TempDir Path root;
 
+    @Test void preparationSettingsWorkWithoutOptionalManagementModule() throws Exception {
+        String classpath=String.join(java.io.File.pathSeparator,
+                Path.of(LauncherSettingsTest.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(),
+                Path.of(LauncherSettings.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(),
+                Path.of(com.google.gson.Gson.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());
+        Path output=root.resolve("limited-runtime.log");
+        var process=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java").toString(),
+                "--limit-modules","java.base,java.management", "-cp",classpath,
+                LimitedRuntimeProbe.class.getName()).redirectErrorStream(true).redirectOutput(output.toFile()).start();
+        boolean finished=process.waitFor(20,java.util.concurrent.TimeUnit.SECONDS);
+        if(!finished)process.destroyForcibly();
+        assertTrue(finished,"Limited-runtime settings probe timed out");
+        assertEquals(0,process.exitValue(),Files.readString(output));
+    }
+
+    public static class LimitedRuntimeProbe {
+        public static void main(String[] args) {
+            if(ModuleLayer.boot().findModule("jdk.management").isPresent())throw new AssertionError("Probe must omit jdk.management");
+            var request=LaunchRequest.builder().versionId("fixture").gameDir(Path.of(".")).build();
+            if(request.settings().maximumMb()!=4096)throw new AssertionError("Expected safe default RAM");
+            if(LauncherSettings.memoryLimitMb()!=6144)throw new AssertionError("Expected fallback memory limit");
+        }
+    }
+
     @Test void settingsPersistAndProduceSingleMemoryAndResolutionArguments() throws Exception {
         LauncherSettings store=new LauncherSettings(root.resolve("launcher-settings.json"));
         var value=new LauncherSettings.Value(1024,2048,1920,1080,Map.of("advent.music",0,"menu_music",35));

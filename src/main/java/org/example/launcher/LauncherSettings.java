@@ -17,8 +17,18 @@ final class LauncherSettings {
     static LauncherSettings player() { return new LauncherSettings(ClientPaths.appRoot().resolve("launcher-settings.json")); }
     static int memoryLimitMb() {
         long bytes = 8L * 1024 * 1024 * 1024;
-        var bean = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
-        if (bean instanceof com.sun.management.OperatingSystemMXBean os) bytes = os.getTotalMemorySize();
+        // Older installed launchers can update their JAR without replacing their
+        // trimmed Java runtime. jdk.management is optional in those runtimes.
+        try {
+            var bean = java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+            Class<?> type = Class.forName("com.sun.management.OperatingSystemMXBean");
+            if (type.isInstance(bean)) {
+                long detected = ((Number) type.getMethod("getTotalMemorySize").invoke(bean)).longValue();
+                if (detected > 0) bytes = detected;
+            }
+        } catch (ReflectiveOperationException | LinkageError | SecurityException ignored) {
+            // Keep the conservative default when physical memory is unavailable.
+        }
         return (int) Math.max(2048, Math.min(32768, (bytes / 1024 / 1024 - 2048) / 256 * 256));
     }
     static Value defaults() { return normalize(new Value(1024,4096,1280,720,Map.of())); }
