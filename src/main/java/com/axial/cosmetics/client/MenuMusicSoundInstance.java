@@ -21,7 +21,7 @@ public final class MenuMusicSoundInstance extends MovingSoundInstance {
         this.pitch = 1.0f;
     }
 
-    static float playbackVolume(boolean advent,float menuVolume){return advent?ADVENT_VOLUME:menuVolume;}
+    static float playbackVolume(boolean advent,float menuVolume){return (advent?ADVENT_VOLUME:menuVolume)*ClientSoundLevels.volume(advent?"advent.music":"menu_music");}
 
     @Override
     public void tick() {

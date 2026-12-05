@@ -457,9 +457,11 @@ public class MinecraftLauncher {
             if (ClientPaths.isWindows() && "-XstartOnFirstThread".equals(replaced)) {
                 continue;
             }
+            if (replaced.startsWith("-Xms") || replaced.startsWith("-Xmx")) continue;
             args.add(replaced);
         }
 
+        args.addAll(LauncherSettings.jvmArguments(request.settings()));
         String classpath = buildClasspath(layout, versionJson, request);
         args.add("-cp");
         args.add(classpath);
@@ -486,7 +488,7 @@ public class MinecraftLauncher {
             if (t.contains("${quickPlay")) continue;
             pruned.add(t);
         }
-        return pruned;
+        return LauncherSettings.resolutionArguments(pruned, request.settings());
     }
 
     private String replaceTokens(String token, FileLayout layout, LaunchRequest request, JsonObject versionJson) {
@@ -508,8 +510,8 @@ public class MinecraftLauncher {
         values.put("classpath_separator", System.getProperty("path.separator"));
         values.put("library_directory", layout.librariesDir().toAbsolutePath().toString());
         values.put("game_assets", layout.assetsDir().toAbsolutePath().toString());
-        values.put("resolution_width", "854");
-        values.put("resolution_height", "480");
+        values.put("resolution_width", Integer.toString(request.settings().width()));
+        values.put("resolution_height", Integer.toString(request.settings().height()));
         values.put("quickPlayPath", "");
         values.put("quickPlaySingleplayer", "");
         values.put("quickPlayMultiplayer", "");

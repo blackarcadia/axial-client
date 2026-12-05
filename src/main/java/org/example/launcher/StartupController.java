@@ -23,6 +23,7 @@ public final class StartupController {
     private final LauncherViewState views = new LauncherViewState();
     private LauncherWindowTransition transition;
     private LauncherWebsite website;
+    private LauncherSettingsPanel settings;
 
     public void start() {
         try {
@@ -68,7 +69,7 @@ public final class StartupController {
                                 () -> frame.setState(Frame.ICONIFIED),
                                 () -> LauncherWindow.toggleMaximise(frame),
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
-                        this::openLink, this::showWebsite, this::showPlay);
+                        this::openLink, this::showWebsite, this::showPlay, this::showSettings);
                 panel.account(savedAccountName());
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
@@ -124,8 +125,14 @@ public final class StartupController {
         });
     }
 
+    private void showSettings() {
+        showPlay();
+        if (settings == null) settings = new LauncherSettingsPanel(LauncherSettings.player());
+        panel.showSettings(settings);
+    }
+
     private void showPlay() {
-        if (!views.leaveWebsite()) return;
+        if (!views.leaveWebsite()) { panel.showPlay(); return; }
         website.hideView();
         panel.showPlay();
         if ((views.playState() & Frame.MAXIMIZED_BOTH) != 0) {
@@ -143,6 +150,7 @@ public final class StartupController {
 
     private void closeWebsite() {
         transition.stop();
+        if (settings != null) { settings.close(); settings = null; }
         if (website != null) {
             try {
                 website.close();
@@ -219,6 +227,7 @@ public final class StartupController {
                 .playerUuid(UUID.fromString(authResult.uuid))
                 .accessToken(authResult.accessToken)
                 .xuid(authResult.xuid)
+                .settings(settings == null ? LauncherSettings.player().load() : settings.value())
                 .build();
     }
 

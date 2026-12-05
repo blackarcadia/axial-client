@@ -29,7 +29,7 @@ public abstract class TitleScreenButtonPressSoundMixin {
         client.getSoundManager().play(new PositionedSoundInstance(
                 PRESS_SOUND,
                 SoundCategory.UI,
-                0.5f,
+                0.5f * com.axial.cosmetics.client.ClientSoundLevels.volume("ui.menu_button_press"),
                 1.0f,
                 SoundInstance.createRandom(),
                 false,

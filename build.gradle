@@ -363,6 +363,13 @@ tasks.register('obfuscateRelease', proguard.gradle.ProGuardTask) {
             filter: '!module-info.class'
     )
 
+    // Physical memory detection for the launcher's RAM controls.
+    libraryjars(
+            "${javaHome}/jmods/jdk.management.jmod",
+            jarfilter: '!**.jar',
+            filter: '!module-info.class'
+    )
+
     libraryjars(
             "${javaHome}/jmods/java.naming.jmod",
             jarfilter: '!**.jar',

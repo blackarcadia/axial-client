@@ -41,12 +41,12 @@ final class LauncherPanel extends JPanel {
     private long lastFrame;
     private double entrance = 1;
     private boolean retry;
-    private boolean websiteVisible, christmas;
+    private boolean secondaryVisible, christmas;
     private final LauncherSnow snow = new LauncherSnow();
     private long snowLastFrame;
     private final Timer snowPulse = new Timer(33, event -> animateSnow());
-    private JComponent websiteContent;
-    private final JButton playTab, websiteTab;
+    private JComponent websiteContent, settingsContent;
+    private final JButton playTab, websiteTab, settingsTab;
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
     }
@@ -67,21 +67,29 @@ final class LauncherPanel extends JPanel {
 
     LauncherPanel(Runnable onPlay, Runnable onRetry, WindowActions window, Consumer<String> openLink,
                   Runnable onWebsite, Runnable onPlayTab) {
+        this(onPlay, onRetry, window, openLink, onWebsite, onPlayTab, () -> {});
+    }
+
+    LauncherPanel(Runnable onPlay, Runnable onRetry, WindowActions window, Consumer<String> openLink,
+                  Runnable onWebsite, Runnable onPlayTab, Runnable onSettings) {
         setLayout(null);
         setPreferredSize(new Dimension(1120, 720));
         setBackground(new Color(11, 9, 17));
         dock.setName("launch-dock");
         feature = new LauncherPromotionCard(openLink);
-        navigation.setLayout(new GridLayout(1, 4, 5, 0));
+        navigation.setLayout(new GridLayout(1, 5, 5, 0));
         navigation.setBorder(new EmptyBorder(7, 7, 7, 7));
         playTab = nav("Play", "Return to Play", () -> {
             onPlayTab.run();
             play.requestFocusInWindow();
         }, true);
+        settingsTab = nav("Settings", "Configure Minecraft and client sounds", onSettings, false);
+        settingsTab.setName("settings-tab");
         websiteTab = nav("Website", "View Axial Prisons website", onWebsite, false);
         playTab.setName("play-tab");
         websiteTab.setName("website-tab");
         navigation.add(playTab);
+        navigation.add(settingsTab);
         navigation.add(websiteTab);
         navigation.add(nav("Discord ↗", "Open Discord", () -> openLink.accept("https://discord.gg/axial"), false));
         navigation.add(nav("Store ↗", "Open store", () -> openLink.accept("https://axialclient.com/store/"), false));
@@ -157,7 +165,7 @@ final class LauncherPanel extends JPanel {
     void christmas(boolean enabled) {
         christmas = enabled;
         for (ActionButton button : buttons) button.christmas = enabled && button == play;
-        if (enabled && !websiteVisible) startSnow(); else snowPulse.stop();
+        if (enabled && !secondaryVisible) startSnow(); else snowPulse.stop();
         repaint();
     }
 
@@ -166,7 +174,7 @@ final class LauncherPanel extends JPanel {
     }
 
     private void animateSnow() {
-        if (!christmas || websiteVisible || !isShowing()) { snowPulse.stop(); return; }
+        if (!christmas || secondaryVisible || !isShowing()) { snowPulse.stop(); return; }
         long now = System.nanoTime();
         double elapsed = Math.min(64, (now - snowLastFrame) / 1_000_000.0);
         snowLastFrame = now;
@@ -178,11 +186,11 @@ final class LauncherPanel extends JPanel {
 
     @Override protected void paintChildren(Graphics graphics) {
         super.paintChildren(graphics);
-        if (christmas && !websiteVisible) snow.paint((Graphics2D) graphics, getWidth(), getHeight());
+        if (christmas && !secondaryVisible) snow.paint((Graphics2D) graphics, getWidth(), getHeight());
     }
 
     private void startShine() {
-        if (!isShowing() || websiteVisible) return;
+        if (!isShowing() || secondaryVisible) return;
         feature.shine();
         int index = 0;
         for (ActionButton button : buttons)
@@ -199,7 +207,7 @@ final class LauncherPanel extends JPanel {
         double elapsed = Math.min(64, (now - lastFrame) / 1_000_000.0);
         lastFrame = now;
         boolean active = false;
-        if (entrance < 1 && !websiteVisible) {
+        if (entrance < 1 && !secondaryVisible) {
             entrance = Math.min(1, entrance + elapsed / 600);
             repaint();
             active = true;
@@ -217,7 +225,22 @@ final class LauncherPanel extends JPanel {
         if (!active) pulse.stop();
     }
 
+    void showSettings(JComponent content) {
+        if (settingsContent != content) {
+            if (settingsContent != null) remove(settingsContent);
+            settingsContent = content; add(content);
+            buttons.clear(); collectButtons(this);
+        }
+        if (websiteContent != null) websiteContent.setVisible(false);
+        secondaryVisible = true; snowPulse.stop();
+        playTab.setSelected(false); websiteTab.setSelected(false); settingsTab.setSelected(true);
+        feature.setVisible(false); dock.setVisible(false); content.setVisible(true);
+        doLayout(); revalidate(); repaint(); requestAnimation();
+    }
+
     void showWebsite(JComponent content) {
+        if (settingsContent != null) settingsContent.setVisible(false);
+        settingsTab.setSelected(false);
         if (websiteContent != content) {
             if (websiteContent != null) remove(websiteContent);
             websiteContent = content;
@@ -225,7 +248,7 @@ final class LauncherPanel extends JPanel {
             buttons.clear();
             collectButtons(this);
         }
-        websiteVisible = true;
+        secondaryVisible = true;
         snowPulse.stop();
         christmas(christmas);
         playTab.setSelected(false);
@@ -239,7 +262,9 @@ final class LauncherPanel extends JPanel {
     }
 
     void showPlay() {
-        websiteVisible = false;
+        settingsTab.setSelected(false);
+        if (settingsContent != null) settingsContent.setVisible(false);
+        secondaryVisible = false;
         if (christmas) startSnow();
         playTab.setSelected(true);
         websiteTab.setSelected(false);
@@ -256,8 +281,9 @@ final class LauncherPanel extends JPanel {
     public void doLayout() {
         int w = getWidth(), h = getHeight();
         if (websiteContent != null) websiteContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
+        if (settingsContent != null) settingsContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);
-        navigation.setBounds((w - 440) / 2, 19, 440, 54);
+        navigation.setBounds((w - 560) / 2, 19, 560, 54);
         windowControls.setBounds(w - 112, 12, 100, 30);
         int featureWidth = Math.min(940, w - 64);
         int featureHeight = (int) Math.round(LauncherMotion.mix(162, 192, heightBlend));
@@ -313,7 +339,7 @@ final class LauncherPanel extends JPanel {
             int headerWidth = headerHeight * icon.getWidth() / icon.getHeight();
             g.drawImage(icon, 24, 14, headerWidth, headerHeight, null);
         }
-        if (!websiteVisible) {
+        if (!secondaryVisible) {
             Graphics2D hero = (Graphics2D) g.create();
             double reveal = 1 - Math.pow(1 - entrance, 3);
             hero.setComposite(AlphaComposite.SrcOver.derive((float) reveal));

@@ -107,6 +107,24 @@ paint time decreasing from 22.93 ms to 8.57 ms (p95: 25.57 ms to 10.07 ms). Thes
 measurements cover panel painting, not total native window latency or a guaranteed
 frame rate on every machine.
 
+## Player settings
+
+The Settings tab saves per-player preferences automatically in
+`AxialLauncher/launcher-settings.json` in application data. Initial and maximum
+RAM sliders replace the version profile's JVM heap flags on the next launch.
+Maximum RAM defaults to 4 GB (bounded by detected system memory), reserves 2 GB
+for the operating system, and caps at 32 GB. Initial RAM cannot exceed maximum.
+Window width and height are editable, with 720p, 900p, 1080p and 1440p presets.
+These set Minecraft's startup window size; Minecraft retains its fullscreen setting.
+
+Game files shows selectable paths and Open folder buttons for the game directory
+and launcher application data. Six independent sound sliders control Axial menu
+music, menu clicks, Advent music, opening, reveal and selection. They default to
+100% of the existing sound level, support mute, and multiply the existing in-game
+volume controls. Settings apply on the next game launch. Website and Settings
+share the header; switching back to Play restores the launch view without starting
+Minecraft. Seasonal snow pauses while Settings is open.
+
 ## Website view
 
 The Play view uses a wide cosmetics promotion in place of the server address and

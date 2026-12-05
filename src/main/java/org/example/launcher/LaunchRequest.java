@@ -10,6 +10,7 @@ public class LaunchRequest {
     private final UUID playerUuid;
     private final String accessToken;
     private final String xuid;
+    private final LauncherSettings.Value settings;
 
     private LaunchRequest(Builder builder) {
         this.versionId = builder.versionId;
@@ -20,7 +21,10 @@ public class LaunchRequest {
                 : UUID.nameUUIDFromBytes(builder.playerName.getBytes());
         this.accessToken = builder.accessToken;
         this.xuid = builder.xuid;
+        this.settings = LauncherSettings.normalize(builder.settings);
     }
+
+    LauncherSettings.Value settings() { return settings; }
 
     public String getVersionId() {
         return versionId;
@@ -57,6 +61,8 @@ public class LaunchRequest {
         private UUID playerUuid;
         private String accessToken = "0";
         private String xuid = "0";
+        private LauncherSettings.Value settings = LauncherSettings.defaults();
+        Builder settings(LauncherSettings.Value settings) { this.settings = settings; return this; }
 
         public Builder versionId(String versionId) {
             this.versionId = versionId;
