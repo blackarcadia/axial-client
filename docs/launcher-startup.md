@@ -134,6 +134,12 @@ is active. A cancelled sign-in preserves the previous account and removes the
 temporary sign-in files. Signing in again to the same UUID replaces that saved
 account rather than adding a duplicate. If the selected account cannot refresh,
 the launcher reports the failure instead of silently launching another account.
+The selected player's avatar replaces the initial in the dock. Faces load on
+background workers using the same UUID-based avatar service as the older launcher
+UI, with a memory/disk cache under `account-faces`. A cached face stays available
+offline; the initial remains a fallback when no image is available. Late responses
+from a previously selected account are ignored. Face rendering uses nearest-neighbor
+scaling to keep the skin pixels crisp.
 
 ## Player settings
 

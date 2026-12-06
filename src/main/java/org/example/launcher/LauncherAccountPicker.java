@@ -5,8 +5,10 @@ import javax.swing.border.*;
 import javax.swing.event.*;
 import javax.swing.plaf.basic.BasicMenuItemUI;
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /** The dock's player name opens a keyboard-accessible menu above the button. */
 final class LauncherAccountPicker extends JButton {
@@ -14,6 +16,9 @@ final class LauncherAccountPicker extends JButton {
     private LauncherAccounts.Snapshot accounts=new LauncherAccounts.Snapshot(List.of(),null);
     private Consumer<LauncherAccounts.Entry> choose=entry->{};
     private Runnable add=()->{};
+    private final BiConsumer<String,Consumer<BufferedImage>> faces;
+    private BufferedImage face;
+    private long faceRequest;
     private final JPopupMenu popup=new JPopupMenu(){
         @Override protected void paintComponent(Graphics graphics){
             Graphics2D g=(Graphics2D)graphics.create();
@@ -23,7 +28,11 @@ final class LauncherAccountPicker extends JButton {
     };
 
     LauncherAccountPicker() {
+        this(LauncherSkinFaces::loadPlayer);
+    }
+    LauncherAccountPicker(BiConsumer<String,Consumer<BufferedImage>> faces) {
         super("No accounts");setName("account-switcher");
+        this.faces=faces;
         setOpaque(false);setContentAreaFilled(false);setBorderPainted(false);setFocusPainted(false);setRolloverEnabled(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         popup.setName("account-popup");popup.setOpaque(false);
@@ -50,11 +59,25 @@ final class LauncherAccountPicker extends JButton {
         updateAccessibility();
     }
     void accounts(LauncherAccounts.Snapshot snapshot,Consumer<LauncherAccounts.Entry> choose,Runnable add){
+        String previous=accounts.selected()==null?null:accounts.selected().uuid();
         dismiss();this.accounts=snapshot;this.choose=choose;this.add=add;
+        String selected=snapshot.selected()==null?null:snapshot.selected().uuid();
+        if(!java.util.Objects.equals(previous,selected)){
+            face=null;faceRequest++;
+            if(isDisplayable())requestFace();
+        }
         setText(snapshot.selected()==null?"No accounts":snapshot.selected().name());updateAccessibility();repaint();
     }
+    @Override public void addNotify(){super.addNotify();requestFace();}
+    void requestFace(){
+        if(accounts.selected()==null)return;
+        long request=++faceRequest;
+        faces.accept(accounts.selected().uuid(),loaded->SwingUtilities.invokeLater(()->{
+            if(request==faceRequest){face=loaded;repaint();}
+        }));
+    }
     void dismiss(){popup.setVisible(false);}
-    @Override public void removeNotify(){dismiss();super.removeNotify();}
+    @Override public void removeNotify(){faceRequest++;dismiss();super.removeNotify();}
     @Override public void setEnabled(boolean enabled){super.setEnabled(enabled);if(!enabled&&popup!=null)dismiss();repaint();}
     private void updateAccessibility(){getAccessibleContext().setAccessibleName("Switch account. Playing as "+getText());setToolTipText("Switch account or add a Microsoft account");}
 
@@ -89,9 +112,16 @@ final class LauncherAccountPicker extends JButton {
         g.setColor(hover?BRAND:new Color(61,46,79));g.drawRoundRect(0,0,getWidth()-1,getHeight()-1,15,15);
         int avatar=38,ay=(getHeight()-avatar)/2;
         g.setColor(new Color(114,67,163));g.fillRoundRect(10,ay,avatar,avatar,12,12);
-        g.setFont(LauncherPanel.face(21,true));g.setColor(INK);
-        String initial=accounts.selected()==null?"?":accounts.selected().name().substring(0,1).toUpperCase(java.util.Locale.ROOT);
-        g.drawString(initial,10+(avatar-g.getFontMetrics().stringWidth(initial))/2,ay+27);
+        if(face!=null){
+            Graphics2D head=(Graphics2D)g.create();
+            head.clip(new java.awt.geom.RoundRectangle2D.Double(10,ay,avatar,avatar,12,12));
+            head.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            head.drawImage(face,10,ay,avatar,avatar,null);head.dispose();
+        }else{
+            g.setFont(LauncherPanel.face(21,true));g.setColor(INK);
+            String initial=accounts.selected()==null?"?":accounts.selected().name().substring(0,1).toUpperCase(java.util.Locale.ROOT);
+            g.drawString(initial,10+(avatar-g.getFontMetrics().stringWidth(initial))/2,ay+27);
+        }
         g.setFont(LauncherPanel.face(9,true));g.setColor(MUTED);g.drawString("PLAYING AS",59,25);
         g.setFont(LauncherPanel.face(15,true));g.setColor(isEnabled()?INK:MUTED);
         String name=getText();int available=Math.max(0,getWidth()-87);
