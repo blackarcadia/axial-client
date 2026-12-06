@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicSliderUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.plaf.basic.BasicSpinnerUI;
 import java.awt.*;
 import java.nio.file.*;
 import java.util.*;
@@ -45,9 +46,7 @@ final class LauncherSettingsPanel extends JScrollPane implements AutoCloseable {
         memory.add(sliderRow("Initial RAM",initial," MB")); memory.add(sliderRow("Maximum RAM",maximum," MB"));
         width=new JSpinner(new SpinnerNumberModel(current.width(),640,7680,16)); width.setName("window-width");
         height=new JSpinner(new SpinnerNumberModel(current.height(),480,4320,16)); height.setName("window-height");
-        style(width); style(height);
-        style(((JSpinner.DefaultEditor)width.getEditor()).getTextField());
-        style(((JSpinner.DefaultEditor)height.getEditor()).getTextField());
+        styleResolution(width); styleResolution(height);
         JPanel display=card("Display","Window size when Minecraft starts.");
         width.setToolTipText("Window width in pixels");height.setToolTipText("Window height in pixels");
         JPanel dimensions=new JPanel(new BorderLayout(8,0)); dimensions.setOpaque(false);dimensions.setAlignmentX(0);
@@ -123,9 +122,51 @@ final class LauncherSettingsPanel extends JScrollPane implements AutoCloseable {
         panel.add(header);panel.add(slider);slider.addChangeListener(e->value.setText(slider.getValue()+unit));slider.getAccessibleContext().setAccessibleName(title);return panel;
     }
     private static void style(JComponent component){component.setFont(LauncherPanel.face(13,true));component.setBackground(new Color(34,27,45));component.setForeground(INK);}
+    private static void styleResolution(JSpinner spinner){
+        style(spinner);
+        spinner.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(65,48,84)),new EmptyBorder(4,8,4,4)));
+        spinner.setUI(new BasicSpinnerUI(){
+            @Override protected Component createNextButton(){
+                JButton button=arrow(true);installNextButtonListeners(button);return button;
+            }
+            @Override protected Component createPreviousButton(){
+                JButton button=arrow(false);installPreviousButtonListeners(button);return button;
+            }
+            private JButton arrow(boolean up){
+                JButton button=new JButton(){
+                    @Override protected void paintComponent(Graphics graphics){
+                        Graphics2D g=(Graphics2D)graphics.create();
+                        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+                        g.setColor(getModel().isPressed()?new Color(89,65,116):getModel().isRollover()?new Color(60,44,80):new Color(34,27,45));
+                        g.fillRoundRect(0,0,getWidth(),getHeight(),6,6);
+                        g.setColor(isEnabled()?INK:MUTED);g.setStroke(new BasicStroke(1.5f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+                        int x=getWidth()/2,y=getHeight()/2;
+                        int direction=up?-1:1;
+                        g.drawLine(x-3,y-direction,x,y+direction*2);g.drawLine(x,y+direction*2,x+3,y-direction);
+                        g.dispose();
+                    }
+                };
+                button.setName(up?"Spinner.nextButton":"Spinner.previousButton");
+                button.getAccessibleContext().setAccessibleName(up?"Increase resolution":"Decrease resolution");
+                button.setPreferredSize(new Dimension(26,16));button.setBorder(new EmptyBorder(0,0,0,0));
+                button.setContentAreaFilled(false);button.setOpaque(false);button.setFocusable(false);button.setRolloverEnabled(true);
+                return button;
+            }
+        });
+        JFormattedTextField field=((JSpinner.DefaultEditor)spinner.getEditor()).getTextField();
+        style(field);field.setBorder(new EmptyBorder(2,2,2,8));field.setCaretColor(INK);
+    }
     private static JSlider slider(int min,int max,int value,String name){
         JSlider slider=new JSlider(min,max,value);slider.setName(name);slider.setOpaque(false);slider.setPreferredSize(new Dimension(200,34));
         slider.setUI(new BasicSliderUI(slider){
+            // BasicSliderUI only repaints the old/new thumb bounds during a drag.
+            // Include the entire halo so no pixels are left outside that region.
+            @Override protected Dimension getThumbSize(){return new Dimension(24,24);}
+            @Override public void paintFocus(Graphics graphics){
+                Graphics2D g=(Graphics2D)graphics.create();
+                g.setColor(BRAND);g.drawRoundRect(1,1,slider.getWidth()-3,slider.getHeight()-3,8,8);g.dispose();
+            }
             @Override public void paintTrack(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);int y=trackRect.y+trackRect.height/2;g.setColor(new Color(60,48,76));g.fillRoundRect(trackRect.x,y-3,trackRect.width,6,6,6);g.setColor(BRAND);g.fillRoundRect(trackRect.x,y-3,Math.max(0,xPositionForValue(slider.getValue())-trackRect.x),6,6,6);g.dispose();}
             @Override public void paintThumb(Graphics graphics){Graphics2D g=(Graphics2D)graphics.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);int x=thumbRect.x+thumbRect.width/2,y=thumbRect.y+thumbRect.height/2;g.setColor(new Color(192,139,255,45));g.fillOval(x-11,y-11,22,22);g.setColor(BRAND);g.fillOval(x-7,y-7,14,14);g.setColor(Color.WHITE);g.fillOval(x-3,y-3,6,6);g.dispose();}
         });return slider;
