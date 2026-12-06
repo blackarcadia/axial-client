@@ -8,8 +8,8 @@ import java.util.function.Consumer;
 
 /** A cached banner with brief, occasional light sweeps rather than a permanent render loop. */
 final class LauncherPromotionCard extends JPanel {
-    private final BufferedImage bundled = LauncherPanel.image("/launcher/cosmetics-banner.png");
-    private BufferedImage banner = bundled, previous;
+    private final BufferedImage bundled = LauncherPanel.PROMOTION_ARTWORK;
+    private LauncherImage banner = new LauncherImage(bundled), previous;
     private LauncherPromotion.Content content = LauncherPromotion.DEFAULT;
     private final JLabel eyebrow = text(10, true), title = text(27, true);
     private final JTextArea description = new JTextArea();
@@ -83,7 +83,7 @@ final class LauncherPromotionCard extends JPanel {
 
     void apply(LauncherPromotion.Loaded loaded) {
         previous = banner;
-        banner = loaded.image() == null ? bundled : loaded.image();
+        banner = new LauncherImage(loaded.image() == null ? bundled : loaded.image());
         reveal = isShowing() ? 0 : 1;
         content = loaded.content();
         eyebrow.setText(content.eyebrow()); eyebrow.setForeground(new Color(216, 180, 255));
@@ -154,17 +154,19 @@ final class LauncherPromotionCard extends JPanel {
         g.setClip(null); g.setColor(new Color(208, 165, 255, (int) (80 + 75 * hover))); g.draw(shape); g.dispose();
     }
 
-    private void paintBanner(Graphics2D graphics, BufferedImage image, double alpha) {
+    private void paintBanner(Graphics2D graphics, LauncherImage image, double alpha) {
         if (image == null) return;
         Graphics2D g = (Graphics2D) graphics.create();
         g.setComposite(AlphaComposite.SrcOver.derive((float) alpha));
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         // Fit the complete artwork, including its corners, inside the rounded card.
         // Hover highlights the frame rather than zooming and cropping the image.
-        double scale = Math.min(Math.max(1, getWidth() - 16) / (double) image.getWidth(),
-                Math.max(1, getHeight() - 16) / (double) image.getHeight());
-        int w = Math.max(1, (int) Math.floor(image.getWidth() * scale));
-        int h = Math.max(1, (int) Math.floor(image.getHeight() * scale));
-        g.drawImage(image, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, null); g.dispose();
+        double density = LauncherImage.density(g);
+        BufferedImage fitted = image.fit((int) ((getWidth() - 16) * density), (int) ((getHeight() - 16) * density));
+        if (fitted != null) {
+            int w = (int) (fitted.getWidth() / density), h = (int) (fitted.getHeight() / density);
+            g.drawImage(fitted, (getWidth() - w) / 2, (getHeight() - h) / 2, w, h, null);
+        }
+        g.dispose();
     }
 }

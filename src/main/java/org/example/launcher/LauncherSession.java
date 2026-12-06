@@ -82,7 +82,9 @@ final class LauncherSession {
     }
 
     private void set(Phase phase, String message, int progress) {
-        state = new State(phase, message, progress);
+        State next = new State(phase, message, progress);
+        if (next.equals(state)) return;
+        state = next;
         observer.accept(state);
     }
 

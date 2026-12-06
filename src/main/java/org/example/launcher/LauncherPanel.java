@@ -13,8 +13,12 @@ import java.util.function.Consumer;
 final class LauncherPanel extends JPanel {
     private static final Color INK = new Color(244, 241, 250), MUTED = new Color(158, 153, 174), BRAND = new Color(192, 139, 255);
     private static final Font REGULAR = loadFont(false), BOLD = loadFont(true);
-    private final LauncherBackdrop backdrop = new LauncherBackdrop(this, image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png"));
-    private final BufferedImage icon = trim(image("/assets/axial_cosmetics/textures/gui/title/launcher_logo.png"));
+    private static final BufferedImage BACKGROUND = image("/assets/axial_cosmetics/textures/gui/title/sub_menu_background.png");
+    private static final BufferedImage ICON = trim(image("/assets/axial_cosmetics/textures/gui/title/launcher_logo.png"));
+    static final BufferedImage PROMOTION_ARTWORK = image("/launcher/cosmetics-banner.png");
+    private final LauncherBackdrop backdrop = new LauncherBackdrop(this, BACKGROUND);
+    private final BufferedImage icon = ICON;
+    private final LauncherImage headerIcon = new LauncherImage(ICON), heroIcon = new LauncherImage(ICON);
     private final JPanel navigation = new Surface(20) {
         @Override protected void paintChildren(Graphics graphics) {
             super.paintChildren(graphics);
@@ -28,9 +32,9 @@ final class LauncherPanel extends JPanel {
     };
     private final JPanel dock = new Surface(24);
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
-    private final JLabel account = label("Player", 16, true, INK), status = label("Checking for updates", 12, false, INK);
+    private final LauncherAccountPicker account = new LauncherAccountPicker();
+    private final JLabel status = label("Checking for updates", 12, false, INK);
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
-    private final JLabel playingAs = label("PLAYING AS", 10, true, MUTED);
     private final JButton play = new LauncherLaunchButton();
     private final LauncherPromotionCard feature;
     private LauncherPromotion promotion;
@@ -41,6 +45,8 @@ final class LauncherPanel extends JPanel {
     private long lastFrame;
     private double entrance = 1;
     private boolean retry;
+    private boolean accountBusy;
+    private LauncherSession.State sessionState = new LauncherSession.State(LauncherSession.Phase.NEW,"Starting launcher",0);
     private boolean secondaryVisible, christmas;
     private final LauncherSnow snow = new LauncherSnow();
     private long snowLastFrame;
@@ -50,6 +56,10 @@ final class LauncherPanel extends JPanel {
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
     }
+
+    // Called before creating the window so image decoding, alpha trimming and
+    // font initialization never compete with the first interactive frames.
+    static void preloadArtwork() { LauncherLaunchButton.preloadArtwork(); }
 
     LauncherPanel(Runnable onPlay, Runnable onRetry) {
         this(onPlay, onRetry, new WindowActions(() -> {
@@ -101,7 +111,6 @@ final class LauncherPanel extends JPanel {
         add(windowControls);
         add(feature);
         dock.setLayout(null);
-        dock.add(playingAs);
         dock.add(account);
         dock.add(status);
         dock.add(version);
@@ -226,6 +235,7 @@ final class LauncherPanel extends JPanel {
     }
 
     void showSettings(JComponent content) {
+        account.dismiss();
         if (settingsContent != content) {
             if (settingsContent != null) remove(settingsContent);
             settingsContent = content; add(content);
@@ -239,6 +249,7 @@ final class LauncherPanel extends JPanel {
     }
 
     void showWebsite(JComponent content) {
+        account.dismiss();
         if (settingsContent != null) settingsContent.setVisible(false);
         settingsTab.setSelected(false);
         if (websiteContent != content) {
@@ -292,8 +303,7 @@ final class LauncherPanel extends JPanel {
         dock.setBounds((w - dockWidth) / 2, h - 124, dockWidth, 96);
         int buttonWidth = Math.clamp(dockWidth / 3, 210, 300);
         int buttonX = (dockWidth - buttonWidth) / 2;
-        playingAs.setBounds(24, 23, buttonX - 40, 15);
-        account.setBounds(24, 43, buttonX - 40, 24);
+        account.setBounds(14, 15, buttonX - 28, 66);
         play.setBounds(buttonX, 15, buttonWidth, 66);
         int detailX = buttonX + buttonWidth + 25, detailWidth = dockWidth - detailX - 22;
         status.setBounds(detailX, 23, detailWidth, 18);
@@ -306,13 +316,25 @@ final class LauncherPanel extends JPanel {
         account.setToolTipText(name);
     }
 
+    void accounts(LauncherAccounts.Snapshot snapshot, Consumer<LauncherAccounts.Entry> choose, Runnable add) {
+        account.accounts(snapshot,choose,add);
+    }
+
+    void accountBusy(boolean busy) {
+        accountBusy=busy;
+        state(sessionState);
+    }
+
     void state(LauncherSession.State state) {
+        sessionState=state;
         retry = state.phase() == LauncherSession.Phase.FAILED;
         status.setText(state.message());
         status.setToolTipText(state.message());
         progress.setValue(state.progress());
         progress.busy = state.phase() == LauncherSession.Phase.PREPARING || state.phase() == LauncherSession.Phase.LAUNCHING;
-        play.setEnabled(state.phase() == LauncherSession.Phase.READY || retry);
+        play.setEnabled(!accountBusy && (state.phase() == LauncherSession.Phase.READY || retry));
+        account.setEnabled(!accountBusy && state.phase()!=LauncherSession.Phase.LAUNCHING
+                && state.phase()!=LauncherSession.Phase.LAUNCHED && state.phase()!=LauncherSession.Phase.CLOSED);
         play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "LAUNCH" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
         requestAnimation();
     }
@@ -335,9 +357,9 @@ final class LauncherPanel extends JPanel {
         backdrop.paint(g, w, h);
         // The short entrance affects artwork only, leaving interactive targets fixed.
         if (icon != null) {
-            int headerHeight = 48;
-            int headerWidth = headerHeight * icon.getWidth() / icon.getHeight();
-            g.drawImage(icon, 24, 14, headerWidth, headerHeight, null);
+            double density = LauncherImage.density(g);
+            BufferedImage fitted = headerIcon.fit(Integer.MAX_VALUE, (int) (48 * density));
+            g.drawImage(fitted, 24, 14, (int) (fitted.getWidth() / density), 48, null);
         }
         if (!secondaryVisible) {
             Graphics2D hero = (Graphics2D) g.create();
@@ -349,10 +371,11 @@ final class LauncherPanel extends JPanel {
             int availableWidth = Math.min(360, (int) (w * .40));
             int logoHeight = 0;
             if (icon != null) {
-                double scale = Math.min(availableWidth / (double) icon.getWidth(), availableHeight / (double) icon.getHeight());
-                int logoWidth = (int) Math.round(icon.getWidth() * scale);
-                logoHeight = (int) Math.round(icon.getHeight() * scale);
-                hero.drawImage(icon, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
+                double density = LauncherImage.density(hero);
+                BufferedImage fitted = heroIcon.fit((int) (availableWidth * density), (int) (availableHeight * density));
+                int logoWidth = (int) (fitted.getWidth() / density);
+                logoHeight = (int) (fitted.getHeight() / density);
+                hero.drawImage(fitted, (w - logoWidth) / 2, logoY, logoWidth, logoHeight, null);
             }
             hero.setFont(face(11, false));
             hero.setColor(new Color(217, 207, 234));

@@ -15,6 +15,8 @@ final class LauncherLaunchButton extends LauncherPanel.ActionButton {
             "/assets/axial_cosmetics/textures/gui/title/launch_rocket.png"));
     private double flight, flightMillis;
 
+    static void preloadArtwork() { /* Initialize the font and rocket before the UI starts. */ }
+
     LauncherLaunchButton() {
         super("Preparing…", true);
         setFont(LABEL_FONT);

@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
-import java.util.List;
 import java.util.concurrent.*;
 
 /**
@@ -17,6 +16,12 @@ import java.util.concurrent.*;
 public final class StartupController {
     private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> new Thread(r, "axial-launcher"));
     private final GitHubReleaseUpdater updater = new GitHubReleaseUpdater(AppBuildInfo.load());
+    private final LauncherAccounts accounts = LauncherAccounts.player();
+    private final ExecutorService accountWorker = Executors.newSingleThreadExecutor(r -> {
+        Thread thread=new Thread(r,"axial-launcher-accounts");thread.setDaemon(true);return thread;
+    });
+    private volatile LauncherAccounts.Entry selectedAccount;
+    private boolean changingAccount;
     private LauncherSession session;
     private LauncherPanel panel;
     private JFrame frame;
@@ -26,6 +31,7 @@ public final class StartupController {
     private LauncherSettingsPanel settings;
 
     public void start() {
+        LauncherPanel.preloadArtwork();
         try {
             SwingUtilities.invokeAndWait(() -> {
                 frame = new JFrame("AxialClient Launcher");
@@ -44,7 +50,6 @@ public final class StartupController {
                         session.progress("Preparing your installed client", 50);
                         var request = LaunchRequest.builder().versionId("fabric-1.21.11").gameDir(gameDir).build();
                         new MinecraftLauncher(message -> session.progress(message, 65)).ensureInstalled(request);
-                        SwingUtilities.invokeLater(() -> panel.account(savedAccountName()));
                     }
 
                     @Override
@@ -70,7 +75,7 @@ public final class StartupController {
                                 () -> LauncherWindow.toggleMaximise(frame),
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
                         this::openLink, this::showWebsite, this::showPlay, this::showSettings);
-                panel.account(savedAccountName());
+                panel.accounts(new LauncherAccounts.Snapshot(java.util.List.of(),null),this::selectAccount,this::addAccount);
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
                 LauncherWindow.install(frame, panel);
@@ -94,13 +99,19 @@ public final class StartupController {
                         closeWebsite();
                         frame.dispose();
                         // Let any active transactional installation finish before exiting.
-                        executor.execute(() -> System.exit(0));
+                        executor.execute(() -> {
+                            // Let interrupted sign-in tear down its browser process before the JVM exits.
+                            try { accountWorker.awaitTermination(5,TimeUnit.SECONDS); }
+                            catch(InterruptedException interrupted){Thread.currentThread().interrupt();}
+                            System.exit(0);
+                        });
                         executor.shutdown();
                     }
                 });
                 frame.pack();
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);
+                accountOperation(accounts::load,"Could not load saved accounts. Please reopen the launcher.");
                 session.prepare();
             });
         } catch (InterruptedException error) {
@@ -150,6 +161,7 @@ public final class StartupController {
 
     private void closeWebsite() {
         transition.stop();
+        accountWorker.shutdownNow();
         if (settings != null) { settings.close(); settings = null; }
         if (website != null) {
             try {
@@ -191,35 +203,48 @@ public final class StartupController {
         }
     }
 
-    private String savedAccountName() {
-        try {
-            Path dir = ClientPaths.accountsDir();
-            Path active = readActiveAccount(dir);
-            if (active != null) {
-                var account = AuthManager.peek(active);
-                if (account != null) return account.playerName;
-            }
-            if (Files.isDirectory(dir)) try (var files = Files.list(dir)) {
-                for (var file : files.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
-                    try {
-                        var account = AuthManager.peek(file);
-                        if (account != null) return account.playerName;
-                    } catch (IOException ignored) {
-                    }
+    private void selectAccount(LauncherAccounts.Entry entry) {
+        accountOperation(()->{accounts.select(entry);return accounts.load();},"Could not switch accounts. Please try again.");
+    }
+
+    private void addAccount() {
+        if(accountOperation(accounts::addMicrosoftAccount,"Microsoft sign-in could not complete. Please try again."))
+            panel.linkError("Complete Microsoft sign-in in the sign-in window");
+    }
+
+    private boolean accountOperation(Callable<LauncherAccounts.Snapshot> operation,String failureMessage) {
+        LauncherSession.Phase phase=session.state().phase();
+        if(changingAccount || phase==LauncherSession.Phase.LAUNCHING || phase==LauncherSession.Phase.LAUNCHED || session.closed())return false;
+        changingAccount=true;
+        panel.accountBusy(true);
+        accountWorker.execute(()->{
+            LauncherAccounts.Snapshot snapshot=null;String error=null;
+            try { snapshot=operation.call(); }
+            catch(CancellationException ignored){error="Sign-in cancelled.";}
+            catch(Exception | LinkageError failure){error=failureMessage;}
+            LauncherAccounts.Snapshot result=snapshot;String message=error;
+            SwingUtilities.invokeLater(()->{
+                if(session.closed())return;
+                changingAccount=false;
+                if(result!=null){
+                    selectedAccount=result.selected();
+                    panel.accounts(result,this::selectAccount,this::addAccount);
                 }
-            }
-        } catch (IOException ignored) {
-        }
-        return "Player";
+                panel.accountBusy(false);
+                if(message!=null)panel.linkError(message);
+            });
+        });
+        return true;
     }
 
     private LaunchRequest buildLaunchRequest() throws IOException, InterruptedException, java.util.concurrent.TimeoutException {
         Path gameDir = ClientPaths.clientRoot();
         Files.createDirectories(gameDir);
-        Path accountsDir = ClientPaths.accountsDir();
-        Files.createDirectories(accountsDir);
-
-        AuthResult authResult = resolveAccount(accountsDir);
+        AuthResult authResult;
+        try { authResult=selectedAccount==null?offlineAccount():accounts.authenticate(selectedAccount); }
+        catch(InterruptedException failure){throw failure;}
+        catch(java.util.concurrent.TimeoutException failure){throw failure;}
+        catch(Exception failure){throw new IOException("Could not sign in to the selected account. Add it again using the account picker.",failure);}
         return LaunchRequest.builder()
                 .versionId("fabric-1.21.11")
                 .gameDir(gameDir)
@@ -231,58 +256,10 @@ public final class StartupController {
                 .build();
     }
 
-    private AuthResult resolveAccount(Path accountsDir) throws IOException, InterruptedException, java.util.concurrent.TimeoutException {
-        if (Files.isDirectory(accountsDir)) {
-            Path activeFile = readActiveAccount(accountsDir);
-            if (activeFile != null) {
-                try {
-                    return new AuthManager(activeFile).authenticate();
-                } catch (Exception ignored) {
-                    // Fall back to other stored accounts if the active one is stale.
-                }
-            }
-
-            try (var stream = Files.list(accountsDir)) {
-                List<Path> files = new ArrayList<>();
-                stream.filter(p -> p.getFileName().toString().endsWith(".json"))
-                        .sorted()
-                        .forEach(files::add);
-                for (Path file : files) {
-                    try {
-                        return new AuthManager(file).authenticate();
-                    } catch (Exception ignored) {
-                        // Try the next stored account.
-                    }
-                }
-            }
-        }
-
-        return offlineAccount();
-    }
-
     private static AuthResult offlineAccount() {
         String playerName = "Player";
         String uuid = UUID.nameUUIDFromBytes(playerName.getBytes(StandardCharsets.UTF_8)).toString();
         return new AuthResult(playerName, uuid, "0", "0");
-    }
-
-    private Path readActiveAccount(Path accountsDir) {
-        Path pointer = ClientPaths.appRoot().resolve("active-account.path");
-        try {
-            if (!Files.exists(pointer)) {
-                return null;
-            }
-
-            String value = Files.readString(pointer).trim();
-            if (value.isBlank()) {
-                return null;
-            }
-
-            Path activeFile = accountsDir.resolve(value);
-            return Files.exists(activeFile) ? activeFile : null;
-        } catch (IOException ignored) {
-            return null;
-        }
     }
 
 }

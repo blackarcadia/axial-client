@@ -25,9 +25,12 @@ final class LauncherPromotion implements AutoCloseable {
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "axial-launcher-promotion"); t.setDaemon(true); return t;
     });
-    private final OkHttpClient http = new OkHttpClient.Builder()
-            .connectTimeout(Duration.ofSeconds(5)).readTimeout(Duration.ofSeconds(10))
-            .callTimeout(Duration.ofSeconds(15)).followRedirects(false).followSslRedirects(false).build();
+    // TLS/provider initialization can be expensive; only initialize on a fetch worker.
+    private static final class Network {
+        private static final OkHttpClient HTTP = new OkHttpClient.Builder()
+                .connectTimeout(Duration.ofSeconds(5)).readTimeout(Duration.ofSeconds(10))
+                .callTimeout(Duration.ofSeconds(15)).followRedirects(false).followSslRedirects(false).build();
+    }
     private final Path cache = ClientPaths.appRoot().resolve("promotion-cache");
     private volatile boolean closed;
     private final ScheduledExecutorService styleWorker = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -110,7 +113,7 @@ final class LauncherPromotion implements AutoCloseable {
 
     private byte[] fetch(URI uri, int limit) throws IOException, InterruptedException {
         var request = new Request.Builder().url(uri.toString()).header("Cache-Control", "no-cache").build();
-        try (var response = http.newCall(request).execute()) {
+        try (var response = Network.HTTP.newCall(request).execute()) {
             if (response.code() != 200 || response.body() == null) throw new IOException("Promotion unavailable");
             byte[] bytes = response.body().byteStream().readNBytes(limit + 1);
             if (bytes.length > limit) throw new IOException("Promotion exceeds size limit");

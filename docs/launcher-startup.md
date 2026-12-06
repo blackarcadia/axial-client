@@ -107,6 +107,34 @@ paint time decreasing from 22.93 ms to 8.57 ms (p95: 25.57 ms to 10.07 ms). Thes
 measurements cover panel painting, not total native window latency or a guaranteed
 frame rate on every machine.
 
+Startup loads the bundled fonts, skull, banner and rocket before creating the
+window. Promotion networking initializes its TLS client on a fetch worker.
+Skull and banner animations reuse fitted image rasters, including device-scale
+rasters for high DPI displays. The first background cache starts immediately;
+later resize caches retain the settling delay. Repeated identical preparation
+messages are discarded before posting UI updates, so update download chunks do
+not flood the Swing event queue.
+
+A local headless 1120 × 720 rendering probe with the bundled artwork measured UI
+construction decreasing from 425.55 ms to 53.51 ms (408.59 ms of artwork loading
+moved before the UI), and uncached animation paint median decreasing from
+13.74 ms to 8.71 ms, with p95 decreasing from 21.13 ms to 12.96 ms. This isolates
+construction and software painting; it does not measure native startup latency,
+installation I/O or actual on-screen frame rate.
+
+## Account picker
+
+The Playing as/name control in the launch dock opens a popup above the button.
+It lists saved accounts, marks the active account, and offers Add Microsoft
+account through the existing isolated Microsoft sign-in process. Selection saves
+to `active-account.path` and is restored next time. Account reads and sign-in run
+on a separate worker, so preparation and window interaction can continue.
+Launch and account switching pause while account changes are saving or sign-in
+is active. A cancelled sign-in preserves the previous account and removes the
+temporary sign-in files. Signing in again to the same UUID replaces that saved
+account rather than adding a duplicate. If the selected account cannot refresh,
+the launcher reports the failure instead of silently launching another account.
+
 ## Player settings
 
 The Settings tab saves per-player preferences automatically in

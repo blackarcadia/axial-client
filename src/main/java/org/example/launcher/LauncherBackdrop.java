@@ -33,7 +33,8 @@ final class LauncherBackdrop {
                 requestedWidth = width;
                 requestedHeight = height;
                 if (worker != null) worker.cancel(true);
-                settle.restart();
+                if (cached == null && worker == null) renderSettled();
+                else settle.restart();
             }
         }
     }

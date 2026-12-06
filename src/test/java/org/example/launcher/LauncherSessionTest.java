@@ -9,6 +9,16 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LauncherSessionTest {
+    @Test void repeatedDownloadProgressDoesNotFloodTheUiQueue() {
+        var updates=new java.util.ArrayList<LauncherSession.State>();
+        var current=new LauncherSession(Runnable::run,new LauncherSession.Actions(){
+            public void prepare(Consumer<String> progress){for(int i=0;i<50_000;i++)progress.accept("Downloading update");}
+            public void launch(Consumer<String> progress){}
+        },updates::add);
+        current.prepare();
+        assertEquals(3,updates.size());
+        assertEquals(LauncherSession.Phase.READY,updates.getLast().phase());
+    }
     private final ArrayDeque<Runnable> jobs = new ArrayDeque<>();
     private int preparations, launches;
     private boolean failPreparation, failLaunch;
