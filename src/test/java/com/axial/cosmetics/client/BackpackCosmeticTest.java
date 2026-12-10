@@ -5,6 +5,16 @@ import net.minecraft.client.util.math.MatrixStack;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class BackpackCosmeticTest {
+ @Test void snowFeathersRetainsGeometryAndAnimatedWings() {
+  var model=BackpackFeatureRenderer.model("snow_feathers");
+  assertNotNull(model.getChild("body").getChild("bipedBody"));
+  var animation=new ShoulderPetAnimation("snow_feathers");
+  assertEquals(-22.5f,animation.sample("spine1",1).rotation().z(),.001f);
+  assertEquals(0,animation.sample("spine1",2).rotation().z(),.001f);
+  assertEquals(Set.of(CosmeticSlot.BACKPACK),WardrobeAccessory.SNOW_FEATHERS.slots);
+  assertEquals(155,WardrobeModelView.yaw(WardrobeItem.of(WardrobeAccessory.SNOW_FEATHERS)));
+ }
+
  @Test void nativeBackpackRetainsAllCubesAndIts64PixelTexture() throws Exception {
   assertEquals(17,BedrockCosmeticGeometry.load("sack_of_presents").stream().mapToInt(b->b.cubes().size()).sum());
   var model=BackpackFeatureRenderer.model();int[] count={0};boolean[] behind={false};

@@ -324,7 +324,7 @@ public final class WardrobeScreen extends Screen {
         var state=card||emote?new WardrobePreviewState(item,skin,age,yaw):WardrobePreviewState.equipped(skin,age,yaw);
         if(emote)emotePreviews.computeIfAbsent(item.emote(),key->new WardrobeEmotePreview()).attach(state,item.emote());
         var frameItem=card||emote?item:state.aura!=null?WardrobeItem.of(state.aura):
-                state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.PET)).findFirst().map(WardrobeItem::of).orElse(state.accessories.contains(WardrobeAccessory.SANTA_HAT)?WardrobeItem.of(WardrobeAccessory.SANTA_HAT):state.accessories.contains(WardrobeAccessory.SACK_OF_PRESENTS)?WardrobeItem.of(WardrobeAccessory.SACK_OF_PRESENTS):null);
+                state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.PET)).findFirst().map(WardrobeItem::of).orElse(state.accessories.contains(WardrobeAccessory.SANTA_HAT)?WardrobeItem.of(WardrobeAccessory.SANTA_HAT):state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.BACKPACK)).findFirst().map(WardrobeItem::of).orElse(null));
         var view=WardrobeModelView.fit(frameItem,bounds,card);
         GuiEntityViewport.draw(c,state,bounds,view.scale(),view.centerY());
     }

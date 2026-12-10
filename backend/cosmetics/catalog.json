@@ -283,5 +283,10 @@
     "name": "Sack Of Presents",
     "image": "sack_of_presents.png",
     "category": "Backpacks"
+  },
+  "snow_feathers": {
+    "name": "Snow Feathers",
+    "image": "snow_feathers.png",
+    "category": "Backpacks"
   }
 }
