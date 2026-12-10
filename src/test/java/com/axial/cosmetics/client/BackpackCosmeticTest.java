@@ -5,6 +5,25 @@ import net.minecraft.client.util.math.MatrixStack;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class BackpackCosmeticTest {
+ @Test void snowFeathersVisibleFacesDoNotSamplePinkPixels() throws Exception {
+  try(var stream=getClass().getResourceAsStream("/assets/axial_cosmetics/geo/snow_feathers.geo.json");
+      var texture=getClass().getResourceAsStream("/assets/axial_cosmetics/textures/entity/accessories/snow_feathers.png")) {
+   var image=javax.imageio.ImageIO.read(texture);
+   var geometry=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream)).getAsJsonObject();
+   for(var element:geometry.getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones")) {
+    var bone=element.getAsJsonObject();if(!bone.has("cubes"))continue;
+    for(var cube:bone.getAsJsonArray("cubes"))for(var entry:cube.getAsJsonObject().getAsJsonObject("uv").entrySet()) {
+     var face=entry.getValue().getAsJsonObject();var uv=face.getAsJsonArray("uv");var size=face.getAsJsonArray("uv_size");
+     float u=uv.get(0).getAsFloat(),v=uv.get(1).getAsFloat(),u1=u+size.get(0).getAsFloat(),v1=v+size.get(1).getAsFloat();
+     for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++) {
+      if(x+.5f<Math.min(u,u1)||x+.5f>=Math.max(u,u1)||y+.5f<Math.min(v,v1)||y+.5f>=Math.max(v,v1))continue;
+      int color=image.getRGB(x,y),r=(color>>16)&255,g=(color>>8)&255,b=color&255;
+      assertFalse((color>>>24)>0&&r>g+30&&r>b+30,bone.get("name")+" "+entry.getKey()+" samples pink at "+x+","+y);
+     }
+    }
+   }
+  }
+ }
  @Test void snowFeathersRetainsGeometryAndAnimatedWings() {
   var model=BackpackFeatureRenderer.model("snow_feathers");
   assertNotNull(model.getChild("body").getChild("bipedBody"));
