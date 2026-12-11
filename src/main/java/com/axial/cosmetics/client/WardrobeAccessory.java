@@ -11,6 +11,7 @@ enum WardrobeAccessory {
     HEART("heart","<3","NAMETAG",CosmeticSlot.NAMETAG),
     SHERIF("sherif","Sherif","NAMETAG",CosmeticSlot.NAMETAG),
     CHRISTMAS_TREE("christmas_tree","Christmas Tree","NAMETAG",CosmeticSlot.NAMETAG),
+    RED_SNORKLE("red_snorkle","Red Snorkle","HEADWEAR",CosmeticSlot.HEAD),
     GLASSES_3D("3d_glasses","3D Glasses","GLASSES",CosmeticSlot.HEAD),
     KORGIE("korgie","Korgie","SLIPPERS",CosmeticSlot.BOOTS),
     SNOW_FEATHERS("snow_feathers","Snow Feathers","BACKPACK",CosmeticSlot.BACKPACK),

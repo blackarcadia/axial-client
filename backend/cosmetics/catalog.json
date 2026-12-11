@@ -288,5 +288,10 @@
     "name": "Snow Feathers",
     "image": "snow_feathers.png",
     "category": "Backpacks"
+  },
+  "red_snorkle": {
+    "name": "Red Snorkle",
+    "image": "red_snorkle.png",
+    "category": "Headwear"
   }
 }
