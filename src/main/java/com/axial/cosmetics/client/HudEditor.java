@@ -71,6 +71,11 @@ public final class HudEditor {
             var b=PollsHud.bounds(client);
             add(result,"Polls",b.x(),b.y(),b.width(),b.height(),PollsConfig::setPosition,PollsConfig::save);
         }
+        for(var bar:BossBarsHud.entries(client,true)){
+            var b=bar.bounds();int slot=bar.slot();
+            add(result,"Boss bar "+(slot+1),b.x(),b.y(),b.width(),b.height(),
+                    (x,y)->BossBarsHud.move(slot,x,y),BossBarHudConfig::save);
+        }
         var xp=IslandXpPopup.bounds(client);
         add(result,"AxialSky XP",xp.x(),xp.y(),xp.width(),xp.height(),IslandXpHudConfig::setPosition,IslandXpHudConfig::save);
         return result;

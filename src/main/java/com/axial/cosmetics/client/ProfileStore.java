@@ -10,7 +10,7 @@ final class ProfileStore {
     static final Set<String> FILES=Set.of("axialutils.json","axial-crosshair.json",
         "axial-cosmetics-performance.json","axial-cosmetics-keystrokes.json","axial-cosmetics-island-xp.json",
         "axial-cosmetics-cooldowns.json","axial-cosmetics-enchant-glint.json","axial-cosmetics-third-person-name-tags.json",
-        "axial-cosmetics-item-scaler.json","axial-cosmetics-potions-hud.json","axial-cosmetics-scoreboard.json",
+        "axial-cosmetics-item-scaler.json","axial-cosmetics-potions-hud.json","axial-cosmetics-scoreboard.json","axial-cosmetics-boss-bars.json",
         "axial-cosmetics-information-hud.json","axial-cosmetics-chunk-borders.json","axial-cosmetics-menu-music.json",
         "axial-cosmetics-minimap.json");
     private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();

@@ -10,14 +10,14 @@ final class ClientProfiles {
     static void saveCurrent(){
         AxialConfigManager.save();CrosshairConfigManager.save();PerformanceConfig.save();KeystrokesConfig.save();
         IslandXpHudConfig.save();CooldownsConfig.save();EnchantGlintConfig.save();ThirdPersonNameTagsConfig.save();
-        ItemScalerConfig.save();PotionsHudConfig.save();ScoreboardHudConfig.save();InformationHudExtrasConfig.save();
+        ItemScalerConfig.save();PotionsHudConfig.save();ScoreboardHudConfig.save();BossBarHudConfig.save();InformationHudExtrasConfig.save();
         ChunkBordersConfig.save();MenuMusicConfig.save();MinimapConfig.save();
     }
     static void load(String id) throws IOException {saveCurrent();store().activate(id,ClientProfiles::reload);}
     private static void reload(){
         AxialConfigManager.load();CrosshairConfigManager.load();PerformanceConfig.load();KeystrokesConfig.load();
         IslandXpHudConfig.load();CooldownsConfig.load();EnchantGlintConfig.load();ThirdPersonNameTagsConfig.load();
-        ItemScalerConfig.load();PotionsHudConfig.load();ScoreboardHudConfig.load();InformationHudExtrasConfig.load();
+        ItemScalerConfig.load();PotionsHudConfig.load();ScoreboardHudConfig.load();BossBarHudConfig.load();InformationHudExtrasConfig.load();
         ChunkBordersConfig.load();MenuMusicConfig.load();MinimapConfig.load();
         var client=MinecraftClient.getInstance();
         if(client.world!=null)client.worldRenderer.reload();

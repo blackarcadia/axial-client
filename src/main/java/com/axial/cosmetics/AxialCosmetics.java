@@ -180,6 +180,7 @@ public class AxialCosmetics implements ClientModInitializer {
         ItemScalerConfig.load();
         com.axial.cosmetics.client.PotionsHudConfig.load();
         com.axial.cosmetics.client.ScoreboardHudConfig.load();
+        com.axial.cosmetics.client.BossBarHudConfig.load();
         InformationHudExtrasConfig.load();
         CrosshairConfigManager.load();
         ChunkBordersConfig.load();
