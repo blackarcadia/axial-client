@@ -88,3 +88,21 @@ Reward model viewports now apply the same GUI transform as the calendar and
 card animation before entering Minecraft's native entity queue. Their pixel
 scale follows the panel/reveal scale and their drawing is clipped to the card's
 model area. Pet framing leaves room for both the mannequin and taller pets.
+
+## Launcher calendar
+
+Updated launchers include a native Advent tab. It uses the same `advent_status`
+and `advent_claim` endpoints as Minecraft, so claimed doors, rewards, dates and
+account receipts are shared. The selected launcher account proves ownership via
+the existing challenge flow and Mojang session join; Minecraft tokens are sent
+only to Mojang, and the short-lived Axial token stays in memory. Offline accounts
+cannot claim. Switching accounts discards pending UI responses and resets the view.
+
+The existing VPS visibility button controls both launcher and in-game calendars.
+The launcher refreshes public visibility every minute, removes the tab and closes
+an open calendar when hidden, and the backend immediately blocks new claims.
+The tab stays hidden when visibility cannot be checked. Earlier doors can be
+claimed after their opening date. Claiming here does not start Minecraft.
+Launcher previews use the bundled cosmetic thumbnails and present artwork.
+No additional VPS deployment is required. Real Microsoft sign-in and reward
+claiming from the packaged launcher remain to be verified manually.
