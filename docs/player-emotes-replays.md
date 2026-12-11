@@ -27,3 +27,6 @@ it normally, then test seeking before exporting a trailer.
 Older recordings that contain neither an embedded player-emote track nor native
 emote packets cannot reconstruct the missing player performances retroactively.
 Their ordinary gameplay and any existing NPC track remain usable.
+
+Cosmetic loadout changes use a separate timed track in new recordings; see
+[Cosmetic changes in replays](replay-cosmetics.md).

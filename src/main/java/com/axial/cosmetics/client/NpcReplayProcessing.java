@@ -6,30 +6,37 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.zip.ZipFile;
 
-/** Preserves and retimes the actor track when Replay Mod cuts/splits a recording. */
+/** Preserves and retimes actor and cosmetic tracks when Replay Mod cuts/splits a recording. */
 public final class NpcReplayProcessing {
     record Marker(long time,String name) {}
     record Span(long start,long end) {}
-    public record Snapshot(NpcEmoteTimeline timeline,List<List<Span>> outputs) {
+    public record Snapshot(NpcEmoteTimeline timeline,List<List<Span>> outputs,CosmeticReplayTimeline cosmetics) {
+        Snapshot(NpcEmoteTimeline timeline,List<List<Span>> outputs){this(timeline,outputs,null);}
         public void finish(List<?> files) {
             finish(files,path->{try{return NpcReplayBridge.open(path);}catch(ReflectiveOperationException ex){throw new IllegalStateException(ex);}});
         }
         void finish(List<?> files,java.util.function.Function<Path,Object> open) {
-            if(files.size()!=outputs.size())throw new IllegalStateException("NPC replay output count differs from marker plan");
+            if(files.size()!=outputs.size())throw new IllegalStateException("Replay output count differs from marker plan");
             for(int i=0;i<files.size();i++)try {
                 var pair=files.get(i);var api=Class.forName("com.replaymod.lib.org.apache.commons.lang3.tuple.Pair",true,pair.getClass().getClassLoader());
                 var path=(Path)api.getMethod("getLeft").invoke(pair);
                 var file=open.apply(path);
-                try {NpcReplayArchive.write(file,retime(timeline,outputs.get(i)).encode());NpcReplayBridge.fileCall(file,"save");}
+                try {
+                    if(timeline!=null)NpcReplayArchive.write(file,retime(timeline,outputs.get(i)).encode());
+                    if(cosmetics!=null)NpcReplayArchive.write(file,CosmeticReplay.ENTRY,CosmeticReplayTimeline.retime(cosmetics,outputs.get(i)).encode());
+                    NpcReplayBridge.fileCall(file,"save");
+                }
                 finally {NpcReplayBridge.fileCall(file,"close");}
-            }catch(Exception ex){throw new IllegalStateException("Could not preserve NPC animation track",ex);}
+            }catch(Exception ex){throw new IllegalStateException("Could not preserve Axial replay tracks",ex);}
         }
     }
     public static Snapshot capture(Path path) {
         try(var zip=new ZipFile(path.toFile())) {
-            var entry=zip.getEntry(NpcReplayArchive.ENTRY);if(entry==null)return null;
-            byte[] bytes;try(var in=zip.getInputStream(entry)){bytes=in.readNBytes(NpcEmoteTimeline.MAX_BYTES+1);}
-            var timeline=NpcEmoteTimeline.decode(bytes);
+            var entry=zip.getEntry(NpcReplayArchive.ENTRY);var cosmeticEntry=zip.getEntry(CosmeticReplay.ENTRY);
+            if(entry==null&&cosmeticEntry==null)return null;
+            NpcEmoteTimeline timeline=null;CosmeticReplayTimeline cosmetics=null;
+            if(entry!=null)try(var in=zip.getInputStream(entry)){timeline=NpcEmoteTimeline.decode(in.readNBytes(NpcEmoteTimeline.MAX_BYTES+1));}
+            if(cosmeticEntry!=null)try(var in=zip.getInputStream(cosmeticEntry)){cosmetics=CosmeticReplayTimeline.decode(in.readNBytes(CosmeticReplayTimeline.MAX_BYTES+1));}
             var markers=new ArrayList<Marker>();
             var metadata=readJson(zip,"metaData.json").getAsJsonObject();
             var values=readJson(zip,"markers.json");
@@ -37,8 +44,8 @@ public final class NpcReplayProcessing {
                 var m=value.getAsJsonObject();var name=m.getAsJsonObject("value").get("name");
                 if(name!=null&&!name.isJsonNull())markers.add(new Marker(m.get("realTimestamp").getAsLong(),name.getAsString()));
             }
-            return new Snapshot(timeline,plan(markers,metadata.get("duration").getAsLong()));
-        }catch(Exception ex){throw new IllegalStateException("Could not read NPC animation track before processing",ex);}
+            return new Snapshot(timeline,plan(markers,metadata.get("duration").getAsLong()),cosmetics);
+        }catch(Exception ex){throw new IllegalStateException("Could not read Axial tracks before processing",ex);}
     }
     private static JsonElement readJson(ZipFile zip,String name)throws java.io.IOException {
         var entry=zip.getEntry(name);if(entry==null)return null;

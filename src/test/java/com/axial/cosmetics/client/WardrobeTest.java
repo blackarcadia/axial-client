@@ -33,7 +33,8 @@ class WardrobeTest {
         }
     }
     @Test void categoriesHaveTheirOwnSearchPromptIncludingEmotes() {
-        assertEquals(8,WardrobeCategory.values().length);
+        assertEquals(9,WardrobeCategory.values().length);
+        assertEquals("Search backpacks...",WardrobeCategory.BACKPACKS.search);
         assertEquals("Search emotes...",WardrobeCategory.EMOTES.search);
         assertEquals("Search cosmetics...",WardrobeCategory.ALL.search);
         assertEquals("Search capes...",WardrobeCategory.CAPES.search);

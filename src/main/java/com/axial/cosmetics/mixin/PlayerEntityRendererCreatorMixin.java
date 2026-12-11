@@ -16,6 +16,7 @@ public abstract class PlayerEntityRendererCreatorMixin {
         // Back-overlapping geometry is handled by CapeFeatureObstructionMixin;
         // front-only GEO items and shoes must retain the selected client cape.
         // Vanilla still controls cape visibility, movement, armor offsets and elytra suppression.
+        com.axial.cosmetics.client.CosmeticReplay.beforeRender();
         state.skinTextures = com.axial.cosmetics.client.WardrobePreferences.applyCape(player.getUuid(), state.skinTextures, state.age);
     }
 }

@@ -80,6 +80,7 @@ public final class WardrobePreferences {
         persist(updated);
     }
     static WardrobeAura auraFor(UUID player) {
+        var recorded=CosmeticReplay.loadout(player);if(recorded!=null)return WardrobeAura.fromId(recorded.aura());
         UUID account=MinecraftClient.getInstance().getSession().getUuidOrNull();
         WardrobeAura aura=player.equals(account)?currentAura():EmoteRelay.remoteAura(player,WardrobeAura.defaultFor(player));
         return aura!=null&&aura.ownedBy(player)?aura:null;
@@ -115,6 +116,8 @@ public final class WardrobePreferences {
     }
     static java.util.List<WardrobeAccessory> accessoriesFor(UUID uuid){
         if(uuid==null)return java.util.List.of();
+        var recorded=CosmeticReplay.loadout(uuid);
+        if(recorded!=null)return CosmeticReplay.accessories(recorded);
         var account=MinecraftClient.getInstance().getSession().getUuidOrNull();
         return uuid.equals(account)?currentAccessories():grantedAccessories(EmoteRelay.remoteAccessories(uuid),uuid);
     }
@@ -125,9 +128,12 @@ public final class WardrobePreferences {
             try(var writer=Files.newBufferedWriter(temporary)){updated.store(writer,"Equipped Axial cosmetics by Minecraft UUID");}
             Files.move(temporary,directory.resolve("axial-wardrobe.properties"),StandardCopyOption.REPLACE_EXISTING);
             selections.clear();selections.putAll(updated);
+            CosmeticReplay.captureNow();
         } finally {Files.deleteIfExists(temporary);}
     }
     public static net.minecraft.entity.player.SkinTextures applyCape(UUID uuid,net.minecraft.entity.player.SkinTextures original,float age) {
+        var recorded=CosmeticReplay.loadout(uuid);
+        if(recorded!=null)return CosmeticReplay.cape(recorded,original,age);
         UUID account=MinecraftClient.getInstance().getSession().getUuidOrNull();
         WardrobeCape cape=uuid.equals(account)&&WardrobeAccess.allowed()?current():WardrobeCape.defaultFor(uuid);
         return cape==null?original:cape.apply(uuid,original,age);
