@@ -11,11 +11,31 @@ import org.axial.axialutils.client.AxialConfigManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(targets = "org.axial.axialutils.client.AxialHudRenderer", remap = false)
 public abstract class InformationHudExtrasRendererMixin {
+    @ModifyArg(method = "getLines", at = @At(value = "INVOKE",
+            target = "Lorg/axial/axialutils/client/AxialUiTheme;uiText(Ljava/lang/String;)Lnet/minecraft/class_2561;",
+            remap = false), index = 0)
+    private static String axial_cosmetics$rateLabels(String line) {
+        if (line.startsWith("CHARGE/MIN:")) return "Charge / Min:" + line.substring("CHARGE/MIN:".length());
+        if (line.startsWith("MINING XP/MIN:")) return "XP / Min:" + line.substring("MINING XP/MIN:".length());
+        return line;
+    }
+
+    @Inject(method = "stripPrefix", at = @At("RETURN"), cancellable = true, remap = false)
+    private static void axial_cosmetics$groupRateDigits(String value, String prefix, CallbackInfoReturnable<String> cir) {
+        String rate = cir.getReturnValue();
+        if (!rate.matches("-?\\d+(?:\\.\\d+)?")) return;
+        int decimal = rate.indexOf('.');
+        String whole = decimal < 0 ? rate : rate.substring(0, decimal);
+        cir.setReturnValue(whole.replaceAll("(?<=\\d)(?=(\\d{3})+$)", ",")
+                + (decimal < 0 ? "" : rate.substring(decimal)));
+    }
+
     @Inject(method = "renderBox", at = @At("RETURN"), remap = false)
     private static void axial_cosmetics$renderExtraLines(DrawContext context, MinecraftClient client, int x, int y,
                                                            boolean preview, CallbackInfo ci) {
