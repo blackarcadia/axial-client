@@ -20,6 +20,7 @@ try {
     Polls::migrate($db);
     require_once dirname(__DIR__).'/DeveloperRoles.php';
     DeveloperRoles::migrate($db);
+    require_once dirname(__DIR__).'/AdventCalendar.php';
     $path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);
     $method=$_SERVER['REQUEST_METHOD'];
     if(str_starts_with($path,'/v1/feedback/')) {
@@ -55,10 +56,11 @@ try {
         $players=[];
         foreach($db->query('SELECT uuid FROM players ORDER BY uuid') as $row)$players[$row['uuid']]=[];
         foreach($db->query('SELECT uuid,cape FROM effective_grants ORDER BY uuid,cape') as $row)$players[$row['uuid']][]=$row['cape'];
+        $adventVisible=AdventCalendar::visible($db);
         $db->commit();
         $etag='"cosmetics-'.$revision.'"';header('ETag: '.$etag);header('Cache-Control: public, max-age=15');
         if(($_SERVER['HTTP_IF_NONE_MATCH']??'')===$etag){http_response_code(304);exit;}
-        reply(['version'=>1,'revision'=>$revision,'defaults'=>array_keys(array_filter($catalog,static fn(array $item): bool => ($item['category']??'')==='Emotes'&&($item['default']??false)===true)),'developers'=>DeveloperRoles::members($db),'players'=>(object)$players]);
+        reply(['version'=>1,'revision'=>$revision,'defaults'=>array_keys(array_filter($catalog,static fn(array $item): bool => ($item['category']??'')==='Emotes'&&($item['default']??false)===true)),'adventVisible'=>$adventVisible,'developers'=>DeveloperRoles::members($db),'players'=>(object)$players]);
     }
     if($path!=='/admin'&&$path!=='/')reply(['error'=>'Not found'],404);
     header('Cache-Control: no-store');
@@ -111,6 +113,10 @@ try {
                     $_SESSION['notice']='Launcher promotion published. Open launchers refresh within five minutes.';
                     header('Location: /admin?page=promotions',true,303);exit;
                 } catch(InvalidArgumentException $ex){$error=$ex->getMessage();}
+            }
+            if($action==='advent_visibility') {
+                AdventCalendar::setVisible($db,($_POST['visible']??'')==='1');
+                header('Location: /admin?page=advent',true,303);exit;
             }
             if($action==='advent_reset') {
                 require_once dirname(__DIR__).'/AdventCalendar.php';

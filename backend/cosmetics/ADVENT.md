@@ -1,33 +1,33 @@
-# 12 Days of Axial — developer preview
+# 12 Days of Axial — public calendar
 
-The calendar covers 14–25 December. A gift icon on the main title screen
-opens its own evergreen panel, over a solid dark-green background with darker fir silhouettes drifting diagonally upward. It is absent from the
-mod menu, quick bar and settings. Entry, rendering, interaction and claims all
-require a VPS developer role. Revocation closes an open calendar on the next tick.
+The normal client shows the calendar to all players when VPS visibility is enabled.
+Door 1 unlocks at midnight UTC on December 14, 2026; one more unlocks each day
+through door 12 on December 25. Earlier unclaimed doors remain claimable afterwards.
+There is no automatic December 28 cutoff.
 
-## Setup on the VPS
+In VPS admin → Advent calendar, **Hide calendar for everyone** removes the icon,
+closes open calendars after the next client refresh (within about 60 seconds),
+and immediately blocks status and claims for everyone, including developers.
+**Show calendar for everyone** restores access without changing rewards or receipts.
+The visibility setting is persisted in SQLite and updates the public snapshot ETag.
+It is never loaded from the client's editable disk cache.
 
-1. Open `/admin?page=developers`, paste a full Minecraft UUID and grant access.
-   Clients refresh the role within 60 seconds. Revoke access from the same page.
-2. Open `/admin?page=advent` and choose all twelve real cosmetic rewards. Nothing
-   is granted for an unconfigured day. Reward settings are kept in SQLite.
-3. Ship the updated client, then use the gift icon. All test dates are unlocked
-   for developers; a real claim persists once per account/day/season and grants
-   the configured cosmetic. Existing receipts retain their original cosmetic
-   even if a day is reconfigured. The separate **Preview opening** button lets
-   developers replay the visual/audio sequence without granting anything.
+Configure all twelve rewards on the same admin page. The public season is `2026`.
+The rollout copies configured rewards from `2026-dev` only when the public season
+has no saved configuration. Developer preview receipts and grants are preserved
+in their original season; public players start with fresh doors. Public claims
+use server UTC time even for developers. The no-grant animation preview remains
+a developer tool. Updated clients are required.
 
-The current season is `2026-dev`. Public access is deliberately disabled in both
-the client and authenticated backend. This is not a public event rollout. Rewards
-have not been selected by default. `advent.json` defines the date schedule and
-preview mode; public access cannot be enabled by changing this file alone.
+Status and claims use the verified Minecraft session API at
+`/v1/feedback/advent_status` and `/v1/feedback/advent_claim`. Only the authenticated
+session determines the player. Claims are transactional and retries retain the
+original receipt. Hiding is rechecked inside the claim transaction. Existing
+purchases, manual grants, redemption codes and other seasons remain intact.
 
-The server uses the existing verified Minecraft session API. Status and claims
-are `/v1/feedback/advent_status` and `/v1/feedback/advent_claim`. The latter accepts
-an integer `day`; the account comes only from the authenticated session. SQLite
-serializes claims and role revocation, keeps unique receipts, and exposes awards
-through `effective_grants`. Retries return the original receipt. Existing grant,
-PayNow and redemption records are preserved. Dates use UTC.
+Backend tests cover every daily UTC boundary, catch-up claims after Christmas,
+public access, forged account IDs, visibility toggles, receipts and resets.
+Client tests cover public visibility, live entry/screen guards and packaged audio.
 
 The calendar uses the supplied red-and-gold gift artwork, layered into a box and
 bow-topped lid. Evergreen cards, burgundy selections, cream type and gold accents

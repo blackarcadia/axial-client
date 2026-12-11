@@ -8,6 +8,18 @@ final class AdventCalendar {
         if($saved!==false)$settings['days']=json_decode((string)$saved,true,16,JSON_THROW_ON_ERROR);
         return $settings;
     }
+    public static function visible(PDO $db): bool {
+        return (string)self::query($db,"SELECT value FROM metadata WHERE name='advent_visible'")->fetchColumn()!=='0';
+    }
+    public static function setVisible(PDO $db,bool $visible): void {
+        $db->beginTransaction();
+        try {
+            self::query($db,'INSERT OR REPLACE INTO metadata(name,value) VALUES(?,?)',['advent_visible',$visible?'1':'0']);
+            $db->exec("UPDATE metadata SET value=CAST(value AS INTEGER)+1 WHERE name='revision'");
+            self::query($db,'INSERT INTO audit(created_at,uuid,action) VALUES(?,?,?)',[time(),'admin','advent_visibility:'.($visible?'shown':'hidden')]);
+            $db->commit();
+        }catch(Throwable $e){$db->rollBack();throw $e;}
+    }
     public static function configure(PDO $db,array $catalog,array $days): void {
         if(count($days)!==12)throw new FeedbackError('Choose a reward for each of the twelve days.',400);
         foreach($days as $id)if(!is_string($id)||!isset($catalog[$id]))throw new FeedbackError('Choose valid cosmetic rewards for all twelve days.',400);
@@ -41,11 +53,11 @@ final class AdventCalendar {
     }
     public static function handle(PDO $db,array $settings,array $catalog,string $action,array $body,string $uuid,?int $now=null): array {
         $now??=time();
-        if(!in_array($uuid,DeveloperRoles::members($db),true))throw new FeedbackError('Developer access required.',403);
-        if(($settings['developerOnly']??null)!==true)throw new FeedbackError('Calendar is not available.',403);
+        if(!self::visible($db))throw new FeedbackError('Calendar is hidden.',403);
+        if(($settings['developerOnly']??false)&&!in_array($uuid,DeveloperRoles::members($db),true))throw new FeedbackError('Developer access required.',403);
         $season=$settings['season']??'';$days=$settings['days']??[];$start=strtotime($settings['start']??'');
         if(!is_string($season)||$season===''||count($days)!==12||$start===false)throw new FeedbackError('Calendar configuration unavailable.',503);
-        $preview=($settings['previewDates']??false)===true;
+        $preview=($settings['developerOnly']??false)&&($settings['previewDates']??false)===true;
         $available=$preview?12:max(0,min(12,1+(int)floor(($now-$start)/86400)));
         if($action==='advent_claim') {
             $day=$body['day']??null;
@@ -54,7 +66,8 @@ final class AdventCalendar {
             $db->beginTransaction();
             try {
                 $db->exec("UPDATE metadata SET value=value WHERE name='revision'");
-                if(self::query($db,'SELECT uuid FROM developer_roles WHERE uuid=?',[$uuid])->fetchColumn()===false)throw new FeedbackError('Developer access required.',403);
+                if(!self::visible($db))throw new FeedbackError('Calendar is hidden.',403);
+                if(($settings['developerOnly']??false)&&self::query($db,'SELECT uuid FROM developer_roles WHERE uuid=?',[$uuid])->fetchColumn()===false)throw new FeedbackError('Developer access required.',403);
                 $existing=self::query($db,'SELECT cosmetic FROM advent_claims WHERE season=? AND uuid=? AND day=?',[$season,$uuid,$day])->fetchColumn();
                 if($existing===false){
                     if(!is_string($cosmetic)||!isset($catalog[$cosmetic]))throw new FeedbackError('This day’s reward has not been configured yet.',409);
@@ -68,6 +81,6 @@ final class AdventCalendar {
         }
         if($action!=='advent_status')throw new FeedbackError('Unknown calendar action.',404);
         $claimed=array_map('intval',self::query($db,'SELECT day FROM advent_claims WHERE season=? AND uuid=? ORDER BY day',[$season,$uuid])->fetchAll(PDO::FETCH_COLUMN));
-        return ['uuid'=>$uuid,'season'=>$season,'preview'=>$preview,'available'=>$available,'claimed'=>$claimed,'rewards'=>$days,'nextUnlock'=>$preview?null:$start+$available*86400,'serverTime'=>$now];
+        return ['uuid'=>$uuid,'season'=>$season,'preview'=>$preview,'available'=>$available,'claimed'=>$claimed,'rewards'=>$days,'nextUnlock'=>$preview||$available>=12?null:$start+$available*86400,'serverTime'=>$now];
     }
 }

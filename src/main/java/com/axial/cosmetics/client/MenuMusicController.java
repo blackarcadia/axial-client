@@ -12,11 +12,11 @@ public final class MenuMusicController {
     private static final Playback<SoundInstance> PLAYBACK=new Playback<>();
     private MenuMusicController() {}
 
-    static Track desired(boolean inWorld,boolean calendar,boolean developer){
-        return inWorld?Track.NONE:calendar&&developer?Track.ADVENT:Track.MENU;
+    static Track desired(boolean inWorld,boolean calendar,boolean calendarVisible){
+        return inWorld?Track.NONE:calendar&&calendarVisible?Track.ADVENT:Track.MENU;
     }
     public static void tick(MinecraftClient client){
-        var target=desired(client.world!=null,client.currentScreen instanceof AdventCalendarScreen,DeveloperAccess.allowed());
+        var target=desired(client.world!=null,client.currentScreen instanceof AdventCalendarScreen,AdventAccess.allowed());
         if(target==Track.NONE)client.getMusicTracker().stop(MusicType.MENU);
         var sounds=client.getSoundManager();
         PLAYBACK.update(target,track->new MenuMusicSoundInstance(track==Track.ADVENT),sounds::isPlaying,sounds::play,sounds::stop);

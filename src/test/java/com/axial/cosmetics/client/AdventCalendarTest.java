@@ -5,6 +5,16 @@ import java.util.jar.JarFile;
 import com.google.gson.JsonParser;
 import static org.junit.jupiter.api.Assertions.*;
 class AdventCalendarTest {
+    @Test void publicVisibilityComesFromVpsAndDoesNotRequireDeveloperRole() {
+        try {
+            DeveloperAccess.update("{\"developers\":[]}");
+            AdventAccess.update("{\"adventVisible\":true}");assertTrue(AdventAccess.allowed());
+            AdventAccess.update("{\"adventVisible\":false}");assertFalse(AdventAccess.allowed());
+            AdventAccess.update("{}");assertFalse(AdventAccess.allowed());
+            AdventAccess.update("invalid");assertFalse(AdventAccess.allowed());
+        }finally{AdventAccess.update("{}");}
+    }
+
     @Test void openingCompletesBeforeTheUnlockStampAndNeverOvershoots() {
         assertEquals(0,AdventMotion.lid(0));assertEquals(0,AdventMotion.lid(.55));
         for(int i=0;i<=420;i++){double time=i/100.0;assertTrue(AdventMotion.lid(time)>=0&&AdventMotion.lid(time)<=1);assertTrue(Float.isFinite(AdventMotion.shake(time)));}
@@ -29,15 +39,15 @@ class AdventCalendarTest {
         assertEquals(0,AdventMotion.shake(AdventMotion.LID_POP));
         assertTrue(AdventMotion.LID_POP<AdventMotion.REVEAL);
     }
-    @Test void shippedEntrypointsAndLiveScreenRecheckDeveloperAccess() throws Exception {
+    @Test void shippedEntrypointsAndLiveScreenRecheckCalendarVisibility() throws Exception {
         try(var jar=new JarFile(Path.of(System.getProperty("axial.test.modJar")).toFile())) {
             for(String type:new String[]{"AdventButton","AdventCalendarScreen"}) {
                 var node=new org.objectweb.asm.tree.ClassNode();
                 new org.objectweb.asm.ClassReader(jar.getInputStream(jar.getJarEntry("com/axial/cosmetics/client/"+type+".class"))).accept(node,0);
                 for(String method:type.equals("AdventButton")?new String[]{"open"}:new String[]{"claim","tick","render"}) {
                     var code=node.methods.stream().filter(m->m.name.equals(method)||(method.equals("tick")&&m.name.equals("method_25393"))||(method.equals("render")&&m.name.equals("method_25394"))).findFirst().orElseThrow();boolean guarded=false;
-                    for(var instruction:code.instructions)if(instruction instanceof org.objectweb.asm.tree.MethodInsnNode call&&call.owner.endsWith("/DeveloperAccess")&&call.name.equals("allowed"))guarded=true;
-                    assertTrue(guarded,type+"."+method+" must require developer access");
+                    for(var instruction:code.instructions)if(instruction instanceof org.objectweb.asm.tree.MethodInsnNode call&&call.owner.endsWith("/AdventAccess")&&call.name.equals("allowed"))guarded=true;
+                    assertTrue(guarded,type+"."+method+" must require calendar visibility");
                 }
             }
         }

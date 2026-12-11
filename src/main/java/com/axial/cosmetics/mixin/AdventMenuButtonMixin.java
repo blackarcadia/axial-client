@@ -1,6 +1,6 @@
 package com.axial.cosmetics.mixin;
 import com.axial.cosmetics.client.AdventButton;
-import com.axial.cosmetics.client.DeveloperAccess;
+import com.axial.cosmetics.client.AdventAccess;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.*;
 import net.minecraft.text.Text;
@@ -14,5 +14,5 @@ public abstract class AdventMenuButtonMixin extends Screen {
     @Inject(method="init",at=@At("TAIL"))
     private void axial$addAdvent(CallbackInfo ci){axial$advent=addDrawableChild(new AdventButton(width));}
     @Inject(method="render",at=@At("HEAD"))
-    private void axial$roleChanged(DrawContext c,int mx,int my,float delta,CallbackInfo ci){if(axial$advent!=null)axial$advent.visible=axial$advent.active=DeveloperAccess.allowed();}
+    private void axial$roleChanged(DrawContext c,int mx,int my,float delta,CallbackInfo ci){if(axial$advent!=null)axial$advent.visible=axial$advent.active=AdventAccess.allowed();}
 }

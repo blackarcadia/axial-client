@@ -15,7 +15,7 @@ public final class AdventButton extends ClickableWidget {
     private float expansion;
     public AdventButton(int screenWidth){
         super(Math.max(4,screenWidth-238),24,26,26,UiTypography.text("2026 ADVENT CALENDAR",1,false));
-        this.screenWidth=screenWidth;visible=active=DeveloperAccess.allowed();
+        this.screenWidth=screenWidth;visible=active=AdventAccess.allowed();
     }
     private Rect caption(){return AdventHoverLayout.caption(getX(),getY(),screenWidth,captionTextWidth,expansion);}
     private boolean contains(double x,double y){
@@ -24,7 +24,7 @@ public final class AdventButton extends ClickableWidget {
         return expansion>.05f&&(AdventHoverLayout.inside(box,x,y)
                 ||x>=getX()&&x<getX()+width&&y>=getY()+height&&y<box.y());
     }
-    private void open(){if(DeveloperAccess.allowed()){var c=MinecraftClient.getInstance();c.setScreen(new AdventCalendarScreen(c.currentScreen));}}
+    private void open(){if(AdventAccess.allowed()){var c=MinecraftClient.getInstance();c.setScreen(new AdventCalendarScreen(c.currentScreen));}}
     @Override public void onClick(Click click,boolean twice){if(click.button()==0)open();}
     @Override public boolean isMouseOver(double x,double y){return visible&&active&&contains(x,y);}
     @Override public boolean mouseClicked(Click click,boolean twice){

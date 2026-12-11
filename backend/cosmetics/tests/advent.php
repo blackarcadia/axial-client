@@ -24,7 +24,7 @@ AdventCalendar::configure($db,$catalog,array_fill(0,12,'ufo'));check(AdventCalen
 Feedback::migrate($db);
 rejected(fn()=>Feedback::handle($db,'advent_status',[], '', 'test-advent'),401);
 $token=str_repeat('b',64);$q=$db->prepare('INSERT INTO feedback_sessions VALUES(?,?,?,?,?)');$q->execute([hash('sha256',$token),$player,'Player',time(),time()+3600]);
-rejected(fn()=>Feedback::handle($db,'advent_status',['uuid'=>$dev],$token,'test-advent'),403);
+check(Feedback::handle($db,'advent_status',['uuid'=>$dev],$token,'test-advent')['uuid']===$player);
 // Reset current-season receipts without disturbing other players, seasons or grant sources.
 $season=AdventCalendar::settings($db)['season'];
 DeveloperRoles::set($db,$dev,true);
@@ -50,4 +50,25 @@ $other='00000000-0000-4000-8000-000000000003';DeveloperRoles::set($db,$other,tru
 AdventCalendar::handle($db,$current,$catalog,'advent_claim',['day'=>1],$other);
 check(AdventCalendar::reset($db,$other)===1);
 $q=$db->prepare('SELECT COUNT(*) FROM effective_grants WHERE uuid=?');$q->execute([$other]);check((int)$q->fetchColumn()===0);
+// Public rollout: normal accounts, each UTC boundary, catch-up and global visibility.
+$public=$settings;$public['developerOnly']=false;$public['previewDates']=true;
+$start=strtotime($public['start']);
+check(AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$start-1)['available']===0);
+for($day=1;$day<=12;$day++) {
+ $at=$start+($day-1)*86400;
+ check(AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$at)['available']===$day);
+ check(AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$at-1)['available']===$day-1);
+ if($day<12)rejected(fn()=>AdventCalendar::handle($db,$public,$catalog,'advent_claim',['day'=>$day+1],$player,$at),400);
+}
+$later=$start+40*86400;
+check(AdventCalendar::handle($db,$public,$catalog,'advent_claim',['day'=>1],$player,$later)['cosmetic']==='white_ghost');
+check(AdventCalendar::handle($db,$public,$catalog,'advent_claim',['day'=>12],$player,$later)['cosmetic']==='white_ghost');
+check(AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$later)['nextUnlock']===null);
+$beforeHide=AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$later);
+$revision=(int)$db->query("SELECT value FROM metadata WHERE name='revision'")->fetchColumn();
+AdventCalendar::setVisible($db,false);check(!AdventCalendar::visible($db));
+check((int)$db->query("SELECT value FROM metadata WHERE name='revision'")->fetchColumn()===$revision+1);
+foreach([$dev,$player] as $account)foreach(['advent_status','advent_claim'] as $action)rejected(fn()=>AdventCalendar::handle($db,$public,$catalog,$action,['day'=>2],$account,$later),403);
+AdventCalendar::setVisible($db,true);check(AdventCalendar::visible($db));
+check(AdventCalendar::handle($db,$public,$catalog,'advent_status',[],$player,$later)===$beforeHide);
 echo "PASS: $checks calendar access, dates, real grants, duplicate claims, configuration and player reset checks\n";

@@ -7,7 +7,7 @@ import net.minecraft.client.input.KeyInput;
 import com.axial.cosmetics.client.ModMenuLayout.Rect;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
-/** A developer-gated Christmas calendar with a verified-grant gift reveal. */
+/** A public Christmas calendar with a verified-grant gift reveal. */
 public final class AdventCalendarScreen extends NavigationScreen {
     private final MenuAnimation opening=new MenuAnimation();
     private final long backgroundStarted=System.nanoTime();
@@ -20,7 +20,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private AdventService.Status status;
     private boolean loading,busy,preview,lidSound;
     private int selected=1;
-    private long revealedAt,receivedAt;
+    private long revealedAt,receivedAt,statusRequestedAt;
     private WardrobeItem reward;
     private float scale=1,ox,oy;
     private WardrobeScreen cards;
@@ -30,7 +30,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     public AdventCalendarScreen(Screen parent){super("12 Days of Axial",parent);account=net.minecraft.client.MinecraftClient.getInstance().getSession().getUuidOrNull();for(int i=0;i<12;i++)doors[i]=new UiMotion(0,14,System::nanoTime);}
     @Override protected void init(){clearChildren();cards=new WardrobeScreen(this);load();}
     private void load(){
-        if(loading||!DeveloperAccess.allowed())return;loading=true;error="";
+        if(loading||!AdventAccess.allowed())return;loading=true;statusRequestedAt=System.nanoTime();error="";
         AdventService.status().whenComplete((value,failure)->client.execute(()->{
             loading=false;if(!sameAccount())return;
             if(failure!=null){error=message(failure);return;}
@@ -42,7 +42,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private static String message(Throwable failure){while(failure.getCause()!=null)failure=failure.getCause();return failure instanceof java.io.IOException?failure.getMessage():"Could not load the calendar. Try again.";}
     private boolean canClaim(){return status!=null&&!busy&&!loading&&selected<=status.available()&&!status.claimed().contains(selected)&&WardrobeItem.fromId(status.rewards().get(selected-1))!=null;}
     private void claim(){
-        if(!canClaim()||!DeveloperAccess.allowed()||!sameAccount())return;busy=true;error="";
+        if(!canClaim()||!AdventAccess.allowed()||!sameAccount())return;busy=true;error="";
         AdventService.claim(selected).whenComplete((value,failure)->client.execute(()->{
             busy=false;if(!sameAccount())return;
             if(failure!=null){error=message(failure);return;}
@@ -53,13 +53,14 @@ public final class AdventCalendarScreen extends NavigationScreen {
     }
     private void start(WardrobeItem item,boolean demonstration){reward=item;preview=demonstration;revealedAt=System.nanoTime();lidSound=false;AdventSounds.play("opening");}
     @Override public void tick(){
-        if(!DeveloperAccess.allowed()||!sameAccount()){client.setScreen(parent);return;}
+        if(!AdventAccess.allowed()||!sameAccount()){client.setScreen(parent);return;}
         if(opening.finished()){client.setScreen(parent);return;}
+        if(status!=null&&!loading&&!busy&&reward==null&&System.nanoTime()-statusRequestedAt>=5_000_000_000L&&(System.nanoTime()-statusRequestedAt>=60_000_000_000L||(status.nextUnlock()>0&&status.serverTime()+(System.nanoTime()-receivedAt)/1_000_000_000L>=status.nextUnlock())))load();
         if(reward!=null){double t=elapsed();if(t>=AdventMotion.LID_POP&&!lidSound){lidSound=true;AdventSounds.play("reveal");}if(AdventMotion.finished(t)){reward=null;gridStarted=selectionStarted=System.nanoTime();previousSelected=selected;if(!preview)load();}}
     }
     private double elapsed(){return (System.nanoTime()-revealedAt)/1_000_000_000.0;}
     @Override public void renderBackground(DrawContext c,int mx,int my,float delta){
-        if(DeveloperAccess.allowed())AdventBackdrop.render(c,width,height,(System.nanoTime()-backgroundStarted)/1_000_000_000.0);
+        if(AdventAccess.allowed())AdventBackdrop.render(c,width,height,(System.nanoTime()-backgroundStarted)/1_000_000_000.0);
     }
     @Override public boolean shouldPause(){return false;}
     @Override public void close(){if(!busy&&reward==null)opening.close();}
@@ -70,18 +71,18 @@ public final class AdventCalendarScreen extends NavigationScreen {
     private boolean hitDoor(int day,double x,double y){var r=door(day);float offset=doorOffsets[day-1];return x>=r.x()&&x<r.right()&&y>=r.y()+offset&&y<r.bottom()+offset;}
     private Rect door(int day){return new Rect(20+(day-1)%4*101,93+(day-1)/4*86,94,78);}
     @Override public boolean mouseClicked(Click click,boolean twice){
-        if(!DeveloperAccess.allowed()||busy||reward!=null||opening.closing())return true;
+        if(!AdventAccess.allowed()||busy||reward!=null||opening.closing())return true;
         double x=(click.x()-ox)/scale,y=(click.y()-oy)/scale;if(click.button()!=0)return false;
         if(hit(CLOSE,x,y)){close();return true;}
         for(int i=1;i<=12;i++)if(hitDoor(i,x,y)){select(i);return true;}
         if(hit(CLAIM,x,y)){if(error.isEmpty())claim();else load();return true;}
-        if(hit(PREVIEW,x,y)){start(WardrobeItem.of(WardrobeAccessory.WHITE_GHOST),true);return true;}
+        if(DeveloperAccess.allowed()&&hit(PREVIEW,x,y)){start(WardrobeItem.of(WardrobeAccessory.WHITE_GHOST),true);return true;}
         return false;
     }
     private static boolean hit(Rect r,double x,double y){return x>=r.x()&&x<r.right()&&y>=r.y()&&y<r.bottom();}
     @Override public boolean keyPressed(KeyInput key){if(busy||reward!=null||opening.closing())return true;if(key.key()==257||key.key()==335){claim();return true;}if(key.key()==265){select(selected-4);return true;}if(key.key()==264){select(selected+4);return true;}if(key.key()==263){select(selected-1);return true;}if(key.key()==262){select(selected+1);return true;}return super.keyPressed(key);}
     @Override public void render(DrawContext c,int mx,int my,float delta){
-        if(!DeveloperAccess.allowed()||!sameAccount())return;
+        if(!AdventAccess.allowed()||!sameAccount())return;
         scale=Math.min(1,Math.min((width-16)/640f,(height-16)/400f));ox=(width-640*scale)/2;oy=(height-400*scale)/2;
         c.getMatrices().pushMatrix();float panelAlpha=opening.progress(),previous=opacity(panelAlpha);
         oy+=(1-panelAlpha)*12*scale;
@@ -95,7 +96,7 @@ public final class AdventCalendarScreen extends NavigationScreen {
             String caption="OPEN A NEW GIFT EVERY DAY UNTIL CHRISTMAS";
             text(c,caption,(640-UiTypography.width(textRenderer,caption,.65f,true))/2,74,CREAM,.65f,600,true);
             text(c,"X",613,18,CREAM,1,20,true);
-            text(c,"DEVELOPER PREVIEW",440,38,GOLD,.8f,180,true);
+            text(c,"14–25 DECEMBER",440,38,GOLD,.8f,180,true);
             if(reward!=null){renderGift(c);return;}
             int claimed=status==null?0:status.claimed().size();text(c,claimed+" / 12 REWARDS CLAIMED",440,63,SOFT,.7f,180,false);
             float progress=(float)claimProgress.toward(claimed/12.0);
@@ -112,10 +113,10 @@ public final class AdventCalendarScreen extends NavigationScreen {
             frame(c,CLAIM,canClaim()?mixColor(GOLD,CREAM,claimGlow):0xFF415345,canClaim()?mixColor(0xFF97312C,0xFFBB4638,claimGlow):0xFF172B22);
             String label=busy?"CLAIMING…":loading?"LOADING…":!error.isEmpty()?"RETRY":status!=null&&status.claimed().contains(selected)?"CLAIMED":canClaim()?"CLAIM REWARD":"NOT AVAILABLE";
             text(c,label,CLAIM.x()+10,CLAIM.y()+10,canClaim()?CREAM:SOFT,.8f,158,true);
-            frame(c,PREVIEW,mixColor(0xFF415345,GOLD,previewGlow),mixColor(0xFF172B22,0xFF284736,previewGlow));text(c,"Preview opening · no grant",448,322,SOFT,.65f,163,false);
+            if(DeveloperAccess.allowed()){frame(c,PREVIEW,mixColor(0xFF415345,GOLD,previewGlow),mixColor(0xFF172B22,0xFF284736,previewGlow));text(c,"Preview opening · no grant",448,322,SOFT,.65f,163,false);}
             if(status!=null&&!status.preview()&&status.nextUnlock()>0){long left=Math.max(0,status.nextUnlock()-status.serverTime()-(System.nanoTime()-receivedAt)/1_000_000_000L);text(c,String.format(java.util.Locale.ROOT,"Next door in %02d:%02d:%02d",left/3600,(left/60)%60,left%60),440,344,SOFT,.65f,177,false);}
             text(c,status!=null&&status.preview()?"Test dates unlocked. Claims grant real configured rewards.":"Earlier doors remain available until the event ends.",20,357,SOFT,.75f,600,false);
-            text(c,error.isEmpty()?"Developer accounts only · 12 gifts, finishing on Christmas Day.":error,20,379,error.isEmpty()?SOFT:RED,.65f,600,false);
+            text(c,error.isEmpty()?"12 gifts · New doors unlock at midnight UTC.":error,20,379,error.isEmpty()?SOFT:RED,.65f,600,false);
         }finally{opacity(previous);c.getMatrices().popMatrix();}
     }
     private void renderDoor(DrawContext c,int day,double mx,double my,double seconds,float panelAlpha){

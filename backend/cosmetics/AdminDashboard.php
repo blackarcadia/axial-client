@@ -7,7 +7,7 @@ final class AdminDashboard {
         'cosmetics'=>['Cosmetics','Manage a player’s wardrobe access.','spark'],
         'promotions'=>['Launcher promotions','Publish banners and cosmetics promotions to the launcher.','spark'],
         'codes'=>['Unlock codes','Private codes. New additions to their wardrobe.','spark'],
-        'advent'=>['Advent calendar','Configure the twelve developer-test gifts.','spark'],
+        'advent'=>['Advent calendar','Configure twelve gifts and show or hide the calendar for everyone.','spark'],
         'developers'=>['Developers','Assign developer-only client features by Minecraft UUID.','users'],
         'players'=>['Players','Find players and open their cosmetic grants.','users'],
         'feedback'=>['Feedback','Review ideas and bugs from your community.','message'],
