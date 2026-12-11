@@ -51,9 +51,7 @@ final class LauncherPanel extends JPanel {
     private final LauncherSnow snow = new LauncherSnow();
     private long snowLastFrame;
     private final Timer snowPulse = new Timer(33, event -> animateSnow());
-    private JComponent websiteContent, settingsContent, adventContent;
-    private Runnable onAdvent=()->{};
-    private final JButton adventTab;
+    private JComponent websiteContent, settingsContent;
     private final JButton playTab, websiteTab, settingsTab;
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
@@ -89,7 +87,7 @@ final class LauncherPanel extends JPanel {
         setBackground(new Color(11, 9, 17));
         dock.setName("launch-dock");
         feature = new LauncherPromotionCard(openLink);
-        navigation.setLayout(new GridLayout(1, 0, 5, 0));
+        navigation.setLayout(new GridLayout(1, 5, 5, 0));
         navigation.setBorder(new EmptyBorder(7, 7, 7, 7));
         playTab = nav("Play", "Return to Play", () -> {
             onPlayTab.run();
@@ -100,8 +98,6 @@ final class LauncherPanel extends JPanel {
         websiteTab = nav("Website", "View Axial Prisons website", onWebsite, false);
         playTab.setName("play-tab");
         websiteTab.setName("website-tab");
-        adventTab=nav("Advent", "Open Advent calendar", ()->onAdvent.run(), false);
-        adventTab.setName("advent-tab");((ActionButton)adventTab).quiet=true;
         navigation.add(playTab);
         navigation.add(settingsTab);
         navigation.add(websiteTab);
@@ -239,7 +235,6 @@ final class LauncherPanel extends JPanel {
     }
 
     void showSettings(JComponent content) {
-        hideAdvent();
         account.dismiss();
         if (settingsContent != content) {
             if (settingsContent != null) remove(settingsContent);
@@ -254,7 +249,6 @@ final class LauncherPanel extends JPanel {
     }
 
     void showWebsite(JComponent content) {
-        hideAdvent();
         account.dismiss();
         if (settingsContent != null) settingsContent.setVisible(false);
         settingsTab.setSelected(false);
@@ -279,7 +273,6 @@ final class LauncherPanel extends JPanel {
     }
 
     void showPlay() {
-        hideAdvent();
         settingsTab.setSelected(false);
         if (settingsContent != null) settingsContent.setVisible(false);
         secondaryVisible = false;
@@ -295,27 +288,9 @@ final class LauncherPanel extends JPanel {
         requestAnimation();
     }
 
-    void onAdvent(Runnable action){onAdvent=action;}
-    void adventVisible(boolean visible){
-        if(visible&&adventTab.getParent()==null)navigation.add(adventTab,1);
-        if(!visible&&adventTab.getParent()!=null){navigation.remove(adventTab);if(adventContent!=null&&adventContent.isVisible())showPlay();}
-        buttons.clear();collectButtons(this);navigation.revalidate();navigation.repaint();
-    }
-    private void hideAdvent(){
-        adventTab.setSelected(false);
-        if(adventContent!=null){adventContent.setVisible(false);if(adventContent instanceof LauncherAdventPanel calendar)calendar.pause();}
-    }
-    void showAdvent(JComponent content){
-        account.dismiss();
-        if(adventContent!=content){if(adventContent!=null)remove(adventContent);adventContent=content;add(content);buttons.clear();collectButtons(this);}
-        if(websiteContent!=null)websiteContent.setVisible(false);if(settingsContent!=null)settingsContent.setVisible(false);
-        secondaryVisible=true;snowPulse.stop();playTab.setSelected(false);websiteTab.setSelected(false);settingsTab.setSelected(false);adventTab.setSelected(true);
-        feature.setVisible(false);dock.setVisible(false);content.setVisible(true);doLayout();revalidate();repaint();requestAnimation();
-    }
     @Override
     public void doLayout() {
         int w = getWidth(), h = getHeight();
-        if(adventContent!=null)adventContent.setBounds(18,92,Math.max(0,w-36),Math.max(0,h-110));
         if (websiteContent != null) websiteContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         if (settingsContent != null) settingsContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);

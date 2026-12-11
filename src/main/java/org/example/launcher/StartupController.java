@@ -29,9 +29,6 @@ public final class StartupController {
     private LauncherWindowTransition transition;
     private LauncherWebsite website;
     private LauncherSettingsPanel settings;
-    private LauncherAdventPanel advent;
-    private final LauncherAdventService adventService=new LauncherAdventService();
-    private final ScheduledExecutorService adventVisibility=Executors.newSingleThreadScheduledExecutor(r->{var t=new Thread(r,"axial-advent-visibility");t.setDaemon(true);return t;});
 
     public void start() {
         LauncherPanel.preloadArtwork();
@@ -78,7 +75,6 @@ public final class StartupController {
                                 () -> LauncherWindow.toggleMaximise(frame),
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
                         this::openLink, this::showWebsite, this::showPlay, this::showSettings);
-                panel.onAdvent(this::showAdvent);
                 panel.accounts(new LauncherAccounts.Snapshot(java.util.List.of(),null),this::selectAccount,this::addAccount);
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
@@ -115,10 +111,6 @@ public final class StartupController {
                 frame.pack();
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);
-                adventVisibility.scheduleWithFixedDelay(()->{
-                    try {boolean visible=adventService.visible();SwingUtilities.invokeLater(()->{if(!session.closed())panel.adventVisible(visible);});}
-                    catch(Exception ignored){/* Do not offer claims without a current visibility response. */SwingUtilities.invokeLater(()->{if(!session.closed())panel.adventVisible(false);});}
-                },0,60,TimeUnit.SECONDS);
                 accountOperation(accounts::load,"Could not load saved accounts. Please reopen the launcher.");
                 session.prepare();
             });
@@ -144,16 +136,6 @@ public final class StartupController {
         });
     }
 
-    private void showAdvent(){
-        if(changingAccount||session.closed()||session.state().phase()==LauncherSession.Phase.LAUNCHING)return;
-        showPlay();
-        if(advent==null)advent=new LauncherAdventPanel(adventService,()->{
-            var entry=selectedAccount;
-            if(entry==null)throw new IOException("Select a signed-in Minecraft account on the Play tab first.");
-            return accountWorker.submit(()->accounts.authenticate(entry)).get();
-        },()->panel.adventVisible(false),this::showPlay);
-        panel.showAdvent(advent);advent.resume();
-    }
     private void showSettings() {
         showPlay();
         if (settings == null) settings = new LauncherSettingsPanel(LauncherSettings.player());
@@ -179,8 +161,6 @@ public final class StartupController {
 
     private void closeWebsite() {
         transition.stop();
-        adventVisibility.shutdownNow();
-        if(advent!=null){advent.close();advent=null;}
         accountWorker.shutdownNow();
         if (settings != null) { settings.close(); settings = null; }
         if (website != null) {
@@ -236,7 +216,6 @@ public final class StartupController {
         LauncherSession.Phase phase=session.state().phase();
         if(changingAccount || phase==LauncherSession.Phase.LAUNCHING || phase==LauncherSession.Phase.LAUNCHED || session.closed())return false;
         changingAccount=true;
-        if(advent!=null)advent.accountChanged();
         panel.accountBusy(true);
         accountWorker.execute(()->{
             LauncherAccounts.Snapshot snapshot=null;String error=null;
