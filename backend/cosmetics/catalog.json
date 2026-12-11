@@ -293,5 +293,15 @@
     "name": "Red Snorkle",
     "image": "red_snorkle.png",
     "category": "Headwear"
+  },
+  "blue_snorkle": {
+    "name": "Blue Snorkle",
+    "image": "blue_snorkle.png",
+    "category": "Headwear"
+  },
+  "flippers": {
+    "name": "Flippers",
+    "image": "flippers.png",
+    "category": "Outfits"
   }
 }

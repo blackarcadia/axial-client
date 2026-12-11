@@ -17,6 +17,7 @@ public final class CowboyHatFeatureRenderer extends FeatureRenderer<PlayerEntity
     private final WardrobeAccessory accessory;
     private final HatModel hat;
     public CowboyHatFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){this(context,WardrobeAccessory.COWBOY_HAT);}
+    public static CowboyHatFeatureRenderer blueSnorkle(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.BLUE_SNORKLE);}
     public static CowboyHatFeatureRenderer redSnorkle(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.RED_SNORKLE);}
     public static CowboyHatFeatureRenderer glasses3d(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.GLASSES_3D);}
     public static CowboyHatFeatureRenderer santaHat(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.SANTA_HAT);}
@@ -39,7 +40,7 @@ public final class CowboyHatFeatureRenderer extends FeatureRenderer<PlayerEntity
     }
     static ModelPart model(){return model("cowboy_hat");}
     static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of("bipedHead",
-            new BedrockCosmeticModel.Anchor("head",new BedrockCosmeticGeometry.Vec(0,0,0))),(id.equals("3d_glasses")||id.equals("red_snorkle"))?32:64,(id.equals("3d_glasses")||id.equals("red_snorkle"))?32:64);}
+            new BedrockCosmeticModel.Anchor("head",new BedrockCosmeticGeometry.Vec(0,0,0))),(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64,(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64);}
     private static final class HatModel extends Model<PlayerEntityRenderState> {
         final ModelPart head;
         HatModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);head=root.getChild("head");}
