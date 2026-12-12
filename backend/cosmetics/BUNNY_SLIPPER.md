@@ -25,3 +25,14 @@ client/VPS thumbnails. Client geometry, texture, UVs, ownership and slot checks
 pass, alongside storefront/native-preview checks and the production build.
 Players need an updated client. Live Minecraft appearance and a real checkout
 remain unverified.
+
+## Model refresh — 12 December 2026
+
+Updated from `bunnyslippersnew.geo.json` and the supplied replacement 16×16 PNG.
+The source adds 0.01 inflation to two cubes; all 42 cubes and authored UVs remain.
+Regenerated the native mesh and both client/catalog thumbnails. Store source and
+dist use version 2 mesh, texture and thumbnail URLs to refresh cached assets.
+The VPS thumbnail was deployed with a dated backup and verified by SHA-256.
+Focused BunnySlipperTest, storefront and model tests pass; website production
+build passes with existing asset-size warnings. Store upload bundle:
+`output/bunny-slipper-model-update.zip`. Players need the updated client.
