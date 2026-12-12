@@ -13,26 +13,30 @@ import net.minecraft.util.Identifier;
 
 /** Supplied rib geometry follows the native animated torso independently of shoes. */
 public final class RibcageFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState,PlayerEntityModel> {
-    private static final Identifier TEXTURE=Identifier.of("axial_cosmetics","textures/entity/accessories/ribcage.png");
-    private final RibModel ribs=new RibModel();
-    public RibcageFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){super(context);}
+    private final Identifier texture;
+    private final WardrobeAccessory accessory;
+    private final RibModel ribs;
+    public RibcageFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){this(context,WardrobeAccessory.RIBCAGE);}
+    private RibcageFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){super(context);this.accessory=accessory;ribs=new RibModel(accessory.id);texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");}
+    public static RibcageFeatureRenderer steggy(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new RibcageFeatureRenderer(context,WardrobeAccessory.STEGGY);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch) {
         if(state instanceof WardrobePreviewState preview) {
-            if(!preview.accessories.contains(WardrobeAccessory.RIBCAGE))return;
+            if(!preview.accessories.contains(accessory))return;
         } else {
             var world=MinecraftClient.getInstance().world;
-            if(world==null||state.invisible||state.spectator||ItemSkinConflict.hidesCosmetics(state,WardrobeAccessory.RIBCAGE.slots))return;
+            if(world==null||state.invisible||state.spectator||ItemSkinConflict.hidesCosmetics(state,accessory.slots))return;
             var player=world.getEntityById(state.id);
-            if(player==null||!WardrobePreferences.accessoriesFor(player.getUuid()).contains(WardrobeAccessory.RIBCAGE))return;
+            if(player==null||!WardrobePreferences.accessoriesFor(player.getUuid()).contains(accessory))return;
         }
         ribs.body.setTransform(getContextModel().body.getTransform());
-        FeatureRenderer.render(ribs,TEXTURE,matrices,commands,light,state,0xFFFFFFFF,0);
+        FeatureRenderer.render(ribs,texture,matrices,commands,light,state,0xFFFFFFFF,0);
     }
-    static ModelPart model(){return BedrockCosmeticModel.bake("ribcage",Map.of("bipedBody",
+    static ModelPart model(){return model("ribcage");}
+    static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of("bipedBody",
             new BedrockCosmeticModel.Anchor("body",new BedrockCosmeticGeometry.Vec(0,0,0))));}
     private static final class RibModel extends Model<PlayerEntityRenderState> {
         final ModelPart body;
-        RibModel(){super(model(),RenderLayers::entityCutoutNoCull);body=root.getChild("body");}
+        RibModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);body=root.getChild("body");}
         @Override public void setAngles(PlayerEntityRenderState state){}
     }
 }

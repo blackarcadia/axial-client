@@ -318,5 +318,10 @@
     "name": "Yuletide Boots",
     "image": "yuletide_boots.png",
     "category": "Outfits"
+  },
+  "steggy": {
+    "name": "Steggy",
+    "image": "steggy.png",
+    "category": "Outfits"
   }
 }
