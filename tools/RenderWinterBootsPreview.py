@@ -34,5 +34,5 @@ for i in range(0,len(vertices),3):
    if color[3]==0:continue
    canvas.putpixel((x,y),tuple(round(k*shade) for k in color[:3])+(color[3],));depth[y,x]=z
 canvas=canvas.resize((128,128),Image.Resampling.LANCZOS)
-for dest in ['src/main/resources/assets/axial_cosmetics/textures/gui/winter_boots_preview.png','backend/cosmetics/public/assets/winter_boots.png']:
+for dest in ['src/main/resources/assets/axial_cosmetics/textures/gui/winter_boots_preview.png','backend/cosmetics/public/assets/winter_boots.png','backend/cosmetics/public/assets/winter_boots_v2.png']:
  canvas.save(ROOT/dest)

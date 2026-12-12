@@ -3,18 +3,19 @@
 Cosmetic ID: `winter_boots`. Category: **Bodywear** (`Outfits` in the backend).
 Slot: **Boots/feet**. PayNow product: `635251559818596352`.
 
-Imported from `winterboots.geo.json` and the supplied 32×32 texture. All six
+Imported from `winterbootsnew.geo.json` and the supplied 32×32 texture. All six
 cubes and authored UVs are retained, with three cubes attached to each animated
 player leg. Winter Boots replace other footwear and retain compatible headwear,
 pets and other slots. Standard ownership/revocation and item-skin conflict
 handling apply.
 
-The VPS catalog, thumbnail and product mapping are deployed. Synthetic signed
+The VPS catalog and versioned `winter_boots_v2.png` thumbnail are deployed.
+The existing product mapping is retained. Synthetic signed
 purchase and full-refund tests run in an isolated database without changing live
 grants or making a purchase.
 
 The neighbouring `axialclientwebsite/dist` includes the Bodywear card, product
-mapping, thumbnail and native 3D preview. Upload its contents as usual.
+mapping, v2 thumbnail and v2 native 3D preview assets. Upload its contents as usual.
 `output/winter-boots-store-update.zip` provides a merged update including the
 recent Flippers and snorkel assets.
 
