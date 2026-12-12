@@ -28,7 +28,7 @@ enum WardrobeAccessory {
     WHITE_KICKS("white_kicks","White Kicks","SNEAKERS",500,CosmeticSlot.BOOTS),
     WHITE_SNEAKERS("white_sneakers","White Sneakers","SNEAKERS",CosmeticSlot.BOOTS),
     BLACK_SNEAKERS("black_sneakers","Black Sneakers","SNEAKERS",CosmeticSlot.BOOTS),
-    STEGGY("steggy","Steggy","TAIL",CosmeticSlot.CHEST),
+    STEGGY("steggy","Steggy","BACKPACK",CosmeticSlot.BACKPACK),
     RIBCAGE("ribcage","Ribcage","CHEST",CosmeticSlot.CHEST),
     GREEN_SLIME("green_slime","Green Slime","SHOULDER PET",CosmeticSlot.PET),
     RED_SLIME("red_slime","Red Slime","SHOULDER PET",CosmeticSlot.PET),

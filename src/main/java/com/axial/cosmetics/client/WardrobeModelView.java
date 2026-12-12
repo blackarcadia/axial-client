@@ -4,7 +4,7 @@ import com.axial.cosmetics.client.ModMenuLayout.Rect;
 
 /** Camera framing is independent of the mannequin and the saved loadout. */
 record WardrobeModelView(float scale,float centerY) {
-    static float yaw(WardrobeItem item) {return item.emote()!=null?205:item.cape()!=null||item.accessory()==WardrobeAccessory.STEGGY||(item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.BACKPACK))?155:25;}
+    static float yaw(WardrobeItem item) {return item.emote()!=null?205:item.cape()!=null||(item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.BACKPACK))?155:25;}
     static float cardYaw(WardrobeItem item) {
         return yaw(item)+(item.cape()!=null||item.accessory()!=null?180:0);
     }

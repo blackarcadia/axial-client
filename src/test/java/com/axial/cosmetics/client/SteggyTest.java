@@ -20,14 +20,15 @@ class SteggyTest {
    var texture=javax.imageio.ImageIO.read(in);assertEquals(32,texture.getWidth());assertEquals(32,texture.getHeight());
   }
  }
- @Test void grantedTailUsesBodywearAndRetainsUnrelatedSlots()throws Exception {
+ @Test void grantedTailUsesBackpacksAndRetainsBodywear()throws Exception {
   var id=UUID.randomUUID();var field=CosmeticAssignments.class.getDeclaredField("grants");field.setAccessible(true);var previous=field.get(null);
   try {
-   field.set(null,Map.of(id,Set.of("steggy","ribcage","yuletide_boots","blue_snorkle","duck_hands","ufo")));
-   var values=new Properties();values.setProperty(id+".accessories","ribcage,yuletide_boots,blue_snorkle,duck_hands,ufo");values=WardrobePreferences.accessoryToggle(values,id,WardrobeAccessory.STEGGY);
-   assertEquals(List.of(WardrobeAccessory.YULETIDE_BOOTS,WardrobeAccessory.BLUE_SNORKLE,WardrobeAccessory.DUCK_HANDS,WardrobeAccessory.UFO,WardrobeAccessory.STEGGY),WardrobePreferences.accessorySelections(values,id));
-   assertEquals(Set.of(CosmeticSlot.CHEST),WardrobeAccessory.STEGGY.slots);
-   assertTrue(WardrobeItem.owned(id,WardrobeCategory.OUTFITS).contains(WardrobeItem.of(WardrobeAccessory.STEGGY)));
+   field.set(null,Map.of(id,Set.of("steggy","snow_feathers","ribcage","yuletide_boots","blue_snorkle","duck_hands","ufo")));
+   var values=new Properties();values.setProperty(id+".accessories","ribcage,snow_feathers,yuletide_boots,blue_snorkle,duck_hands,ufo");values=WardrobePreferences.accessoryToggle(values,id,WardrobeAccessory.STEGGY);
+   assertEquals(List.of(WardrobeAccessory.RIBCAGE,WardrobeAccessory.YULETIDE_BOOTS,WardrobeAccessory.BLUE_SNORKLE,WardrobeAccessory.DUCK_HANDS,WardrobeAccessory.UFO,WardrobeAccessory.STEGGY),WardrobePreferences.accessorySelections(values,id));
+   assertEquals(Set.of(CosmeticSlot.BACKPACK),WardrobeAccessory.STEGGY.slots);
+   assertTrue(WardrobeItem.owned(id,WardrobeCategory.BACKPACKS).contains(WardrobeItem.of(WardrobeAccessory.STEGGY)));
+   assertFalse(WardrobeItem.owned(id,WardrobeCategory.OUTFITS).contains(WardrobeItem.of(WardrobeAccessory.STEGGY)));
    assertTrue(CapeObstruction.wardrobeBlocks(List.of(WardrobeAccessory.STEGGY)));
    field.set(null,Map.of(id,Set.of("yuletide_boots","blue_snorkle","duck_hands","ufo")));assertFalse(WardrobePreferences.accessorySelections(values,id).contains(WardrobeAccessory.STEGGY));
   }finally{field.set(null,previous);}
