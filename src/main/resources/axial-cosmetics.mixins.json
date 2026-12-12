@@ -36,6 +36,7 @@
     "ItemLayerRenderStateAccessor",
     "ItemModelShadowGlintMixin",
     "ItemRendererShadowGlintMixin",
+    "PlayerEntityRenderStateEmoteMixin",
     "PlayerEntityRendererEmoteEquipmentMixin",
     "PlayerEntityRendererThirdPersonNameTagMixin",
     "PlayerEntityRendererCreatorMixin",

@@ -16,6 +16,7 @@ public final class SwimBandsFeatureRenderer extends FeatureRenderer<PlayerEntity
     private final BandsModel bands=new BandsModel();
     public SwimBandsFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){super(context);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch){
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview) {
             if(!preview.accessories.contains(WardrobeAccessory.SWIM_BANDS))return;
         } else {

@@ -37,6 +37,7 @@ public final class WhiteKicksFeatureRenderer extends FeatureRenderer<PlayerEntit
         kicks=new KicksModel(accessory.id);
     }
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch){
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview) {
             if(!preview.accessories.contains(accessory))return;
         } else {

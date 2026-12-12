@@ -14,6 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 public final class AuraFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState,PlayerEntityModel> {
     public AuraFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){super(context);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch) {
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         WardrobeAura aura;
         java.util.UUID trailAccount=null;float partial=0;
         double distance=0;

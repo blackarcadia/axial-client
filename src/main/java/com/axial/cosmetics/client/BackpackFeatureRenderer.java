@@ -20,6 +20,7 @@ public final class BackpackFeatureRenderer extends FeatureRenderer<PlayerEntityR
     private BackpackFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){super(context);this.accessory=accessory;pack=new BackpackModel(accessory.id);texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");}
     public static BackpackFeatureRenderer snowFeathers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new BackpackFeatureRenderer(context,WardrobeAccessory.SNOW_FEATHERS);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch) {
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview) {
             if(!preview.accessories.contains(accessory))return;
         } else {

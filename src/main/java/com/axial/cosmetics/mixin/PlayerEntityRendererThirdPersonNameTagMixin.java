@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class PlayerEntityRendererThirdPersonNameTagMixin {
     @Inject(method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V", at = @At("TAIL"))
     private void axial_cosmetics$nametag(PlayerLikeEntity player, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
-        state.displayName = NametagCosmetics.decorate(state.displayName, player.getUuid());
+        if (!(player instanceof io.github.kosmx.emotes.main.mixinFunctions.IPlayerEntity emotePlayer)
+                || !emotePlayer.isPlayingEmote()) {
+            state.displayName = NametagCosmetics.decorate(state.displayName, player.getUuid());
+        }
     }
 
     @ModifyReturnValue(method = "hasLabel(Lnet/minecraft/entity/PlayerLikeEntity;D)Z", at = @At("RETURN"))

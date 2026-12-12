@@ -17,6 +17,7 @@ public final class DuckHandsFeatureRenderer extends FeatureRenderer<PlayerEntity
     private final GlovesModel gloves=new GlovesModel();
     public DuckHandsFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){super(context);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch){
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview){if(!preview.accessories.contains(WardrobeAccessory.DUCK_HANDS))return;}
         else {
             var world=MinecraftClient.getInstance().world;

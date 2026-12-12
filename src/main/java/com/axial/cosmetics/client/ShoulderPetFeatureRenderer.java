@@ -29,6 +29,7 @@ public final class ShoulderPetFeatureRenderer extends FeatureRenderer<PlayerEnti
     public static ShoulderPetFeatureRenderer ufo(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.UFO);}
     public static ShoulderPetFeatureRenderer whiteGhost(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new ShoulderPetFeatureRenderer(context,WardrobeAccessory.WHITE_GHOST);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch) {
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview) {
             if(!preview.accessories.contains(accessory))return;
         } else {

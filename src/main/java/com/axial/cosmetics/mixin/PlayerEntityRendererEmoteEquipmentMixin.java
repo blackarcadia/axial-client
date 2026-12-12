@@ -1,5 +1,6 @@
 package com.axial.cosmetics.mixin;
 
+import com.axial.cosmetics.client.EmoteCosmeticVisibility;
 import io.github.kosmx.emotes.main.mixinFunctions.IPlayerEntity;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
@@ -27,7 +28,9 @@ public abstract class PlayerEntityRendererEmoteEquipmentMixin {
             float tickProgress,
             CallbackInfo ci
     ) {
-        if (!(player instanceof IPlayerEntity emotePlayer) || !emotePlayer.isPlayingEmote()) {
+        boolean emoting = player instanceof IPlayerEntity emotePlayer && emotePlayer.isPlayingEmote();
+        ((EmoteCosmeticVisibility) state).axial$setEmoting(emoting);
+        if (!emoting) {
             return;
         }
 

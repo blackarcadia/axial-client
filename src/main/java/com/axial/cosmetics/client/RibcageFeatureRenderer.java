@@ -20,6 +20,7 @@ public final class RibcageFeatureRenderer extends FeatureRenderer<PlayerEntityRe
     private RibcageFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){super(context);this.accessory=accessory;ribs=new RibModel(accessory.id);texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");}
     public static RibcageFeatureRenderer steggy(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new RibcageFeatureRenderer(context,WardrobeAccessory.STEGGY);}
     @Override public void render(MatrixStack matrices,OrderedRenderCommandQueue commands,int light,PlayerEntityRenderState state,float yaw,float pitch) {
+        if (EmoteCosmeticVisibility.hidden(state)) return;
         if(state instanceof WardrobePreviewState preview) {
             if(!preview.accessories.contains(accessory))return;
         } else {
