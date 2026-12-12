@@ -14,6 +14,7 @@ enum WardrobeAccessory {
     BLUE_SNORKLE("blue_snorkle","Blue Snorkle","HEADWEAR",CosmeticSlot.HEAD),
     RED_SNORKLE("red_snorkle","Red Snorkle","HEADWEAR",CosmeticSlot.HEAD),
     GLASSES_3D("3d_glasses","3D Glasses","GLASSES",CosmeticSlot.HEAD),
+    BUNNY_SLIPPER("bunny_slipper","Bunny Slipper","SLIPPERS",CosmeticSlot.BOOTS),
     YULETIDE_BOOTS("yuletide_boots","Yuletide Boots","BOOTS",CosmeticSlot.BOOTS),
     WINTER_BOOTS("winter_boots","Winter Boots","BOOTS",CosmeticSlot.BOOTS),
     FLIPPERS("flippers","Flippers","FLIPPERS",CosmeticSlot.BOOTS),

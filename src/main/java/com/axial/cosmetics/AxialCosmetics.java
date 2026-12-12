@@ -234,6 +234,7 @@ public class AxialCosmetics implements ClientModInitializer {
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.flippers(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.winterBoots(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.yuletideBoots(playerRenderer));
+                    registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.bunnySlipper(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.RibcageFeatureRenderer(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.RibcageFeatureRenderer.steggy(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.BackpackFeatureRenderer(playerRenderer));

@@ -26,6 +26,7 @@ public final class WhiteKicksFeatureRenderer extends FeatureRenderer<PlayerEntit
     public static WhiteKicksFeatureRenderer blackSneakers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){
         return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.BLACK_SNEAKERS);
     }
+    public static WhiteKicksFeatureRenderer bunnySlipper(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.BUNNY_SLIPPER);}
     public static WhiteKicksFeatureRenderer yuletideBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.YULETIDE_BOOTS);}
     public static WhiteKicksFeatureRenderer winterBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.WINTER_BOOTS);}
     public static WhiteKicksFeatureRenderer flippers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.FLIPPERS);}
@@ -56,6 +57,6 @@ public final class WhiteKicksFeatureRenderer extends FeatureRenderer<PlayerEntit
     static ModelPart model(String id){
         return BedrockCosmeticModel.bake(id,Map.of(
                 "bipedLeftLeg",new BedrockCosmeticModel.Anchor("left",new BedrockCosmeticGeometry.Vec(2,12,0)),
-                "bipedRightLeg",new BedrockCosmeticModel.Anchor("right",new BedrockCosmeticGeometry.Vec(-2,12,0))),id.equals("korgie")?16:32,id.equals("korgie")?16:32);
+                "bipedRightLeg",new BedrockCosmeticModel.Anchor("right",new BedrockCosmeticGeometry.Vec(-2,12,0))),(id.equals("korgie")||id.equals("bunny_slipper"))?16:32,(id.equals("korgie")||id.equals("bunny_slipper"))?16:32);
     }
 }

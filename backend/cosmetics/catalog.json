@@ -323,5 +323,10 @@
     "name": "Steggy",
     "image": "steggy_v2.png",
     "category": "Backpacks"
+  },
+  "bunny_slipper": {
+    "name": "Bunny Slipper",
+    "image": "bunny_slipper.png",
+    "category": "Outfits"
   }
 }
