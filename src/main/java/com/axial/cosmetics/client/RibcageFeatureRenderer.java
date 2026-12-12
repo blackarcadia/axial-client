@@ -34,9 +34,18 @@ public final class RibcageFeatureRenderer extends FeatureRenderer<PlayerEntityRe
     static ModelPart model(){return model("ribcage");}
     static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of("bipedBody",
             new BedrockCosmeticModel.Anchor("body",new BedrockCosmeticGeometry.Vec(0,0,0))));}
+    static Map<String,ModelPart> bones(ModelPart root,String id){
+        var result=new java.util.HashMap<String,ModelPart>();result.put("body",root.getChild("body"));
+        for(var bone:BedrockCosmeticGeometry.load(id))result.put(bone.name(),result.get(bone.parent()==null?"body":bone.parent()).getChild(bone.name()));
+        return result;
+    }
     private static final class RibModel extends Model<PlayerEntityRenderState> {
         final ModelPart body;
-        RibModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);body=root.getChild("body");}
-        @Override public void setAngles(PlayerEntityRenderState state){}
+        final ShoulderPetAnimation animation;
+        final Map<String,ModelPart> bones;
+        RibModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);body=root.getChild("body");
+            animation=id.equals("steggy")?new ShoulderPetAnimation(id):null;bones=animation==null?Map.of():bones(root,id);
+        }
+        @Override public void setAngles(PlayerEntityRenderState state){if(animation!=null)ShoulderPetFeatureRenderer.animate(bones,animation,state.age/20f);}
     }
 }

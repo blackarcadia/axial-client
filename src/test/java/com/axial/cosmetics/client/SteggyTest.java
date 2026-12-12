@@ -32,5 +32,15 @@ class SteggyTest {
    field.set(null,Map.of(id,Set.of("yuletide_boots","blue_snorkle","duck_hands","ufo")));assertFalse(WardrobePreferences.accessorySelections(values,id).contains(WardrobeAccessory.STEGGY));
   }finally{field.set(null,previous);}
  }
+ @Test void swayMovesAllTailSegmentsAndLoopsWithoutResettingTheTorso(){
+  var root=RibcageFeatureRenderer.model("steggy");var bones=RibcageFeatureRenderer.bones(root,"steggy");var animation=new ShoulderPetAnimation("steggy");
+  assertEquals(Set.of("bone","bone2","bone3"),animation.boneNames());
+  assertEquals(-8,animation.sample("bone",.6f).rotation().y(),.001f);assertEquals(8,animation.sample("bone",1.8f).rotation().y(),.001f);
+  for(String bone:animation.boneNames())assertEquals(animation.sample(bone,0),animation.sample(bone,2.4f));
+  root.getChild("body").originX=7;
+  ShoulderPetFeatureRenderer.animate(bones,animation,.6f);float first=bones.get("bone").yaw;
+  ShoulderPetFeatureRenderer.animate(bones,animation,1.8f);assertEquals(-first,bones.get("bone").yaw,.0001f);assertEquals(7,root.getChild("body").originX,.0001f);
+  ShoulderPetFeatureRenderer.animate(bones,animation,2.4f);assertEquals(0,bones.get("bone").yaw,.0001f);
+ }
  @Test void wardrobePreviewFacesTheTail(){var item=WardrobeItem.of(WardrobeAccessory.STEGGY);assertEquals(155,WardrobeModelView.yaw(item));assertEquals(335,WardrobeModelView.cardYaw(item));}
 }
