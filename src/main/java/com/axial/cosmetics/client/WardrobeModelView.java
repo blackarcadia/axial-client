@@ -14,6 +14,7 @@ record WardrobeModelView(float scale,float centerY) {
         if(item!=null&&item.emote()!=null){height=3.1f;width=2.5f;center=.9f;}
         else if(item!=null&&item.aura()!=null) {height=2.9f;width=item.aura()==WardrobeAura.PIXEL_STARS?4.6f:3.7f;center=.95f;}
         else if(item!=null&&item.accessory()==WardrobeAccessory.GHOSTLY_GHOST) {height=card?1.4f:2.3f;width=2.6f;center=card?1.7f:1f;}
+        else if(item!=null&&item.accessory()==WardrobeAccessory.DUCK_HANDS){height=2.05f;width=1.65f;center=.9f;}
         else if(item!=null&&item.accessory()==WardrobeAccessory.POOKLES) {height=card?1.3f:2.2f;width=2.1f;center=card?1.65f:1f;}
         else if(item!=null&&item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.PET)) {height=2.65f;width=2.8f;center=1.2f;}
         else if(item!=null&&(item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.BACKPACK))){height=2.55f;width=1.8f;center=1.15f;}

@@ -26,6 +26,8 @@ public final class WhiteKicksFeatureRenderer extends FeatureRenderer<PlayerEntit
     public static WhiteKicksFeatureRenderer blackSneakers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){
         return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.BLACK_SNEAKERS);
     }
+    public static WhiteKicksFeatureRenderer yuletideBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.YULETIDE_BOOTS);}
+    public static WhiteKicksFeatureRenderer winterBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.WINTER_BOOTS);}
     public static WhiteKicksFeatureRenderer flippers(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.FLIPPERS);}
     public static WhiteKicksFeatureRenderer santaBoots(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new WhiteKicksFeatureRenderer(context,WardrobeAccessory.SANTA_BOOTS);}
     private WhiteKicksFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){

@@ -303,5 +303,20 @@
     "name": "Flippers",
     "image": "flippers.png",
     "category": "Outfits"
+  },
+  "winter_boots": {
+    "name": "Winter Boots",
+    "image": "winter_boots.png",
+    "category": "Outfits"
+  },
+  "duck_hands": {
+    "name": "Duck Hands",
+    "image": "duck_hands.png",
+    "category": "Outfits"
+  },
+  "yuletide_boots": {
+    "name": "Yuletide Boots",
+    "image": "yuletide_boots.png",
+    "category": "Outfits"
   }
 }

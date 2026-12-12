@@ -220,6 +220,7 @@ public class AxialCosmetics implements ClientModInitializer {
                     registrationHelper.register(new CosmeticFeatureRenderer(playerRenderer, COSMETIC_MANAGER));
                     registrationHelper.register(new com.axial.cosmetics.client.AuraFeatureRenderer(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.SwimBandsFeatureRenderer(playerRenderer));
+                    registrationHelper.register(new com.axial.cosmetics.client.DuckHandsFeatureRenderer(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.WhiteKicksFeatureRenderer(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.whiteSneakers(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.blackSneakers(playerRenderer));
@@ -231,6 +232,8 @@ public class AxialCosmetics implements ClientModInitializer {
                     registrationHelper.register(com.axial.cosmetics.client.CowboyHatFeatureRenderer.santaHat(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.santaBoots(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.flippers(playerRenderer));
+                    registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.winterBoots(playerRenderer));
+                    registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.yuletideBoots(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.RibcageFeatureRenderer(playerRenderer));
                     registrationHelper.register(new com.axial.cosmetics.client.BackpackFeatureRenderer(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.BackpackFeatureRenderer.snowFeathers(playerRenderer));
