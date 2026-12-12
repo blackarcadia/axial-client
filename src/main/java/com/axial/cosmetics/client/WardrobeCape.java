@@ -25,7 +25,8 @@ enum WardrobeCape {
             "499b254f-45e3-4ad9-b1ed-6a388b56410c"),
     PURRR("purrr", "Purrr", "CAPE", "purrr_cape", 1),
     DUCKING_AROUND("ducking_around", "Ducking Around", "CAPE", "ducking_around_cape", 1),
-    MAGENTA_CITY("magenta_city", "Magenta City", "CAPE", "magenta_city_cape", 1);
+    MAGENTA_CITY("magenta_city", "Magenta City", "CAPE", "magenta_city_cape", 1),
+    CHEETAH_SUNSET("cheetah_sunset", "Cheetah Sunset", "CAPE", "cheetah_sunset_cape", 1);
 
     final String id, label, badge;
     private final Set<UUID> owners;

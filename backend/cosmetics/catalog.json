@@ -328,5 +328,10 @@
     "name": "Bunny Slipper",
     "image": "bunny_slipper.png",
     "category": "Outfits"
+  },
+  "cheetah_sunset": {
+    "name": "Cheetah Sunset",
+    "image": "cheetah_sunset.png",
+    "category": "Capes"
   }
 }

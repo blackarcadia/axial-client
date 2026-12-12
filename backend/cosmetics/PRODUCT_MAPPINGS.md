@@ -45,3 +45,5 @@ upload its `dist` folder when changing website preview mappings.
 with synthetic events, test-only signing secrets and an in-memory database.
 Complete a real zero-cost/100%-coupon checkout to verify PayNow webhook delivery
 and appearance in the recipient's wardrobe before selling.
+
+| `635370496510140416` | Cheetah Sunset | `cheetah_sunset` |
