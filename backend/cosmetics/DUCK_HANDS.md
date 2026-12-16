@@ -29,3 +29,11 @@ client/VPS thumbnails. Geometry, ownership, arm-slot conflicts, both hands' blin
 and beak motion and loop reset are tested, as are the store/native preview assets
 and purchase/refund flow. Players need an updated client. Live Minecraft visual
 review and a real checkout remain unverified.
+
+First-person gloves now attach to vanilla's left/right arm render calls, using
+its exact arm pose and hand matrices for swinging and map poses. The animated
+first-person model is separate from the third-person model. Gloves appear when
+vanilla draws the corresponding hand; held items retain their normal rendering.
+Ownership/equipped selection, emote, invisibility, spectator and chest item-skin
+conflict checks also apply in first person. Regression coverage checks both arm
+poses and animation reset; in-game visual alignment still requires review.

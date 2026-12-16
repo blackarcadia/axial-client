@@ -38,6 +38,7 @@
     "ItemRendererShadowGlintMixin",
     "PlayerEntityRenderStateEmoteMixin",
     "PlayerEntityRendererEmoteEquipmentMixin",
+    "PlayerEntityRendererDuckHandsMixin",
     "PlayerEntityRendererThirdPersonNameTagMixin",
     "PlayerEntityRendererCreatorMixin",
     "CapeFeatureObstructionMixin",

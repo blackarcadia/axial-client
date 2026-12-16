@@ -29,6 +29,21 @@ class DuckHandsTest {
   ShoulderPetFeatureRenderer.animate(bones,animation,1);assertEquals(.3f,bones.get("eye3").yScale,.001f);
   ShoulderPetFeatureRenderer.animate(bones,animation,2);assertEquals(1,bones.get("eye3").yScale,.001f);assertEquals(0,bones.get("bone").roll,.001f);
  }
+ @Test void firstPersonGlovesFollowEachVanillaArmAndKeepTheirAnimation(){
+  var gloves=new DuckHandsFeatureRenderer.GlovesModel();
+  var arm=new net.minecraft.client.model.ModelPart(List.of(),Map.of());
+  var rightPose=net.minecraft.client.model.ModelTransform.of(-5,2,0,.2f,-.3f,.1f);
+  arm.setTransform(rightPose);
+  assertSame(gloves.right,gloves.firstPersonArm(net.minecraft.util.Arm.RIGHT,arm,20));
+  assertEquals(rightPose,gloves.right.getTransform());
+  assertEquals(.3f,gloves.bones.get("eye3").yScale,.001f);
+  var leftPose=net.minecraft.client.model.ModelTransform.of(5,2,0,-.4f,.2f,-.1f);
+  arm.setTransform(leftPose);
+  assertSame(gloves.left,gloves.firstPersonArm(net.minecraft.util.Arm.LEFT,arm,40));
+  assertEquals(leftPose,gloves.left.getTransform());
+  assertEquals(rightPose,gloves.right.getTransform());
+  assertEquals(1,gloves.bones.get("eye3").yScale,.001f);
+ }
  @Test void armSlotReplacesSwimBandsAndRetainsBootsHeadwearAndPets()throws Exception {
   var id=UUID.randomUUID();var field=CosmeticAssignments.class.getDeclaredField("grants");field.setAccessible(true);var previous=field.get(null);
   try {
