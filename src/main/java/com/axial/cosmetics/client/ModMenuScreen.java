@@ -10,6 +10,7 @@ import org.axial.axialutils.client.AxialUiTheme;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.CharInput;
 import net.minecraft.util.Identifier;
 import org.slf4j.LoggerFactory;
 import org.lwjgl.glfw.GLFW;
@@ -294,6 +295,11 @@ public final class ModMenuScreen extends Screen {
     }
 
     private Click animatedClick(Click click) { return new Click(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.buttonInfo()); }
+
+    @Override public boolean charTyped(CharInput input) {
+        if (search != null && !search.isFocused()) setFocused(search);
+        return super.charTyped(input);
+    }
 
     @Override public boolean keyPressed(KeyInput input) {
         if(animation.closing()&&QuickMenuScreen.isMenuKey(input)){animation.open();return true;}
