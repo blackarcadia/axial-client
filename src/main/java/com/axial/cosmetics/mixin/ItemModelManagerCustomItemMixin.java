@@ -16,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ItemModelManager.class)
 public abstract class ItemModelManagerCustomItemMixin {
     @Unique
+    private static final Identifier CUSTOM_MODEL_DATA_6003_MODEL =
+            Identifier.of("axial_cosmetics", "custom_model_data_6003");
+    @Unique
+    private static final Identifier CUSTOM_MODEL_DATA_6002_MODEL =
+            Identifier.of("axial_cosmetics", "custom_model_data_6002");
+    @Unique
+    private static final Identifier CUSTOM_MODEL_DATA_6001_MODEL =
+            Identifier.of("axial_cosmetics", "custom_model_data_6001");
+    @Unique
     private static final Identifier CUSTOM_MODEL_DATA_316_MODEL =
             Identifier.of("axial_cosmetics", "custom_model_data_316");
     @Unique
@@ -108,6 +117,15 @@ public abstract class ItemModelManagerCustomItemMixin {
         }
         if (type == DataComponentTypes.ITEM_MODEL) {
             CustomModelDataComponent modelData = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
+            if (modelData != null && Float.valueOf(6003.0F).equals(modelData.getFloat(0))) {
+                return CUSTOM_MODEL_DATA_6003_MODEL;
+            }
+            if (modelData != null && Float.valueOf(6002.0F).equals(modelData.getFloat(0))) {
+                return CUSTOM_MODEL_DATA_6002_MODEL;
+            }
+            if (modelData != null && Float.valueOf(6001.0F).equals(modelData.getFloat(0))) {
+                return CUSTOM_MODEL_DATA_6001_MODEL;
+            }
             if (modelData != null && Float.valueOf(316.0F).equals(modelData.getFloat(0))) {
                 return CUSTOM_MODEL_DATA_316_MODEL;
             }
