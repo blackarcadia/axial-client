@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew -p ports/minecraft-26.1 :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          ./gradlew -p ports/minecraft-26.1 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
           python ports/minecraft-26.1/verify_assets.py --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
           python ports/minecraft-26.1/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
 
@@ -186,7 +186,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew -p ports/minecraft-26.1 :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          ./gradlew -p ports/minecraft-26.1 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
           python ports/minecraft-26.1/verify_assets.py --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
           python ports/minecraft-26.1/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
 

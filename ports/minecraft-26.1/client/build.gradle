@@ -7,7 +7,12 @@ dependencies {
     implementation 'org.apache.commons:commons-compress:1.26.0'
     implementation 'net.raphimc:MinecraftAuth:5.0.0'
     implementation 'me.friwi:jcefmaven:146.0.10'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+tasks.named('test') { useJUnitPlatform() }
 
 def platform = org.gradle.internal.os.OperatingSystem.current()
 def javafxOs = platform.isMacOsX() ? 'mac' : platform.isWindows() ? 'win' : 'linux'

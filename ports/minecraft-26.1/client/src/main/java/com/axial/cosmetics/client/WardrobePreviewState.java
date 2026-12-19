@@ -37,7 +37,7 @@ final class WardrobePreviewState extends AvatarRenderState {
         lightCoords=0xF000F0;
         this.ageInTicks=age;
         bodyRot=yaw;
-        skin=new PlayerSkin(skin.body(),cape==null?null:cape.asset(age),
+        this.skin=new PlayerSkin(skin.body(),cape==null?null:cape.asset(age),
                 null,skin.model(),skin.secure());
         showCape=cape!=null&&!CapeObstruction.wardrobeBlocks(this.accessories);
         // A little lift keeps the cape face clear of the mannequin's legs.
