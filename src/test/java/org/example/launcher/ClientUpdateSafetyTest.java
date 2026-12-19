@@ -47,6 +47,32 @@ class ClientUpdateSafetyTest {
                 http, directory.resolve("downloads"));
     }
 
+    @Test void launcherUpdateIsAvailableEvenWhenTheGamePayloadIsAlreadyCurrent() throws Exception {
+        Path game = game(500);
+        var updater = updater(100);
+        assertFalse(updater.updateStatusForRelease("1.0.500",ASSET,game).available());
+        var status = updater.launcherUpdateStatusForRelease("1.0.500",ASSET);
+        assertTrue(status.available());
+        assertEquals("1.0.500",status.version());
+        assertEquals(ASSET,status.downloadUri());
+        assertFalse(updater.launcherUpdateStatusForRelease("1.0.100",ASSET).available());
+        assertFalse(updater.launcherUpdateStatusForRelease("1.0.99",ASSET).available());
+        assertFalse(updater.launcherUpdateStatusForRelease("invalid",ASSET).available());
+    }
+
+    @Test void launcherOnlyCheckFindsTheReleaseWithoutOpeningEitherGameDirectory() throws Exception {
+        String releases = """
+                [{"tag_name":"v1.0.501","draft":false,"prerelease":false,"assets":[
+                  {"name":"app.zip","browser_download_url":"https://example.com/client.zip"}]}]
+                """;
+        var updater = updater(500,response(200,releases.getBytes(StandardCharsets.UTF_8)));
+        var status = updater.checkForLauncherUpdate();
+        assertTrue(status.available());
+        assertEquals("1.0.501",status.version());
+        assertFalse(Files.exists(directory.resolve("client")));
+        assertFalse(Files.exists(directory.resolve("clients")));
+    }
+
     private byte[] mod(String version) throws IOException {
         return jar(List.of("version.properties", "client.class"), List.of(
                 ("app.version=" + version + "\n").getBytes(StandardCharsets.UTF_8), new byte[]{1, 2, 3}));

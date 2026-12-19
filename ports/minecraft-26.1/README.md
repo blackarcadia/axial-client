@@ -43,6 +43,14 @@ Launcher accounts and launcher preferences are shared. Selection is locked
 while preparation or launch is running. Java 25 is provisioned separately
 when the launcher's current Java runtime is too old for 26.1.
 
+Launcher updates are checked with either version selected, independently of
+the installed game payload. The platform release is downloaded and verified,
+then the existing launcher migration helper applies it after the launcher
+closes. Players reopen the launcher to use the new build; no manual reinstall
+is needed. Launchers shipped before this fix only check launcher updates on
+the 1.21.11 path: select that version once, allow its updater to finish, then
+close and reopen to receive this fix.
+
 The 26.1 installer stages and verifies the full distribution before replacing
 managed mod files. Failed commits restore the previous mods. Wrong game
 versions, bad checksums, release-build mismatches and downgrades are rejected.

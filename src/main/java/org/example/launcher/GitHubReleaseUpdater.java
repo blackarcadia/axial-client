@@ -45,6 +45,14 @@ public final class GitHubReleaseUpdater {
     }
 
     public UpdateStatus checkForUpdate(Path gameDir) throws IOException {
+        return checkForUpdate(gameDir,false);
+    }
+
+    public UpdateStatus checkForLauncherUpdate() throws IOException {
+        return checkForUpdate(null,true);
+    }
+
+    private UpdateStatus checkForUpdate(Path gameDir,boolean launcherOnly) throws IOException {
         Request request = new Request.Builder()
                 .url(API_BASE + buildInfo.githubOwner() + "/" + buildInfo.githubRepo() + "/releases?per_page=100")
                 .header("Accept", "application/vnd.github+json")
@@ -74,8 +82,15 @@ public final class GitHubReleaseUpdater {
             if (assetUrl == null) {
                 return UpdateStatus.notAvailable("Newest release has no update asset");
             }
-            return updateStatusForRelease(tag, URI.create(assetUrl), gameDir);
+            return launcherOnly ? launcherUpdateStatusForRelease(tag,URI.create(assetUrl))
+                    : updateStatusForRelease(tag, URI.create(assetUrl), gameDir);
         }
+    }
+
+    UpdateStatus launcherUpdateStatusForRelease(String tag,URI assetUrl) {
+        if (buildNumber(tag)<0) return UpdateStatus.notAvailable("Published release has no valid build number");
+        return buildNumber(tag)>buildNumber(buildInfo.appVersion())
+                ? UpdateStatus.available(tag,assetUrl) : UpdateStatus.upToDate(buildInfo.appVersion());
     }
 
     UpdateStatus updateStatusForRelease(String tag, URI assetUrl, Path gameDir) throws IOException {
