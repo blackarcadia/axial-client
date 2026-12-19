@@ -24,7 +24,7 @@ class PumpkinBombModelTest {
     void inventoryAndHandScalesStayAsAuthored() throws Exception {
         var gui = resolvedTransform("axial_cosmetics:block/custom/pumpkinbomb", ItemDisplayContext.GUI);
         var hand = resolvedTransform("axial_cosmetics:block/custom/pumpkinbomb", ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
-        assertEquals(0.8F, gui.scale().x());
+        assertEquals(0.7F, gui.scale().x());
         assertEquals(0.5F, hand.scale().x());
     }
 

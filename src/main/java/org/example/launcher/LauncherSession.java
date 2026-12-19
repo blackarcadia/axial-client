@@ -51,6 +51,14 @@ final class LauncherSession {
         });
     }
 
+    synchronized boolean reprepare(Runnable change) {
+        if (state.phase()!=Phase.NEW && state.phase()!=Phase.READY && state.phase()!=Phase.FAILED) return false;
+        change.run();
+        set(Phase.NEW,"Preparing selected Minecraft version",0);
+        prepare();
+        return true;
+    }
+
     synchronized void play() {
         if (state.phase() != Phase.READY) return;
         set(Phase.LAUNCHING, "Preparing account", 100);

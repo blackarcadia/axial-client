@@ -1,0 +1,225 @@
+package com.axial.cosmetics.client;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+
+public final class ItemScalerSettingsScreen extends Screen {
+    private static final int PANEL_WIDTH = 452;
+    private static final int PANEL_HEIGHT = 168;
+    private static final int PANEL_PADDING = 18;
+    private static final int BACK_BUTTON_WIDTH = 24;
+    private static final int BACK_BUTTON_HEIGHT = 18;
+    private static final FontDescription.Resource UI_FONT = new FontDescription.Resource(Identifier.fromNamespaceAndPath("axialutils", "ui_clean"));
+
+    private final Screen parent;
+    private final ScaleSliderWidget mainHandSlider;
+    private final ScaleSliderWidget offHandSlider;
+    private int panelX;
+    private int panelY;
+
+    public ItemScalerSettingsScreen(Screen parent) {
+        super(uiText("ITEM SCALER"));
+        this.parent = parent;
+        this.mainHandSlider = new ScaleSliderWidget(0, 0, 0, 20, HandTarget.MAIN_HAND);
+        this.offHandSlider = new ScaleSliderWidget(0, 0, 0, 20, HandTarget.OFF_HAND);
+    }
+
+    @Override
+    protected void init() {
+        rebuildLayout();
+        addRenderableWidget(mainHandSlider);
+        addRenderableWidget(offHandSlider);
+        mainHandSlider.updateFromConfig();
+        offHandSlider.updateFromConfig();
+    }
+
+    @Override
+    public void onClose() {
+        ItemScalerConfig.save();
+        Minecraft.getInstance().setScreen(null);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+        super.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        rebuildLayout();
+        drawPanel(context);
+        MenuHeader.draw(context,font,panelX+50,panelY+3,PANEL_WIDTH-68,30,"ITEM SCALER");
+
+        drawBackButton(context, mouseX, mouseY);
+        drawSliderLabel(context, "HELD ITEM", mainHandSlider.getX(), mainHandSlider.getY());
+        drawSliderLabel(context, "OFF HAND", offHandSlider.getX(), offHandSlider.getY());
+        drawSliderFrame(context, mainHandSlider.getX(), mainHandSlider.getY(), mainHandSlider.getWidth(), mainHandSlider.getHeight(), mainHandSlider.scale());
+        drawSliderFrame(context, offHandSlider.getX(), offHandSlider.getY(), offHandSlider.getWidth(), offHandSlider.getHeight(), offHandSlider.scale());
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (click.button() == 0 && inside(click.x(), click.y(), panelX + PANEL_PADDING, panelY + 6, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT)) {
+            ItemScalerConfig.save();
+            returnToModsMenu();
+            return true;
+        }
+        return super.mouseClicked(click, doubled);
+    }
+
+    private void rebuildLayout() {
+        panelX = (width - PANEL_WIDTH) / 2;
+        panelY = Math.max(16, (height - PANEL_HEIGHT) / 2);
+        int sliderWidth = PANEL_WIDTH - PANEL_PADDING * 2;
+        int firstSliderY = panelY + 58;
+        mainHandSlider.setPosition(panelX + PANEL_PADDING, firstSliderY);
+        mainHandSlider.setWidth(sliderWidth);
+        offHandSlider.setPosition(panelX + PANEL_PADDING, firstSliderY + 42);
+        offHandSlider.setWidth(sliderWidth);
+    }
+
+    private void drawPanel(GuiGraphicsExtractor context) {
+        context.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xE8101018);
+        context.fill(panelX + 1, panelY + 1, panelX + PANEL_WIDTH - 1, panelY + 2, 0x44FFFFFF);
+        context.outline(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, 0xD08F5DFF);
+    }
+
+    private void drawSliderLabel(GuiGraphicsExtractor context, String label, int sliderX, int sliderY) {
+        context.text(font, uiText(label), sliderX + 2, sliderY - 12, 0xFFC6D0F3);
+    }
+
+    private void drawSliderFrame(GuiGraphicsExtractor context, int x, int y, int sliderWidth, int sliderHeight, float scale) {
+        float progress = (scale - ItemScalerConfig.MIN_SCALE) / (ItemScalerConfig.MAX_SCALE - ItemScalerConfig.MIN_SCALE);
+        int handleX = x + Math.round(progress * (sliderWidth - 8));
+        context.fill(x, y, x + sliderWidth, y + sliderHeight, 0xF00E1018);
+        context.fill(x + 1, y + 1, x + sliderWidth - 1, y + 2, 0x66FFFFFF);
+        context.fill(x + 2, y + sliderHeight / 2 - 2, x + sliderWidth - 2, y + sliderHeight / 2 + 2, 0xCC2A2F3C);
+        context.fill(x + 2, y + sliderHeight / 2 - 2, handleX + 4, y + sliderHeight / 2 + 2, 0xFF8AF0C2);
+        context.fill(handleX, y + 2, handleX + 8, y + sliderHeight - 2, 0xFFE9D9FF);
+        context.outline(handleX, y + 2, 8, sliderHeight - 4, 0xFF8F5DFF);
+        context.outline(x, y, sliderWidth, sliderHeight, 0xFF8F5DFF);
+
+        String label = "SCALE: " + String.format(Locale.ROOT, "%.2fx", scale);
+        context.centeredText(font, uiText(label), x + sliderWidth / 2, y + 6, 0xFFFFFFFF);
+    }
+
+    private void drawBackButton(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        ModMenuBackButton.draw(context, panelX + PANEL_PADDING, panelY + 6, mouseX, mouseY);
+    }
+
+    private void returnToModsMenu() {
+        try {
+            Object rootParent = parent;
+            if (rootParent != null && "org.axial.axialutils.client.AxialConfigScreen".equals(rootParent.getClass().getName())) {
+                rootParent = getParentScreen(rootParent);
+            }
+
+            Class<?> screenClass = Class.forName("org.axial.axialutils.client.AxialConfigScreen");
+            Class<?> modeClass = Class.forName("org.axial.axialutils.client.AxialConfigScreen$Mode");
+            Object mainMode = Enum.valueOf(modeClass.asSubclass(Enum.class), "MAIN");
+            Object screen = screenClass.getConstructor(Screen.class, modeClass).newInstance(rootParent, mainMode);
+            if (screen instanceof Screen modsScreen) {
+                Minecraft.getInstance().setScreen(modsScreen);
+                return;
+            }
+        } catch (ReflectiveOperationException | ClassCastException ignored) {
+        }
+
+        Minecraft.getInstance().setScreen(parent);
+    }
+
+    private static Object getParentScreen(Object screen) throws ReflectiveOperationException {
+        Field parentField = screen.getClass().getDeclaredField("parent");
+        parentField.setAccessible(true);
+        return parentField.get(screen);
+    }
+
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
+        return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
+    }
+
+    private static Component uiText(String value) {
+        return ClientMenuText.literal(value).withStyle(style -> style.withFont(UI_FONT));
+    }
+
+    private enum HandTarget {
+        MAIN_HAND("MAIN HAND") {
+            @Override
+            float scale() {
+                return ItemScalerConfig.mainHandScale();
+            }
+
+            @Override
+            void setScale(float scale) {
+                ItemScalerConfig.setMainHandScale(scale);
+            }
+        },
+        OFF_HAND("OFF HAND") {
+            @Override
+            float scale() {
+                return ItemScalerConfig.offHandScale();
+            }
+
+            @Override
+            void setScale(float scale) {
+                ItemScalerConfig.setOffHandScale(scale);
+            }
+        };
+
+        private final String label;
+
+        HandTarget(String label) {
+            this.label = label;
+        }
+
+        abstract float scale();
+
+        abstract void setScale(float scale);
+    }
+
+    private final class ScaleSliderWidget extends AbstractSliderButton {
+        private final HandTarget target;
+
+        private ScaleSliderWidget(int x, int y, int width, int height, HandTarget target) {
+            super(x, y, width, height, Component.empty(), 0.0);
+            this.target = target;
+            updateFromConfig();
+        }
+
+        private void updateFromConfig() {
+            setValue(scaleToSliderValue(target.scale()));
+            updateMessage();
+        }
+
+        private float scale() {
+            return target.scale();
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(uiText("SCALE: " + String.format(Locale.ROOT, "%.2fx", sliderValueToScale((float) value))));
+        }
+
+        @Override
+        protected void applyValue() {
+            target.setScale(sliderValueToScale((float) value));
+            updateMessage();
+        }
+
+    }
+
+    private static float sliderValueToScale(float sliderValue) {
+        float progress = Math.max(0.0f, Math.min(1.0f, sliderValue));
+        return ItemScalerConfig.MIN_SCALE + progress * (ItemScalerConfig.MAX_SCALE - ItemScalerConfig.MIN_SCALE);
+    }
+
+    private static float scaleToSliderValue(float scaleValue) {
+        float clamped = Math.max(ItemScalerConfig.MIN_SCALE, Math.min(ItemScalerConfig.MAX_SCALE, scaleValue));
+        return (clamped - ItemScalerConfig.MIN_SCALE) / (ItemScalerConfig.MAX_SCALE - ItemScalerConfig.MIN_SCALE);
+    }
+}

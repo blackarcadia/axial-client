@@ -31,6 +31,27 @@ class LauncherPanelTest {
         });
     }
 
+    @Test
+    void versionSelectorUsesExactVersionsAndLocksDuringPreparation() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            LauncherPanel panel = new LauncherPanel(() -> {}, () -> {});
+            var selected = new java.util.ArrayList<MinecraftVersion>();
+            panel.versions(MinecraftVersion.V1_21_11, selected::add);
+            JComboBox<?> selector = (JComboBox<?>) named(panel, "minecraft-version");
+            assertEquals(2, selector.getItemCount());
+            assertEquals(MinecraftVersion.V1_21_11, selector.getSelectedItem());
+            selector.setSelectedItem(MinecraftVersion.V26_1);
+            assertEquals(java.util.List.of(MinecraftVersion.V26_1), selected);
+            panel.state(new LauncherSession.State(LauncherSession.Phase.PREPARING, "Preparing", 0));
+            assertFalse(selector.isEnabled());
+            panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready", 100));
+            assertTrue(selector.isEnabled());
+            panel.setSize(860, 560); layout(panel);
+            assertTrue(selector.getWidth() >= 155);
+            assertFalse(selector.getBounds().intersects(named(panel, "play").getBounds()));
+        });
+    }
+
     private static BufferedImage capture(JComponent component) {
         BufferedImage image = new BufferedImage(component.getWidth(), component.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = image.createGraphics(); component.printAll(graphics); graphics.dispose(); return image;

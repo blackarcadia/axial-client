@@ -72,7 +72,7 @@ public class ColorRowsRegressionTest implements Opcodes {
             // Check that the production redirect targets this exact obsolete field.
             AnnotationNode redirect = handler.visibleAnnotations.stream()
                     .filter(a -> a.desc.endsWith("/Redirect;")).findFirst().orElseThrow();
-            AnnotationNode at = (AnnotationNode) annotationValue(redirect, "at");
+            AnnotationNode at = (AnnotationNode) ((List<?>) annotationValue(redirect, "at")).getFirst();
             assertEquals("addColorRows", ((List<?>) annotationValue(redirect, "method")).getFirst());
             assertEquals("L" + GROUP + ";RUPTURE:L" + GROUP + ";", annotationValue(at, "target"));
             fixture.methods.add(handler);

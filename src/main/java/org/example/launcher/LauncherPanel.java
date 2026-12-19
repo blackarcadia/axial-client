@@ -34,6 +34,9 @@ final class LauncherPanel extends JPanel {
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
     private final LauncherAccountPicker account = new LauncherAccountPicker();
     private final JLabel status = label("Checking for updates", 12, false, INK);
+    private final JComboBox<MinecraftVersion> gameVersion = new JComboBox<>(MinecraftVersion.values());
+    private MinecraftVersion selectedVersion=MinecraftVersion.V1_21_11;
+    private boolean updatingVersion;
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
     private final JButton play = new LauncherLaunchButton();
     private final LauncherPromotionCard feature;
@@ -114,6 +117,13 @@ final class LauncherPanel extends JPanel {
         dock.add(account);
         dock.add(status);
         dock.add(version);
+        gameVersion.setName("minecraft-version");
+        gameVersion.setFont(face(11,false));
+        gameVersion.setForeground(INK);
+        gameVersion.setBackground(new Color(34,27,47));
+        gameVersion.setToolTipText("Choose Minecraft version");
+        gameVersion.getAccessibleContext().setAccessibleName("Minecraft version");
+        dock.add(gameVersion);
         progress.setForeground(BRAND);
         progress.setBackground(new Color(52, 43, 66));
         progress.setBorderPainted(false);
@@ -307,8 +317,22 @@ final class LauncherPanel extends JPanel {
         play.setBounds(buttonX, 15, buttonWidth, 66);
         int detailX = buttonX + buttonWidth + 25, detailWidth = dockWidth - detailX - 22;
         status.setBounds(detailX, 23, detailWidth, 18);
-        version.setBounds(detailX, 46, detailWidth, 15);
+        gameVersion.setBounds(detailX, 44, Math.min(detailWidth,155), 22);
+        version.setBounds(detailX, 76, detailWidth, 12);
         progress.setBounds(detailX, 69, detailWidth, 3);
+    }
+
+    void versions(MinecraftVersion selected,Consumer<MinecraftVersion> choose) {
+        setVersion(selected);
+        gameVersion.addActionListener(event->{
+            if(!updatingVersion){selectedVersion=(MinecraftVersion)gameVersion.getSelectedItem();choose.accept(selectedVersion);repaint();}
+        });
+    }
+    void setVersion(MinecraftVersion selected) {
+        updatingVersion=true;
+        try{selectedVersion=selected;gameVersion.setSelectedItem(selected);}
+        finally{updatingVersion=false;}
+        repaint();
     }
 
     void account(String name) {
@@ -335,6 +359,7 @@ final class LauncherPanel extends JPanel {
         play.setEnabled(!accountBusy && (state.phase() == LauncherSession.Phase.READY || retry));
         account.setEnabled(!accountBusy && state.phase()!=LauncherSession.Phase.LAUNCHING
                 && state.phase()!=LauncherSession.Phase.LAUNCHED && state.phase()!=LauncherSession.Phase.CLOSED);
+        gameVersion.setEnabled(state.phase()==LauncherSession.Phase.NEW||state.phase()==LauncherSession.Phase.READY||state.phase()==LauncherSession.Phase.FAILED);
         play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "LAUNCH" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
         requestAnimation();
     }
@@ -379,7 +404,7 @@ final class LauncherPanel extends JPanel {
             }
             hero.setFont(face(11, false));
             hero.setColor(new Color(217, 207, 234));
-            String caption = "MINECRAFT 1.21.11  /  FABRIC";
+            String caption = "MINECRAFT "+selectedVersion.id()+"  /  FABRIC";
             hero.drawString(caption, (w - hero.getFontMetrics().stringWidth(caption)) / 2, logoY + logoHeight + 22);
             hero.dispose();
         }

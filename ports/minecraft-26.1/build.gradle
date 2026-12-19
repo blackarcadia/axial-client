@@ -1,0 +1,25 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.15.5' apply false
+}
+subprojects {
+    apply plugin: 'net.fabricmc.fabric-loom'
+    group = 'com.axial'
+    version = rootProject.findProperty('appVersion') ?: '26.1-port-dev'
+    repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net' } }
+    java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+    tasks.withType(JavaCompile).configureEach { options.release = 25; options.compilerArgs += ['-Xmaxerrs', '500'] }
+    dependencies {
+        minecraft 'com.mojang:minecraft:26.1'
+        implementation 'net.fabricmc:fabric-loader:0.19.5'
+        implementation 'net.fabricmc.fabric-api:fabric-api:0.155.5+26.1.2'
+        implementation files(rootProject.fileTree('dependencies') { include '*.jar' })
+        compileOnly files(rootProject.fileTree('compile-libraries') { include '*.jar' })
+    }
+}
+
+subprojects {
+    tasks.named('processResources') {
+        inputs.property('appVersion', project.version)
+        filesMatching('fabric.mod.json') { expand(version: project.version) }
+    }
+}

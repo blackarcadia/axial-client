@@ -1,0 +1,12 @@
+{
+  "net.minecraft.client.renderer.state.CameraRenderState": "net.minecraft.client.renderer.state.level.CameraRenderState",
+  "net.minecraft.client.renderer.block.model.BlockStateModel": "net.minecraft.client.renderer.block.dispatch.BlockStateModel",
+  "net.minecraft.world.level.BlockAndTintGetter": "net.minecraft.client.renderer.block.BlockAndTintGetter",
+  "net.minecraft.client.renderer.state.LevelRenderState": "net.minecraft.client.renderer.state.level.LevelRenderState",
+  "net.minecraft.client.renderer.block.model.BakedQuad": "net.minecraft.client.resources.model.geometry.BakedQuad",
+  "net.minecraft.client.renderer.state.WorldBorderRenderState": "net.minecraft.client.renderer.state.level.WorldBorderRenderState",
+  "net.minecraft.client.gui.render.state.GuiRenderState": "net.minecraft.client.renderer.state.gui.GuiRenderState",
+  "net.minecraft.client.renderer.block.model.SingleVariant": "net.minecraft.client.renderer.block.dispatch.SingleVariant",
+  "net.minecraft.client.gui.GuiGraphics": "net.minecraft.client.gui.GuiGraphicsExtractor",
+  "net.minecraft.client.renderer.block.model.BlockModelPart": "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart"
+}

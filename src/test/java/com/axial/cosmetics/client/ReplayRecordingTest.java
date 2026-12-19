@@ -52,14 +52,18 @@ class ReplayRecordingTest {
         private final Object buttonStartStop=new Object(),buttonPauseResume=new Object();
         Controls(ReplayRecorderStatus status){packetListener=status;}
     }
-    @Test void cachedPauseScreenControlsHideWhileOffAndNeverReactivateAClosedRecording()throws Exception {
-        var setting=ReplayRecordingConfig.class.getDeclaredField("enabled");setting.setAccessible(true);var old=setting.get(null);
-        try {
-            var finished=new AtomicBoolean();var controls=new Controls(finished::get);ReplayRecordingConfig.registerControls(controls);
-            setting.set(null,true);assertFalse(ReplayRecordingConfig.hideControl(controls.buttonStartStop));assertTrue(ReplayRecordingConfig.controlsEnabled(controls));
-            setting.set(null,false);assertTrue(ReplayRecordingConfig.hideControl(controls.buttonStartStop));assertTrue(ReplayRecordingConfig.hideControl(controls.buttonPauseResume));assertFalse(ReplayRecordingConfig.controlsEnabled(controls));
-            finished.set(true);setting.set(null,true);assertTrue(ReplayRecordingConfig.hideControl(controls.buttonStartStop));assertFalse(ReplayRecordingConfig.controlsEnabled(controls));
-        }finally{setting.set(null,old);}
+    @Test void cachedPauseScreenControlsHideWhileOffAndNeverReactivateAClosedRecording() {
+        var finished=new AtomicBoolean();var controls=new Controls(finished::get);ReplayRecordingConfig.registerControls(controls);
+        assertFalse(ReplayRecordingConfig.hideControl(controls.buttonStartStop,true));assertTrue(ReplayRecordingConfig.controlsEnabled(controls,true));
+        assertTrue(ReplayRecordingConfig.hideControl(controls.buttonStartStop,false));assertTrue(ReplayRecordingConfig.hideControl(controls.buttonPauseResume,false));assertFalse(ReplayRecordingConfig.controlsEnabled(controls,false));
+        finished.set(true);assertTrue(ReplayRecordingConfig.hideControl(controls.buttonStartStop,true));assertFalse(ReplayRecordingConfig.controlsEnabled(controls,true));
+    }
+    @Test void missingMinecraftSessionDeniesRecordingAndHidesControls() {
+        assertFalse(DeveloperAccess.allowed());
+        assertFalse(ReplayRecordingConfig.enabled());
+        var controls=new Controls(()->false);ReplayRecordingConfig.registerControls(controls);
+        assertTrue(ReplayRecordingConfig.hideControl(controls.buttonStartStop));
+        assertFalse(ReplayRecordingConfig.controlsEnabled(controls));
     }
     public static final class Packet {int references=1;public boolean release(){references--;return true;}}
     @Test void skippedReplayPacketReleasesItsOwnedBufferReference() {

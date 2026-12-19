@@ -1,0 +1,128 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_232"
+        }
+      },
+      {
+        "threshold": 246,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/calculus"
+        }
+      },
+      {
+        "threshold": 257,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_257"
+        }
+      },
+      {
+        "threshold": 273,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_273"
+        }
+      },
+      {
+        "threshold": 274,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_274"
+        }
+      },
+      {
+        "threshold": 275,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_275"
+        }
+      },
+      {
+        "threshold": 276,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_276"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:special",
+          "base": "minecraft:item/light_gray_bed",
+          "model": {
+            "type": "minecraft:bed",
+            "part": "head",
+            "texture": "minecraft:light_gray"
+          },
+          "transformation": {
+            "left_rotation": [
+              0.0,
+              -0.70710677,
+              0.70710677,
+              0.0
+            ],
+            "right_rotation": [
+              -0.0,
+              -0.0,
+              -0.0,
+              1.0
+            ],
+            "scale": [
+              0.99999994,
+              0.9999999,
+              0.9999999
+            ],
+            "translation": [
+              0.99999994,
+              0.5625,
+              0.99999994
+            ]
+          }
+        },
+        {
+          "type": "minecraft:special",
+          "base": "minecraft:item/light_gray_bed",
+          "model": {
+            "type": "minecraft:bed",
+            "part": "foot",
+            "texture": "minecraft:light_gray"
+          },
+          "transformation": {
+            "left_rotation": [
+              0.0,
+              -0.70710677,
+              0.70710677,
+              0.0
+            ],
+            "right_rotation": [
+              -0.0,
+              -0.0,
+              -0.0,
+              1.0
+            ],
+            "scale": [
+              0.99999994,
+              0.9999999,
+              0.9999999
+            ],
+            "translation": [
+              0.99999994,
+              0.5625,
+              -5.9604645e-08
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

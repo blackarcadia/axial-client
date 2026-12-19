@@ -35,7 +35,10 @@ public final class ReplayRecordingConfig {
         });
     }
     public static boolean hideControl(Object button) {
-        var recorder=buttons.get(button);return recorder!=null&&(!enabled()||recorder.axial$isFinished());
+        return hideControl(button,enabled());
+    }
+    static boolean hideControl(Object button,boolean recordingEnabled) {
+        var recorder=buttons.get(button);return recorder!=null&&(!recordingEnabled||recorder.axial$isFinished());
     }
     public static void registerControls(Object controls) {
         try {
@@ -44,7 +47,10 @@ public final class ReplayRecordingConfig {
         }catch(ReflectiveOperationException ex){throw new IllegalStateException("Replay recording controls API changed",ex);}
     }
     public static boolean controlsEnabled(Object controls) {
-        if(!enabled())return false;
+        return controlsEnabled(controls,enabled());
+    }
+    static boolean controlsEnabled(Object controls,boolean recordingEnabled) {
+        if(!recordingEnabled)return false;
         try {var field=controls.getClass().getDeclaredField("packetListener");field.setAccessible(true);return !((ReplayRecorderStatus)field.get(controls)).axial$isFinished();}
         catch(ReflectiveOperationException ex){throw new IllegalStateException("Replay recording controls API changed",ex);}
     }

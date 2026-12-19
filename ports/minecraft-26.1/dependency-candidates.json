@@ -1,0 +1,1299 @@
+[
+  {
+    "project": "iris",
+    "id": "sZbVsl2Q",
+    "version": "1.11.4+26.1-fabric",
+    "file": {
+      "id": "aUEEO0pB",
+      "hashes": {
+        "sha1": "6a345caf8850e38dccd076f984cf02d6ec39ed83",
+        "sha512": "d99b309d282edb1266dfbdfeda792beba1f808334489604818d6b298c328393dcd7eb5b28a56cea14c9cf8e4eb9c088cb2e80b228b3427a836d154a368b1bcb9"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/sZbVsl2Q/iris-fabric-1.11.4%2Bmc26.1.2.jar",
+      "filename": "iris-fabric-1.11.4+mc26.1.2.jar",
+      "primary": true,
+      "size": 2792203,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.11.4+mc26.1.2",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.9.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee784c.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "iris",
+    "id": "5H9TsVy4",
+    "version": "1.11.3+26.1-fabric",
+    "file": {
+      "id": "GQP1tqIT",
+      "hashes": {
+        "sha512": "0c137cfe0dac2df2736dae0fb281dfb058e366822b17f5c0859f6a9da220f7751b4c6af477b6396e61772181a276835b31055b46e0d880e8e4e10916b19b46ed",
+        "sha1": "d0f27f1df3aa248e25219dd621fbf72fd12e05c6"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/5H9TsVy4/iris-fabric-1.11.3%2Bmc26.1.2.jar",
+      "filename": "iris-fabric-1.11.3+mc26.1.2.jar",
+      "primary": true,
+      "size": 2791069,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.11.3+mc26.1.2",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.9.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee784c.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "iris",
+    "id": "e4ioH5mG",
+    "version": "1.11.2+26.1-fabric",
+    "file": {
+      "id": "nXyPVDkJ",
+      "hashes": {
+        "sha512": "46db54abb42324fbbfb9874c53dd323b6397f33372e901255a0ea3a63083db57f5ee4445fba7287462054d22771c249069a1c44cae3d625416d6e1a3ea9b5314",
+        "sha1": "5f23dc2bae9fa28a18ef1ec6a60c0d6f8fcc5b13"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/e4ioH5mG/iris-fabric-1.11.2%2Bmc26.1.2.jar",
+      "filename": "iris-fabric-1.11.2+mc26.1.2.jar",
+      "primary": true,
+      "size": 2815786,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.11.2+mc26.1.2",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.9.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee784c.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "iris",
+    "id": "MwcLS51S",
+    "version": "1.10.9+26.1-fabric",
+    "file": {
+      "id": "5wr8wg5X",
+      "hashes": {
+        "sha512": "01714943b36e7b78618bf133a20da489197322e20ebc2d9858f15bb57ac198fdab23dac6c917d6239ad3fe2e7c47f53fb387d475805eb7269fbfc16e30664155",
+        "sha1": "c30e04509a1b284372cb9037b07714d4223ae91a"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/MwcLS51S/iris-fabric-1.10.9%2Bmc26.1.1.jar",
+      "filename": "iris-fabric-1.10.9+mc26.1.1.jar",
+      "primary": true,
+      "size": 2803860,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.10.9+mc26.1.1",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.8.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece0632347.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee7847.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "iris",
+    "id": "Yi5E3d2l",
+    "version": "1.10.8+26.1-fabric",
+    "file": {
+      "id": "Fow0MCPA",
+      "hashes": {
+        "sha1": "8abc14f32d78721682c37a28f634f12e879b7f91",
+        "sha512": "287001e89beed106614fd6d9db20d8605d3ad9b3d1fb25878a58782a8867dfd0ba64750ab5c0c90ccdc666c687009711f4e40bd385fc2a8d0d6e3c7008dff02a"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/Yi5E3d2l/iris-fabric-1.10.8%2Bmc26.1.jar",
+      "filename": "iris-fabric-1.10.8+mc26.1.jar",
+      "primary": true,
+      "size": 2799211,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.10.8+mc26.1",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.8.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece0632359.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee7859.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "iris",
+    "id": "4cGUAiJ6",
+    "version": "1.10.7+26.1-fabric",
+    "file": {
+      "id": "PbMvx0ZF",
+      "hashes": {
+        "sha1": "1ec23289a1ff83ab4187232138c6da496eb11536",
+        "sha512": "643266c6adbd5c29c57c360060c5930df19a618446d8ed37d1058c94a2c4aa087a8d6afdbfeb1e292750d611e911328840a4d872fd0972e3a6f4cc58b91c6a2f"
+      },
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/4cGUAiJ6/iris-fabric-1.10.7%2Bmc26.1.jar",
+      "filename": "iris-fabric-1.10.7+mc26.1.jar",
+      "primary": true,
+      "size": 2797340,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "iris",
+      "version": "1.10.7+mc26.1",
+      "name": "Iris",
+      "description": "A modern shaders mod for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "contact": {
+        "homepage": "https://github.com/IrisShaders/Iris",
+        "sources": "https://github.com/IrisShaders/Iris.git",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "license": "LGPL-3.0-only",
+      "icon": "assets/iris/textures/gui/iris-logo.png",
+      "environment": "client",
+      "entrypoints": {
+        "modmenu": [
+          "net.irisshaders.iris.compat.modmenu.ModMenuIntegration"
+        ],
+        "sodium:config_api_user": [
+          "net.irisshaders.iris.compat.sodium.config.IrisConfig"
+        ]
+      },
+      "mixins": [
+        "mixins.iris.json",
+        "mixins.iris.fabric.json",
+        "mixins.iris.vertexformat.json",
+        "mixins.iris.bettermipmaps.json",
+        "mixins.iris.compat.sodium.json",
+        "mixins.iris.compat.dh.json",
+        "mixins.iris.fixes.maxfpscrash.json"
+      ],
+      "accessWidener": "iris.accesswidener",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.8.x"
+        ]
+      },
+      "breaks": {
+        "embeddium": "*",
+        "iris-explorer": "*",
+        "originsenhanced": "<=1.3.2",
+        "colormatic": "<=3.0.0",
+        "bedrockwaters": "<=1.6.0",
+        "batchedentityrendering": "*",
+        "canvas": "*",
+        "optifabric": "*",
+        "worldeditcui": "<1.18.1",
+        "physicsmod": "<=3.0.13",
+        "distanthorizons": "<=2.1.99",
+        "immersive_portals": "<=1.4.2"
+      },
+      "custom": {
+        "sodium:options": {
+          "mixin.features.render.world.sky": false
+        },
+        "mc-publish": {
+          "loaders": [
+            "fabric",
+            "quilt"
+          ]
+        },
+        "loom:injected_interfaces": {
+          "com/mojang/blaze3d/pipeline/RenderTarget": [
+            "net/irisshaders/iris/mixinterface/RenderTargetInterface"
+          ],
+          "com/mojang/blaze3d/textures/GpuTexture": [
+            "net/irisshaders/iris/mixinterface/GpuTextureInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPassBackend": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "com/mojang/blaze3d/systems/RenderPass": [
+            "net/irisshaders/iris/mixinterface/RenderPassInterface"
+          ],
+          "net/minecraft/client/renderer/rendertype/RenderType": [
+            "net/irisshaders/iris/mixinterface/RenderTypeInterface"
+          ],
+          "net/minecraft/client/renderer/ItemInHandRenderer": [
+            "net/irisshaders/iris/mixinterface/ItemInHandInterface"
+          ]
+        }
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/antlr4-runtime-4.13.1.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece0632359.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-key-mapping-api-v1-2.0.4+e2bdee7859.jar"
+        },
+        {
+          "file": "META-INF/jars/glsl-transformer-3.0.0-pre3.jar"
+        },
+        {
+          "file": "META-INF/jars/jcpp-1.4.14.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "DbwDFxI9",
+    "version": "0.28.13",
+    "file": {
+      "id": "BuRKSCW7",
+      "hashes": {
+        "sha512": "dfddc99274c6f41777e34378fd7351497cd7a0d4a5bc5d48943ff9107ce6805e541359211ca37c2b13247773cf0188a21d3f1baaff0b39298d08b2e9f83f757f",
+        "sha1": "38c6aa282c8942083de0e02c8556f4ec85dee869"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/DbwDFxI9/malilib-fabric-26.1.2-0.28.13.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.13.jar",
+      "primary": true,
+      "size": 2086085,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.13",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.9.1-",
+        "iris": "<1.11.2-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.11-",
+        "minihud": "<0.39.9-",
+        "tweakeroo": "<0.28.7-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.2+a217cccf4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "FItuNokS",
+    "version": "0.28.12",
+    "file": {
+      "id": "Fs0bzsH7",
+      "hashes": {
+        "sha1": "63948feb57a7d3410e5404a23cb7bd1bac25ece2",
+        "sha512": "e1ef04504991f395e30266f2cb006a17ec5657a00b6d84df4d327e486ac35944346e17bcb610d24c98b7ea828cac6f5c80968e09416d73847540dfee8436466a"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/FItuNokS/malilib-fabric-26.1.2-0.28.12.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.12.jar",
+      "primary": true,
+      "size": 2042597,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.12",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.11-",
+        "minihud": "<0.39.9-",
+        "tweakeroo": "<0.28.7-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "4qVbVLIv",
+    "version": "0.28.11",
+    "file": {
+      "id": "EkP1yXH9",
+      "hashes": {
+        "sha1": "f2f27b44c2b2ae7c92865d89f84f8dd9dbebade9",
+        "sha512": "9e1af3f719454b4aa71fb7d3ac56cb1874e9286e989dc3cf7004e6280c6fcfbb92cdae1854a9dd8d3cafc5e3ebbcadec3bb045ae5858b625abc540d509f51839"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/4qVbVLIv/malilib-fabric-26.1.2-0.28.11.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.11.jar",
+      "primary": true,
+      "size": 2038366,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.11",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.11-",
+        "minihud": "<0.39.9-",
+        "tweakeroo": "<0.28.7-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "won0w3AD",
+    "version": "0.28.10",
+    "file": {
+      "id": "JCJOFn8p",
+      "hashes": {
+        "sha512": "a28dcb2e0be26339db205c2fb436bb354525ce6a15b3bb80707854025fe4f18b238b958e1dbafb897a405a3058a999030f2101cb3df580600a66022b3dc023e5",
+        "sha1": "06b9f90bacd6c9a9b8a81804747ebacae7a6ca4e"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/won0w3AD/malilib-fabric-26.1.2-0.28.10.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.10.jar",
+      "primary": true,
+      "size": 2030234,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.10",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.11-",
+        "minihud": "<0.39.9-",
+        "tweakeroo": "<0.28.7-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "xGyGn0t9",
+    "version": "0.28.9",
+    "file": {
+      "id": "e0xYP4lD",
+      "hashes": {
+        "sha1": "7bb6ea5636847eafa3007ebb5a6464c9d367cbf4",
+        "sha512": "d5390421586b2a5dbc9d6ac9f004158c9da739400ce81460f7943c41ef9aed62a4b1c99bebd6f4788fc2b515325c04a5e93cae2969a24cf3a2010c8936a6b06d"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/xGyGn0t9/malilib-fabric-26.1.2-0.28.9.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.9.jar",
+      "primary": true,
+      "size": 1964555,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.9",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.8-",
+        "minihud": "<0.39.7-",
+        "tweakeroo": "<0.28.6-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "CtQZ4f1P",
+    "version": "0.28.8",
+    "file": {
+      "id": "TlGQylYR",
+      "hashes": {
+        "sha1": "abf88460c1d8b71d680654aff6d30b8760fe77bd",
+        "sha512": "7048ff7aee2c8d1e054110855ca4b540df6aaee6dd7208f299cc4b0eb72ab5dce17445244704dce49c418328e77080d3e1f1d949418d22be7ba14cd77010aad9"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/CtQZ4f1P/malilib-fabric-26.1.2-0.28.8.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.8.jar",
+      "primary": true,
+      "size": 1964514,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.8",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.8-",
+        "minihud": "<0.39.7-",
+        "tweakeroo": "<0.28.6-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  },
+  {
+    "project": "malilib",
+    "id": "a5Ad9ulA",
+    "version": "0.28.7",
+    "file": {
+      "id": "WJd8alUc",
+      "hashes": {
+        "sha1": "bdbeb3d555d699039418b97f1427e48b3cc20bed",
+        "sha512": "1c44ef2ed8ee42b1d956864a2ef13512c145cfafa61e13e20824c2923ecacfc6f7fa18bdeceaeebaadc2debd7130b1dfbcea8085e04d4a705b05632302f30ac3"
+      },
+      "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/a5Ad9ulA/malilib-fabric-26.1.2-0.28.7.jar",
+      "filename": "malilib-fabric-26.1.2-0.28.7.jar",
+      "primary": true,
+      "size": 1988253,
+      "file_type": null
+    },
+    "mod": {
+      "schemaVersion": 1,
+      "id": "malilib",
+      "name": "MaLiLib",
+      "version": "0.28.7",
+      "description": "A library mod required by masa's client-side mods",
+      "authors": [
+        "masa"
+      ],
+      "contributors": [
+        "Sakura-Ryoko"
+      ],
+      "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/malilib",
+        "issues": "https://github.com/maruohon/malilib/issues",
+        "sources": "https://github.com/maruohon/malilib",
+        "twitter": "https://twitter.com/maruohon",
+        "discord": "https://discordapp.com/channels/211786369951989762/453662800460644354/"
+      },
+      "license": "LGPLv3",
+      "icon": "assets/malilib/icon.png",
+      "environment": "client",
+      "entrypoints": {
+        "main": [
+          "fi.dy.masa.malilib.MaLiLib"
+        ],
+        "modmenu": [
+          "fi.dy.masa.malilib.compat.modmenu.ModMenuImpl"
+        ]
+      },
+      "mixins": [
+        "mixins.malilib.json"
+      ],
+      "accessWidener": "malilib.accesswidener",
+      "depends": {
+        "minecraft": "~26.1",
+        "fabric-networking-api-v1": ">=6.3.0",
+        "fabric-resource-loader-v1": "*"
+      },
+      "breaks": {
+        "sodium": "<0.8.9-",
+        "iris": "<1.10.9-",
+        "itemscroller": "<0.31.4-",
+        "litematica": "<0.27.7-",
+        "minihud": "<0.39.6-",
+        "tweakeroo": "<0.28.5-"
+      },
+      "jars": [
+        {
+          "file": "META-INF/jars/conditional-mixin-fabric-0.6.4.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-api-base-2.0.3+ece063234c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-networking-api-v1-6.3.1+554860db4c.jar"
+        },
+        {
+          "file": "META-INF/jars/fabric-resource-loader-v1-2.0.10+7c44c7324c.jar"
+        }
+      ]
+    }
+  }
+]

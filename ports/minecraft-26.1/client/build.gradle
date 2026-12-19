@@ -1,0 +1,57 @@
+base { archivesName = 'axial-cosmetics-26.1' }
+dependencies {
+    implementation project(':utils')
+    include project(':utils')
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.apache.commons:commons-compress:1.26.0'
+    implementation 'net.raphimc:MinecraftAuth:5.0.0'
+    implementation 'me.friwi:jcefmaven:146.0.10'
+}
+
+def platform = org.gradle.internal.os.OperatingSystem.current()
+def javafxOs = platform.isMacOsX() ? 'mac' : platform.isWindows() ? 'win' : 'linux'
+def javafxArch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? '-aarch64' : ''
+dependencies {
+    ['base', 'graphics', 'controls', 'media', 'swing', 'web'].each { module ->
+        implementation("org.openjfx:javafx-${module}:21.0.7:${javafxOs}${javafxArch}") { transitive = false }
+    }
+}
+
+processResources {
+    filesMatching('version.properties') {
+        expand(appVersion: project.version, appChannel: rootProject.findProperty('appChannel') ?: 'dev', clientVersion: project.version)
+    }
+}
+
+tasks.named('runClient') {
+    if (providers.gradleProperty('portDebug').isPresent()) {
+        jvmArgs '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5018'
+    }
+}
+
+// Assets stay shared with 1.21.11; only changed 26.1 schemas are overridden here.
+processResources {
+    from(rootProject.file('../../src/main/resources')) {
+        exclude '*.jar', 'fabric.mod.json', 'version.properties', 'axial-cosmetics.mixins.json'
+        exclude 'assets/minecraft/items/*_bed.json'
+    }
+}
+tasks.named('compileJava', JavaCompile) {
+    setSource(files(fileTree('src/main/java') { exclude 'org/example/**' },
+            fileTree(rootProject.file('../../src/main/java')) { include 'org/example/**' }))
+}
+
+// The production mod contains the same authentication helpers as the legacy client.
+// JavaFX/JCEF stay in the launcher process, which owns interactive sign-in.
+tasks.named('jar', Jar) {
+    exclude 'org/example/**'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+        def group = it.moduleVersion.id.group
+        group.startsWith('net.raphimc') || group.startsWith('net.lenni0451') ||
+        group in ['com.squareup.okhttp3', 'com.squareup.okio', 'org.apache.commons', 'commons-io', 'commons-codec']
+    }.collect { zipTree(it.file) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF', 'module-info.class'
+    }
+}

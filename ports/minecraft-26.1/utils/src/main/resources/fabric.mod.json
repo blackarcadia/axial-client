@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "axialutils",
+  "version": "${version}",
+  "name": "AxialUtils",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/axialutils/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "org.axial.axialutils.client.AxialUtilsDataGenerator"
+    ],
+    "main": [
+      "org.axial.axialutils.AxialUtils"
+    ],
+    "client": [
+      "org.axial.axialutils.client.AxialUtilsClient"
+    ]
+  },
+  "mixins": [
+    "axialutils.mixins.json",
+    {
+      "config": "axialutils.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "geckolib": ">=5.4.5",
+    "minecraft": "26.1",
+    "java": ">=25"
+  }
+}

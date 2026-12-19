@@ -22,7 +22,9 @@ final class LauncherSettingsPanel extends JScrollPane implements AutoCloseable {
     private final javax.swing.Timer debounce=new javax.swing.Timer(300,e->persist());
     private boolean changing, closed;
 
-    LauncherSettingsPanel(LauncherSettings store) {
+    LauncherSettingsPanel(LauncherSettings store) { this(store, ClientPaths.clientRoot()); }
+
+    LauncherSettingsPanel(LauncherSettings store, Path gameDirectory) {
         this.store=store; current=store.load(); setName("launcher-settings");
         setOpaque(false); getViewport().setOpaque(false); setBorder(null);
         getVerticalScrollBar().setUnitIncrement(24);
@@ -63,7 +65,7 @@ final class LauncherSettingsPanel extends JScrollPane implements AutoCloseable {
         display.add(label("Width × height in pixels. Both are editable.",11,MUTED));
         body.add(pair(memory,display)); body.add(Box.createVerticalStrut(16));
         JPanel files=card("Game files","Open the folders used by this installation.");
-        files.add(folder("Minecraft files",ClientPaths.clientRoot())); files.add(Box.createVerticalStrut(8));
+        files.add(folder("Minecraft files",gameDirectory)); files.add(Box.createVerticalStrut(8));
         files.add(folder("Launcher files",ClientPaths.appRoot()));
         body.add(files); body.add(Box.createVerticalStrut(16));
         JPanel audio=card("Client sounds","Custom sound levels. Minecraft’s own volume controls still apply.");

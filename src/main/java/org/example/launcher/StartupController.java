@@ -29,6 +29,8 @@ public final class StartupController {
     private LauncherWindowTransition transition;
     private LauncherWebsite website;
     private LauncherSettingsPanel settings;
+    private final LauncherVersionSelection versionSelection=LauncherVersionSelection.player();
+    private volatile MinecraftVersion selectedVersion=versionSelection.load();
 
     public void start() {
         LauncherPanel.preloadArtwork();
@@ -42,13 +44,16 @@ public final class StartupController {
                 session = new LauncherSession(executor, new LauncherSession.Actions() {
                     @Override
                     public void prepare(java.util.function.Consumer<String> progress) throws Exception {
-                        Path gameDir = ClientPaths.clientRoot();
+                        MinecraftVersion preparing=selectedVersion;
+                        Path gameDir = preparing.gameDirectory();
                         Files.createDirectories(gameDir);
-                        if (!Boolean.getBoolean("axial.skipUpdateCheck")) checkForUpdates(gameDir);
-                        com.axial.cosmetics.launcher.LegacyLauncherMigration.resumeFromLauncher(GitHubReleaseUpdater.installedClientBuild(gameDir));
+                        if(preparing==MinecraftVersion.V1_21_11){
+                            if (!Boolean.getBoolean("axial.skipUpdateCheck")) checkForUpdates(gameDir);
+                            com.axial.cosmetics.launcher.LegacyLauncherMigration.resumeFromLauncher(GitHubReleaseUpdater.installedClientBuild(gameDir));
+                        }
                         if (session.closed()) return;
                         session.progress("Preparing your installed client", 50);
-                        var request = LaunchRequest.builder().versionId("fabric-1.21.11").gameDir(gameDir).build();
+                        var request = LaunchRequest.builder().versionId(preparing.profileId()).gameDir(gameDir).build();
                         new MinecraftLauncher(message -> session.progress(message, 65)).ensureInstalled(request);
                     }
 
@@ -75,6 +80,7 @@ public final class StartupController {
                                 () -> LauncherWindow.toggleMaximise(frame),
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
                         this::openLink, this::showWebsite, this::showPlay, this::showSettings);
+                panel.versions(selectedVersion,this::selectVersion);
                 panel.accounts(new LauncherAccounts.Snapshot(java.util.List.of(),null),this::selectAccount,this::addAccount);
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
@@ -138,7 +144,7 @@ public final class StartupController {
 
     private void showSettings() {
         showPlay();
-        if (settings == null) settings = new LauncherSettingsPanel(LauncherSettings.player());
+        if (settings == null) settings = new LauncherSettingsPanel(LauncherSettings.player(),selectedVersion.gameDirectory());
         panel.showSettings(settings);
     }
 
@@ -203,6 +209,19 @@ public final class StartupController {
         }
     }
 
+    private void selectVersion(MinecraftVersion next) {
+        if(next==selectedVersion)return;
+        try{
+            if(!session.reprepare(()->{
+                try{versionSelection.save(next);}catch(IOException failure){throw new java.io.UncheckedIOException(failure);}
+                selectedVersion=next;
+                if(settings!=null){settings.close();settings=null;}
+            }))panel.setVersion(selectedVersion);
+        }catch(java.io.UncheckedIOException failure){
+            panel.setVersion(selectedVersion);panel.linkError("Could not save the selected Minecraft version. Please try again.");
+        }
+    }
+
     private void selectAccount(LauncherAccounts.Entry entry) {
         accountOperation(()->{accounts.select(entry);return accounts.load();},"Could not switch accounts. Please try again.");
     }
@@ -238,7 +257,8 @@ public final class StartupController {
     }
 
     private LaunchRequest buildLaunchRequest() throws IOException, InterruptedException, java.util.concurrent.TimeoutException {
-        Path gameDir = ClientPaths.clientRoot();
+        MinecraftVersion launching=selectedVersion;
+        Path gameDir = launching.gameDirectory();
         Files.createDirectories(gameDir);
         AuthResult authResult;
         try { authResult=selectedAccount==null?offlineAccount():accounts.authenticate(selectedAccount); }
@@ -246,7 +266,7 @@ public final class StartupController {
         catch(java.util.concurrent.TimeoutException failure){throw failure;}
         catch(Exception failure){throw new IOException("Could not sign in to the selected account. Add it again using the account picker.",failure);}
         return LaunchRequest.builder()
-                .versionId("fabric-1.21.11")
+                .versionId(launching.profileId())
                 .gameDir(gameDir)
                 .playerName(authResult.playerName)
                 .playerUuid(UUID.fromString(authResult.uuid))

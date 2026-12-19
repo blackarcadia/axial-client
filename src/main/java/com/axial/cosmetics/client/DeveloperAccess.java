@@ -11,7 +11,9 @@ public final class DeveloperAccess {
     private static volatile Set<UUID> developers=Set.of();
     private DeveloperAccess() {}
     public static boolean allowed() {
-        UUID account=MinecraftClient.getInstance().getSession().getUuidOrNull();
+        var client=MinecraftClient.getInstance();
+        if(client==null||client.getSession()==null)return false;
+        UUID account=client.getSession().getUuidOrNull();
         return account!=null&&developers.contains(account);
     }
     static void update(String json) {

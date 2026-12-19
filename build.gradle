@@ -331,6 +331,11 @@ tasks.register('obfuscateRelease', proguard.gradle.ProGuardTask) {
 
     // Java 21 runtime libraries.
     def javaHome = System.getProperty('java.home')
+    doFirst {
+        if (!file("${javaHome}/jmods/java.base.jmod").isFile()) {
+            throw new GradleException('Release packaging requires a complete JDK with jmods. Set JAVA_HOME to a full JDK (JDK 21 for release CI). Current Java home: ' + javaHome)
+        }
+    }
 
     libraryjars(
             "${javaHome}/jmods/java.base.jmod",
@@ -617,6 +622,25 @@ tasks.register('verifyRuntimeImage', Exec) {
             '-cp', layout.buildDirectory.dir('runtime-probe').get().asFile.absolutePath,
             'ShaderRuntimeProbe'
 }
+
+// Exercise the shipped, obfuscated installer with the actual trimmed runtime.
+tasks.register('verify26ReleaseInstaller', Exec) {
+    group = 'verification'
+    description = 'Install and recheck the bundled 26.1 payload using obfuscated release classes'
+    dependsOn tasks.runtimeImage, tasks.compileRuntimeProbe
+    onlyIf { project.hasProperty('with26Client') }
+    def probeDir = layout.buildDirectory.dir('release-installer-probe')
+    doFirst { delete probeDir.get().asFile }
+    commandLine layout.buildDirectory.file(isWindows ? 'runtime/bin/java.exe' : 'runtime/bin/java').get().asFile.absolutePath,
+            '-Duser.home=' + probeDir.get().dir('home').asFile.absolutePath,
+            '-Daxial.skipUpdateCheck=true',
+            '-cp', files(layout.buildDirectory.dir('runtime-probe'), tasks.releaseFatJar.archiveFile).asPath,
+            'AxialReleasePayloadProbe',
+            layout.buildDirectory.file('obfuscation/mapping.txt').get().asFile.absolutePath,
+            probeDir.get().dir('game').asFile.absolutePath
+}
+
+tasks.named('verifyRuntimeImage') { dependsOn tasks.named('verify26ReleaseInstaller') }
 
 tasks.register('jpackageMac') {
     group = 'distribution'
@@ -962,4 +986,24 @@ dependencies {
         layout.buildDirectory.file('emote-test-libraries/mochafloats-4.1.5.jar'),
         layout.buildDirectory.file('emote-test-libraries/javassist-3.30.2-GA.jar')
     ).builtBy(extractEmoteTestLibraries)
+}
+
+// Release builds embed the separately compiled Java 25 / Minecraft 26.1 payload.
+// Keep this opt-in so routine 1.21.11 development does not require Java 25.
+if (providers.gradleProperty('with26Client').isPresent()) {
+    def client26Bundle = file('ports/minecraft-26.1/client/build/distribution/AxialClient-26.1.zip')
+    tasks.named('test') { systemProperty 'axial.test.client26Bundle', client26Bundle.absolutePath }
+    tasks.named('processResources') {
+        inputs.file(client26Bundle)
+        doFirst {
+            if (!client26Bundle.isFile()) throw new GradleException('Build and assemble the 26.1 client distribution first')
+            new java.util.zip.ZipFile(client26Bundle).withCloseable { zip ->
+                def manifest = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('manifest.json')))
+                if (manifest.minecraft != '26.1' || manifest.build != appVersion) {
+                    throw new GradleException('26.1 distribution does not match this launcher release')
+                }
+            }
+        }
+        from(client26Bundle) { into 'client-bundles'; rename { '26.1.zip' } }
+    }
 }

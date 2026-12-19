@@ -1,0 +1,7 @@
+[
+  {
+    "file": "utils/src/main/java/org/axial/axialutils/mixin/client/AxialCosmeticsMenuScreenMixin.java",
+    "target": "com.axial.cosmetics.client.CosmeticMenuScreen",
+    "selector": "renderBlurredBackground"
+  }
+]

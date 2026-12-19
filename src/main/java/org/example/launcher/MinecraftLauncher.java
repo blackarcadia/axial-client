@@ -81,6 +81,7 @@ public class MinecraftLauncher {
     }
 
     public void ensureInstalled(LaunchRequest request) throws IOException {
+        MinecraftVersion selectedVersion=MinecraftVersion.profile(request.getVersionId());
         FileLayout layout = new FileLayout(request.getGameDir());
         Files.createDirectories(layout.versionsDir());
         Files.createDirectories(layout.librariesDir());
@@ -92,7 +93,7 @@ public class MinecraftLauncher {
         if (ref != null) {
             versionJson = fetchVersionJson(layout, ref);
         } else {
-            versionJson = fetchFabricProfile(layout, request.getVersionId(), "1.21.11", FABRIC_LOADER_VERSION);
+            versionJson = fetchFabricProfile(layout, request.getVersionId(), selectedVersion.id(), FABRIC_LOADER_VERSION);
         }
 
         if (versionJson.has("inheritsFrom")) {
@@ -103,6 +104,14 @@ public class MinecraftLauncher {
         downloadClient(layout, request.getVersionId(), versionJson);
         downloadLibraries(layout, versionJson);
         downloadAssets(layout, versionJson);
+        if(selectedVersion==MinecraftVersion.V26_1){
+            Client26Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
+            installBundledEmotes(layout);
+            writeSimpleMenuConfig(layout);
+            GameJavaRuntime.executable(selectedVersion,logger::info);
+            logger.info("Minecraft 26.1 installation check complete.");
+            return;
+        }
         downloadToggleSprintMod(layout);
         downloadModMenu(layout);
         installBundledClient(request.getGameDir());
@@ -201,7 +210,9 @@ public class MinecraftLauncher {
     }
 
     private Process startLocked(LaunchRequest request, java.io.PrintStream log, Path consoleLog) throws IOException {
-        ClientInstallation.requireLaunchable(request.getGameDir());
+        MinecraftVersion selectedVersion=MinecraftVersion.profile(request.getVersionId());
+        if(selectedVersion==MinecraftVersion.V26_1)Client26Distribution.verify(request.getGameDir());
+        else ClientInstallation.requireLaunchable(request.getGameDir());
         FileLayout layout = new FileLayout(request.getGameDir());
         JsonObject versionJson = readJson(layout.versionJson(request.getVersionId()));
         if (versionJson.has("inheritsFrom")) {
@@ -216,7 +227,7 @@ public class MinecraftLauncher {
         List<String> jvmArgs = buildJvmArgs(layout, request, versionJson, features);
         List<String> gameArgs = buildGameArgs(layout, request, versionJson, features);
 
-        String javaCmd = System.getProperty("java.home") + "/bin/java";
+        String javaCmd = GameJavaRuntime.executable(selectedVersion,logger::info);
 
         List<String> command = new ArrayList<>();
         command.add(javaCmd);

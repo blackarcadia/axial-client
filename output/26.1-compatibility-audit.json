@@ -1,0 +1,266 @@
+{
+  "target": "26.1",
+  "baseline": "1.21.11",
+  "bundled_mods": [
+    {
+      "file": "BendableCuboidsFabric-2.0.1+mc.1.21.11.jar",
+      "id": "bendable_cuboids",
+      "version": "2.0.1+mc.1.21.11",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": ">=1.21.11"
+      }
+    },
+    {
+      "file": "ImmediatelyFast-Fabric-1.14.3+1.21.11.jar",
+      "id": "immediatelyfast",
+      "version": "1.14.3+1.21.11",
+      "depends": {
+        "java": ">=21",
+        "minecraft": "1.21.11",
+        "fabricloader": ">=0.18.0"
+      }
+    },
+    {
+      "file": "PlayerAnimationLibFabric-1.1.10+mc.1.21.11.jar",
+      "id": "player_animation_library",
+      "version": "1.1.10+mc.1.21.11",
+      "depends": {
+        "fabricloader": ">=0.18.3",
+        "minecraft": ">=1.21.11",
+        "fabric-resource-loader-v1": "*",
+        "fabric-command-api-v2": "*"
+      }
+    },
+    {
+      "file": "axialutils-1.0-SNAPSHOT.jar",
+      "id": "axialutils",
+      "version": "1.0-SNAPSHOT",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "fabric-api": "*",
+        "geckolib": ">=5.4.5",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "cloth-config-21.11.153-fabric.jar",
+      "id": "cloth-config",
+      "version": "21.11.153",
+      "depends": {
+        "fabricloader": ">=0.14.0",
+        "minecraft": ">=1.21.9-"
+      }
+    },
+    {
+      "file": "emotecraft-fabric-for-MC1.21.11-3.2.0-b.build.159.jar",
+      "id": "emotecraft",
+      "version": "3.2.0-b.build.159",
+      "depends": {
+        "fabric-command-api-v2": "*",
+        "fabric-networking-api-v1": "*",
+        "fabric-key-binding-api-v1": "*",
+        "fabric-lifecycle-events-v1": "*",
+        "fabric-rendering-v1": ">=12.5.1+fbe231d52c",
+        "minecraft": ">=1.21.11",
+        "player_animation_library": ">=1.1.7+mc.1.21.11",
+        "fabricloader": ">=0.18.3"
+      }
+    },
+    {
+      "file": "entityculling-fabric-1.11.2-mc1.21.11.jar",
+      "id": "entityculling",
+      "version": "1.11.2",
+      "depends": {
+        "minecraft": "1.21.x",
+        "fabric-api": "*"
+      }
+    },
+    {
+      "file": "fabric-api-0.141.6+1.21.11.jar",
+      "id": "fabric-api",
+      "version": "0.141.6+1.21.11",
+      "depends": {
+        "fabricloader": ">=0.17.3",
+        "java": ">=21",
+        "minecraft": ">=1.21.11- <1.21.12-"
+      }
+    },
+    {
+      "file": "fabric-language-kotlin-1.14.1+kotlin.2.4.20.jar",
+      "id": "fabric-language-kotlin",
+      "version": "1.14.1+kotlin.2.4.20",
+      "depends": {
+        "fabricloader": ">=0.19.5"
+      }
+    },
+    {
+      "file": "ferritecore-8.2.0-fabric.jar",
+      "id": "ferritecore",
+      "version": "8.2.0",
+      "depends": {
+        "fabricloader": ">=0.14.21",
+        "minecraft": ">=1.21.11 <1.22"
+      }
+    },
+    {
+      "file": "geckolib-fabric-1.21.11-5.4.5.jar",
+      "id": "geckolib",
+      "version": "5.4.5",
+      "depends": {
+        "fabricloader": ">=0.18",
+        "fabric-api": ">=0.139.4+1.21.11",
+        "java": ">=17",
+        "minecraft": ">=1.21.11"
+      }
+    },
+    {
+      "file": "iris-fabric-1.10.8+mc1.21.11.jar",
+      "id": "iris",
+      "version": "1.10.8+mc1.21.11",
+      "depends": {
+        "fabricloader": ">=0.12.3",
+        "sodium": [
+          "0.8.x"
+        ]
+      }
+    },
+    {
+      "file": "litematica-fabric-1.21.11-0.26.16.jar",
+      "id": "litematica",
+      "version": "0.26.16",
+      "depends": {
+        "minecraft": "1.21.11",
+        "malilib": ">=0.27.19- <0.28.0-"
+      }
+    },
+    {
+      "file": "lithium-fabric-0.21.4+mc1.21.11.jar",
+      "id": "lithium",
+      "version": "0.21.4+mc1.21.11",
+      "depends": {
+        "fabricloader": ">=0.15.1",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "malilib-fabric-1.21.11-0.27.20.jar",
+      "id": "malilib",
+      "version": "0.27.20",
+      "depends": {
+        "minecraft": "1.21.11",
+        "fabric-networking-api-v1": ">=5.1.4",
+        "fabric-resource-loader-v1": "*"
+      }
+    },
+    {
+      "file": "moreculling-fabric-1.21.11-1.6.2.jar",
+      "id": "moreculling",
+      "version": "1.6.2",
+      "depends": {
+        "fabricloader": ">=0.15.0",
+        "minecraft": ">=1.21",
+        "java": ">=21",
+        "cloth-config": ">=16.0.0"
+      }
+    },
+    {
+      "file": "replaymod-1.21.11-2.6.28.jar",
+      "id": "replaymod",
+      "version": "1.21.11-2.6.28",
+      "depends": {
+        "fabricloader": ">=0.7.0",
+        "fabric-networking-api-v1": "*",
+        "fabric-key-binding-api-v1": "*",
+        "fabric-resource-loader-v0": "*"
+      }
+    },
+    {
+      "file": "scrollable-tooltips-1.4.2+1.21.11-fabric.jar",
+      "id": "text_overflow_scroll",
+      "version": "1.4.2",
+      "depends": {
+        "fabric-language-kotlin": ">=1.13.3+kotlin.2.1.21"
+      }
+    },
+    {
+      "file": "sodium-fabric-0.8.13+mc1.21.11.jar",
+      "id": "sodium",
+      "version": "0.8.13+mc1.21.11",
+      "depends": {
+        "fabricloader": ">=0.16.0",
+        "fabric-block-view-api-v2": "*",
+        "fabric-rendering-fluids-v1": ">=2.0.0",
+        "fabric-resource-loader-v0": "*"
+      }
+    },
+    {
+      "file": "staticbgmod-1.0.0.jar",
+      "id": "staticbgmod",
+      "version": "1.0.0",
+      "depends": {
+        "fabricloader": ">=0.16.9",
+        "minecraft": "1.21.1"
+      }
+    },
+    {
+      "file": "staticbgmod-1.0.1.jar",
+      "id": "staticbgmod",
+      "version": "1.0.1",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "staticbgmod-1.0.2.jar",
+      "id": "staticbgmod",
+      "version": "1.0.2",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "staticbgmod-1.0.3.jar",
+      "id": "staticbgmod",
+      "version": "1.0.3",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "staticbgmod-1.0.4.jar",
+      "id": "staticbgmod",
+      "version": "1.0.4",
+      "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": "1.21.11"
+      }
+    },
+    {
+      "file": "yet_another_config_lib_v3-3.8.2+1.21.11-fabric.jar",
+      "id": "yet_another_config_lib_v3",
+      "version": "3.8.2+1.21.11-fabric",
+      "depends": {
+        "fabricloader": ">=0.17.0",
+        "minecraft": "~1.21.11",
+        "java": ">=17",
+        "fabric-api": ">=0.140.0+1.21.11"
+      }
+    },
+    {
+      "file": "zoomify-2.15.2+1.21.11.jar",
+      "id": "zoomify",
+      "version": "2.15.2+1.21.11",
+      "depends": {
+        "fabricloader": ">=0.18.0",
+        "fabric-language-kotlin": ">=1.13.8+kotlin.2.3.0",
+        "minecraft": "~1.21.11",
+        "java": ">=17",
+        "yet_another_config_lib_v3": ">=3.6.6"
+      }
+    }
+  ]
+}
