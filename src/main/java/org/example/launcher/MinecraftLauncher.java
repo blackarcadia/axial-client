@@ -64,7 +64,7 @@ public class MinecraftLauncher {
     private static final String COLLECTIVE_URL = null;
     private static final String COLLECTIVE_FILE = "collective-1.21.11-8.13.jar";
 
-    private final OkHttpClient http = new OkHttpClient();
+    private final OkHttpClient http;
     private final Gson gson = new GsonBuilder().create();
 
     public MinecraftLauncher() {
@@ -76,8 +76,16 @@ public class MinecraftLauncher {
     }
 
     MinecraftLauncher(Logger logger, AppBuildInfo buildInfo) {
+        this(logger,buildInfo,new OkHttpClient.Builder()
+                .connectTimeout(java.time.Duration.ofSeconds(15))
+                .readTimeout(java.time.Duration.ofSeconds(30))
+                .callTimeout(java.time.Duration.ofMinutes(5)).build());
+    }
+
+    MinecraftLauncher(Logger logger, AppBuildInfo buildInfo, OkHttpClient http) {
         this.logger = logger;
         this.buildInfo = buildInfo;
+        this.http = http;
     }
 
     public void ensureInstalled(LaunchRequest request) throws IOException {
@@ -445,15 +453,54 @@ public class MinecraftLauncher {
 
         JsonObject indexJson = readJson(indexPath);
         JsonObject objects = indexJson.getAsJsonObject("objects");
-        for (Map.Entry<String, JsonElement> entry : objects.entrySet()) {
-            JsonObject obj = entry.getValue().getAsJsonObject();
+        Map<String, JsonObject> unique = new LinkedHashMap<>();
+        for (var entry : objects.entrySet()) {
+            var object = entry.getValue().getAsJsonObject();
+            unique.putIfAbsent(object.get("hash").getAsString(), object);
+        }
+        logger.info("Checking Minecraft assets (" + unique.size() + " files)");
+        List<JsonObject> missing = new ArrayList<>();
+        for (var obj : unique.values()) {
             String hash = obj.get("hash").getAsString();
-            Path objPath = layout.assetObject(hash);
-            if (isUsableDownload(objPath, hash, optionalLong(obj, "size"), false)) continue;
-
-            Files.createDirectories(objPath.getParent());
-            String url = "https://resources.download.minecraft.net/" + hash.substring(0, 2) + "/" + hash;
-            downloadTo(url, objPath, hash, optionalLong(obj, "size"), false);
+            if (!isUsableDownload(layout.assetObject(hash), hash, optionalLong(obj, "size"), false)) missing.add(obj);
+        }
+        if (missing.isEmpty()) {
+            logger.info("Minecraft assets ready");
+            return;
+        }
+        int total = missing.size();
+        logger.info("Downloading Minecraft assets (0 of " + total + ")");
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(6, task -> {
+            var thread = new Thread(task,"axial-asset-download");
+            thread.setDaemon(true);
+            return thread;
+        });
+        var completed = new java.util.concurrent.ExecutorCompletionService<Void>(pool);
+        try {
+            for (JsonObject obj : missing) {
+                completed.submit(() -> {
+                    String hash = obj.get("hash").getAsString();
+                    Path objPath = layout.assetObject(hash);
+                    Files.createDirectories(objPath.getParent());
+                    String url = "https://resources.download.minecraft.net/" + hash.substring(0, 2) + "/" + hash;
+                    downloadTo(url, objPath, hash, optionalLong(obj, "size"), false, false);
+                    return null;
+                });
+            }
+            for (int done = 1; done <= total; done++) {
+                completed.take().get();
+                logger.info("Downloading Minecraft assets (" + done + " of " + total + ")");
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Minecraft asset download interrupted. Retry to continue.", interrupted);
+        } catch (java.util.concurrent.ExecutionException failure) {
+            throw new IOException("Minecraft asset download failed. Retry to continue; completed files are saved.", failure.getCause());
+        } finally {
+            pool.shutdownNow();
+            http.dispatcher().cancelAll();
+            // A retry must not race old workers writing the same partial files.
+            pool.close();
         }
     }
 
@@ -1060,32 +1107,66 @@ public class MinecraftLauncher {
     }
 
     private void downloadTo(String url, Path target, String expectedSha1, Long expectedSize, boolean requireZip) throws IOException {
+        downloadTo(url,target,expectedSha1,expectedSize,requireZip,true);
+    }
+
+    private void downloadTo(String url, Path target, String expectedSha1, Long expectedSize, boolean requireZip, boolean reportProgress) throws IOException {
+        IOException failure = null;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            if (Thread.currentThread().isInterrupted()) throw new IOException("Download interrupted");
+            try {
+                downloadOnce(url,target,expectedSha1,expectedSize,requireZip,reportProgress);
+                return;
+            } catch (IOException error) {
+                failure = error;
+                if (attempt < 3) logger.info((reportProgress ? "Retrying download " + target.getFileName() : "Retrying Minecraft asset")
+                        + " (attempt " + (attempt+1) + " of 3)");
+            }
+        }
+        throw new IOException("Could not download " + target.getFileName() + " after 3 attempts. Check your connection and retry.",failure);
+    }
+
+    private void downloadOnce(String url, Path target, String expectedSha1, Long expectedSize, boolean requireZip, boolean reportProgress) throws IOException {
         Files.createDirectories(target.getParent());
         Path temp = target.resolveSibling(target.getFileName() + ".part");
         Files.deleteIfExists(temp);
         Request req = new Request.Builder().url(url).build();
-        try (Response resp = http.newCall(req).execute()) {
-            if (!resp.isSuccessful()) {
-                throw new IOException("Download failed: " + url + " -> " + resp.code());
-            }
-            if (resp.body() == null) {
-                throw new IOException("Download failed: empty response body for " + url);
-            }
-            try (InputStream in = resp.body().byteStream();
-                 OutputStream out = Files.newOutputStream(temp)) {
-                in.transferTo(out);
-            }
-        }
-        if (!isUsableDownload(temp, expectedSha1, expectedSize, requireZip)) {
-            Files.deleteIfExists(temp);
-            throw new IOException("Downloaded file failed integrity checks: " + url);
-        }
+        if (reportProgress) logger.info("Downloading " + target.getFileName());
         try {
-            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
-        }
-        logger.info("Fetched " + url);
+            try (Response resp = http.newCall(req).execute()) {
+                if (!resp.isSuccessful()) {
+                    throw new IOException("Download failed: " + url + " -> " + resp.code());
+                }
+                if (resp.body() == null) {
+                    throw new IOException("Download failed: empty response body for " + url);
+                }
+                try (InputStream in = resp.body().byteStream();
+                     OutputStream out = Files.newOutputStream(temp)) {
+                    byte[] buffer = new byte[65536];
+                    long received = 0, lastUpdate = System.nanoTime();
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        if (Thread.currentThread().isInterrupted()) throw new IOException("Download interrupted");
+                        out.write(buffer,0,read);
+                        received += read;
+                        if (reportProgress && System.nanoTime()-lastUpdate >= java.util.concurrent.TimeUnit.SECONDS.toNanos(1)) {
+                            logger.info("Downloading " + target.getFileName() + " (" + received/1024 + " KB)");
+                            lastUpdate = System.nanoTime();
+                        }
+                    }
+                }
+            }
+            if (!isUsableDownload(temp, expectedSha1, expectedSize, requireZip)) {
+                Files.deleteIfExists(temp);
+                throw new IOException("Downloaded file failed integrity checks: " + url);
+            }
+            try {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            if (reportProgress) logger.info("Downloaded " + target.getFileName());
+        } finally { Files.deleteIfExists(temp); }
     }
 
     private boolean isUsableDownload(Path path, String expectedSha1, Long expectedSize, boolean requireZip) throws IOException {
