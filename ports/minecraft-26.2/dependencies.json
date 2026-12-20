@@ -1,0 +1,662 @@
+{
+  "minecraft": "26.2",
+  "dependencies": [
+    {
+      "project": "fabric-api",
+      "status": "resolved",
+      "id": "DObWGuFb",
+      "version": "0.161.2+26.2",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "fabric-api-0.161.2+26.2.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar",
+          "hashes": {
+            "sha512": "65591eb493e3061a1b1a626ccd97af6f40cf7d5884eea1a7ec98200b026028090ab9b922ad1f4287a1e4ada213979f928467dc474ad70e655c1a48ef462f8271",
+            "sha1": "8f9e9b7263127296ff1c607b3944138599ce9919"
+          },
+          "size": 2574552
+        }
+      ]
+    },
+    {
+      "project": "fabric-language-kotlin",
+      "status": "resolved",
+      "id": "5gm6MHc3",
+      "version": "1.14.4+kotlin.2.5.0",
+      "channel": "release",
+      "gameVersions": [
+        "1.14",
+        "1.14.1",
+        "1.14.2",
+        "1.14.3",
+        "1.14.4",
+        "1.15",
+        "1.15.1",
+        "1.15.2",
+        "1.16",
+        "1.16.1",
+        "1.16.2",
+        "1.16.3",
+        "1.16.4",
+        "1.16.5",
+        "1.17",
+        "1.17.1",
+        "1.18",
+        "1.18.1",
+        "1.18.2",
+        "1.19",
+        "1.19.1",
+        "1.19.2",
+        "1.19.3",
+        "1.19.4",
+        "1.20",
+        "1.20.1",
+        "1.20.2",
+        "1.20.3",
+        "1.20.4",
+        "1.20.5",
+        "1.20.6",
+        "1.21",
+        "1.21.1",
+        "1.21.2",
+        "1.21.3",
+        "1.21.4",
+        "1.21.5",
+        "1.21.6",
+        "1.21.7",
+        "1.21.8",
+        "1.21.9",
+        "1.21.10",
+        "1.21.11",
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4",
+        "26.4.1"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+          "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+          "hashes": {
+            "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+            "sha1": "0f6486d270a42d8004139b593fee2367756a3b2b"
+          },
+          "size": 8344584
+        }
+      ]
+    },
+    {
+      "project": "geckolib",
+      "status": "resolved",
+      "id": "615kmd6B",
+      "version": "5.5.8",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "geckolib-fabric-26.2-5.5.8.jar",
+          "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/615kmd6B/geckolib-fabric-26.2-5.5.8.jar",
+          "hashes": {
+            "sha512": "bc1e164e01711d4560e2d4125e7758b614180a867b0d19a01a5b239fa2f8c14f9c2565043aea7ebb87d58b3fdba42c45ef5c5913886050566836b7e40b942b6d",
+            "sha1": "fdd9b7b8657a67c7799011a7e5558bf4f99e261b"
+          },
+          "size": 1185008
+        }
+      ]
+    },
+    {
+      "project": "modmenu",
+      "status": "resolved",
+      "id": "tYTaNv6M",
+      "version": "20.0.5",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "eXts2L7r",
+          "file_name": null,
+          "dependency_type": "required"
+        },
+        {
+          "version_id": null,
+          "project_id": "P7dR8mSH",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "modmenu-20.0.5.jar",
+          "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/tYTaNv6M/modmenu-20.0.5.jar",
+          "hashes": {
+            "sha512": "2b33d7977575428211a9ed9c9a26da68e862475d2e3ba6439758557cd9579c48672549a721b4978e953b5ab420cc1fc9de84642f71ef5e4bbd2d97b56fa72a5f",
+            "sha1": "969992457c8ab4aeca8fa8a3bff5391c39cc277a"
+          },
+          "size": 858928
+        }
+      ]
+    },
+    {
+      "project": "sodium",
+      "status": "resolved",
+      "id": "xJZxADzI",
+      "version": "mc26.2-0.9.2-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "sodium-fabric-0.9.2+mc26.2.jar",
+          "url": "https://cdn.modrinth.com/data/AANobbMI/versions/xJZxADzI/sodium-fabric-0.9.2%2Bmc26.2.jar",
+          "hashes": {
+            "sha512": "9b7a7aade8824543ce2a804fddfd04e37f57d1f91c00574e7dc87e554eb1835d888313ee6f715a7599bd729840cf01fd74e02aeae87b4e5a3c10c34a016e407c",
+            "sha1": "62a70961a5b3e06938e06ab5f2dc4c5a51cf3323"
+          },
+          "size": 1885572
+        }
+      ]
+    },
+    {
+      "project": "iris",
+      "status": "resolved",
+      "id": "gxZWWnKH",
+      "version": "1.11.4+26.2-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": "xJZxADzI",
+          "project_id": "AANobbMI",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "iris-fabric-1.11.4+mc26.2.jar",
+          "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/gxZWWnKH/iris-fabric-1.11.4%2Bmc26.2.jar",
+          "hashes": {
+            "sha1": "bd0b24731a94b8fe164531e6345718d30ab08ed2",
+            "sha512": "dee955580976aebc92373f5c2d88398ad1019b043c6254a41fe7ab8a6ca3a5ff29d58df2b22ec43a31198beb769e814658eef06fbf980066a2e2c216eeafd32a"
+          },
+          "size": 2821616
+        }
+      ]
+    },
+    {
+      "project": "lithium",
+      "status": "resolved",
+      "id": "f7vZ0VWU",
+      "version": "mc26.2-0.25.3-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "lithium-fabric-0.25.3+mc26.2.jar",
+          "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar",
+          "hashes": {
+            "sha512": "148b638f3c6229fbaf487120a2344a0af5e411a5aa6533d5db9d75da0a8c0d8304f63eb4cca13f4d03b2c9b4c23d559dd74c1d832422ef8a3087bd005e62a8bd",
+            "sha1": "435ad0289209bb72195e7a423756a03f5dfa5a9a"
+          },
+          "size": 912850
+        }
+      ]
+    },
+    {
+      "project": "ferrite-core",
+      "status": "resolved",
+      "id": "d5ddUdiB",
+      "version": "9.0.0-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3",
+        "26.4",
+        "26.4.1"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "ferritecore-9.0.0-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+          "hashes": {
+            "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+            "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584"
+          },
+          "size": 72677
+        }
+      ]
+    },
+    {
+      "project": "immediatelyfast",
+      "status": "resolved",
+      "id": "PzdmDwx6",
+      "version": "1.16.6+26.2-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "ImmediatelyFast-Fabric-1.16.6+26.2.jar",
+          "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/PzdmDwx6/ImmediatelyFast-Fabric-1.16.6%2B26.2.jar",
+          "hashes": {
+            "sha1": "6b38eaad1e168843c278ced01b9b12ba60509dec",
+            "sha512": "dc7950874ae3451af60e279292d60d87050744cfb730155dfa66e161b8fc3365351d99139d39f27606394f218616a6c3a26dd968725a00cc44f1b8ca3f54ea44"
+          },
+          "size": 108472
+        }
+      ]
+    },
+    {
+      "project": "entityculling",
+      "status": "resolved",
+      "id": "Ninn8CgH",
+      "version": "1.12.3",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "P7dR8mSH",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "entityculling-fabric-1.12.3-mc26.2.jar",
+          "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/Ninn8CgH/entityculling-fabric-1.12.3-mc26.2.jar",
+          "hashes": {
+            "sha1": "008e317e7bc5a022540b3bd99a51ed211c19c32f",
+            "sha512": "38c8648762062722f510ff7c61cba6e5c03dbaa601566d9752611eb699964a21637de6ffb910337cc173cf35cb28f8ecf6be34394e27b6722a00175b77335f44"
+          },
+          "size": 1525474
+        }
+      ]
+    },
+    {
+      "project": "cloth-config",
+      "status": "resolved",
+      "id": "22sdCgYy",
+      "version": "26.2.171+fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "cloth-config-26.2.171.jar",
+          "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/22sdCgYy/cloth-config-26.2.171.jar",
+          "hashes": {
+            "sha1": "e9783ed95ab0b152b3aa3df8751c102e664f8573",
+            "sha512": "b6c9b7dcf5775887d8416c7741372967a48bbad526ededd147e1814153893f8d9265d451023f543540719b6768a8c9d5ffba57abaccffb6fa12832a9bc5f9eb3"
+          },
+          "size": 1136028
+        }
+      ]
+    },
+    {
+      "project": "moreculling",
+      "status": "resolved",
+      "id": "Qc7V2eKG",
+      "version": "1.8.2",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "9s6osm5g",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "moreculling-fabric-26.2-1.8.2.jar",
+          "url": "https://cdn.modrinth.com/data/51shyZVL/versions/Qc7V2eKG/moreculling-fabric-26.2-1.8.2.jar",
+          "hashes": {
+            "sha1": "0c84eb55036d82e34b329658c481fd8b84c6f0e1",
+            "sha512": "7447bc7f269fdfee917ad99fa93d81db86f9b3379c7098e1172fda8a443e09aa4cfd68074a33f57cf40ea7d44135e74882b6b1a1ec9c8a9cd3e0e8d4ca64ca56"
+          },
+          "size": 364112
+        }
+      ]
+    },
+    {
+      "project": "emotecraft",
+      "status": "resolved",
+      "id": "w8IkxIFf",
+      "version": "3.4.0-b.build.178",
+      "channel": "beta",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "OI3FlFon",
+          "file_name": null,
+          "dependency_type": "optional"
+        },
+        {
+          "version_id": null,
+          "project_id": "fuuu3xnx",
+          "file_name": null,
+          "dependency_type": "optional"
+        },
+        {
+          "version_id": null,
+          "project_id": "ha1mEyJS",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "emotecraft-for-MC26.2-3.4.0-b.build.178.jar",
+          "url": "https://cdn.modrinth.com/data/pZ2wrerK/versions/w8IkxIFf/emotecraft-for-MC26.2-3.4.0-b.build.178.jar",
+          "hashes": {
+            "sha512": "162b118901feea2e9cd92993370f177ed3089b636923f82d006b512a5f03de88f9467ae9aa2206bc315eec1f9622a84c2db684a8e900e8886fd806078f1f3508",
+            "sha1": "fe526629a0578b84c01bb298991d861d55016de8"
+          },
+          "size": 1874925
+        }
+      ]
+    },
+    {
+      "project": "bendable-cuboids",
+      "status": "resolved",
+      "id": "giI64d4E",
+      "version": "2.0.4",
+      "channel": "beta",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "BendableCuboidsMerged-2.0.4+mc.26.2.jar",
+          "url": "https://cdn.modrinth.com/data/OI3FlFon/versions/giI64d4E/BendableCuboidsMerged-2.0.4%2Bmc.26.2.jar",
+          "hashes": {
+            "sha512": "999e0c7060b9d350199588329f8365c482301a6c9affe485b0f86a6be3865a9460e6f1e0a1e2fd77e5c66efff87a09d3d71eec78f070a307c3e9e74c01e77c2a",
+            "sha1": "0f73e98cfc96df652a2e8fab55c3ff4b3d62936f"
+          },
+          "size": 50512
+        }
+      ]
+    },
+    {
+      "project": "player-animation-library",
+      "status": "resolved",
+      "id": "k2WulxEq",
+      "version": "1.2.10",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "PlayerAnimationLibMerged-1.2.10+mc.26.2.jar",
+          "url": "https://cdn.modrinth.com/data/ha1mEyJS/versions/k2WulxEq/PlayerAnimationLibMerged-1.2.10%2Bmc.26.2.jar",
+          "hashes": {
+            "sha512": "d61553b7fdf1c4f3e441cac136300a9e9ef8e39dcb9c5181ae3820181efd47524da92b530da45f7beb1d3f7f1693567874c7fdc883d4392fee160bc2a82f6866",
+            "sha1": "2a70f08e0ace6cb1e3dcc83d9d9cd9d15e6b5827"
+          },
+          "size": 402213
+        }
+      ]
+    },
+    {
+      "project": "malilib",
+      "status": "resolved",
+      "id": "BnTeF91q",
+      "version": "0.29.7",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "malilib-fabric-26.2-0.29.7.jar",
+          "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/BnTeF91q/malilib-fabric-26.2-0.29.7.jar",
+          "hashes": {
+            "sha512": "9af615d3ded3e5536e91de5b8d67610542159fc0f4981be24d06f687cbfc4f9afeb4f5ba562bf7c3521573f41c179cb1d452fa08086f3ccd61127dde8bff6fed",
+            "sha1": "d4c1cdc1b85d4f601a3d39c93b832dcf48e640df"
+          },
+          "size": 2091776
+        }
+      ]
+    },
+    {
+      "project": "litematica",
+      "status": "resolved",
+      "id": "6SxL1vUL",
+      "version": "0.28.9",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "GcWjdA9I",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "litematica-fabric-26.2-0.28.9.jar",
+          "url": "https://cdn.modrinth.com/data/bEpr0Arc/versions/6SxL1vUL/litematica-fabric-26.2-0.28.9.jar",
+          "hashes": {
+            "sha512": "e488c0944c45732bd84916f14876460fa1b971a68179dd57c8cdcf145ef61b529a8572578cd90c452f96052adfa06bde0b3fd8b25a3ced5e6806b083d0d7b8c2",
+            "sha1": "311b15d05c31f74c8dbe64bb85e228729b5e4a0c"
+          },
+          "size": 1978800
+        }
+      ]
+    },
+    {
+      "project": "replaymod",
+      "status": "resolved",
+      "id": "eHbYuA7P",
+      "version": "26.2-2.6.28",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "name": "replaymod-26.2-2.6.28.jar",
+          "url": "https://cdn.modrinth.com/data/Nv2fQJo5/versions/eHbYuA7P/replaymod-26.2-2.6.28.jar",
+          "hashes": {
+            "sha512": "30141ee0eb65d2f12db46047a586d870df91bf7f732ff8d1d138c759067e6ada5a6c2003b974bbaadcfe0f3489f4652d3d24c994ba435925a3d889c1aa561b8f",
+            "sha1": "4c0a9b4fa4852af576c20083c4f07e4fea1a32f0"
+          },
+          "size": 15764380
+        }
+      ]
+    },
+    {
+      "project": "yacl",
+      "status": "resolved",
+      "id": "xfGPVxlw",
+      "version": "3.9.12+26.2-fabric",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "P7dR8mSH",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "yet_another_config_lib_v3-3.9.12+26.2-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/1eAoo2KR/versions/xfGPVxlw/yet_another_config_lib_v3-3.9.12%2B26.2-fabric.jar",
+          "hashes": {
+            "sha1": "d21c64810215fb90fc1c4bfadaff4dff9831a7c6",
+            "sha512": "9c6681d945cd64d6f6c9e11ddaf30d7b9dfa767f4cc567bc4c11111513eadd984a27cffb490d3eaf40ca4ab51097a983c397b4fb91b8cdaedb3b926a62396032"
+          },
+          "size": 1127050
+        }
+      ]
+    },
+    {
+      "project": "zoomify",
+      "status": "resolved",
+      "id": "2G1MPaaj",
+      "version": "2.17.2+mc26.2",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "1eAoo2KR",
+          "file_name": null,
+          "dependency_type": "required"
+        },
+        {
+          "version_id": null,
+          "project_id": "mOgUt4GM",
+          "file_name": null,
+          "dependency_type": "optional"
+        },
+        {
+          "version_id": null,
+          "project_id": "Ha28R6CL",
+          "file_name": null,
+          "dependency_type": "required"
+        },
+        {
+          "version_id": null,
+          "project_id": "P7dR8mSH",
+          "file_name": null,
+          "dependency_type": "required"
+        },
+        {
+          "version_id": null,
+          "project_id": "1vrSzlao",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "zoomify-2.17.2+mc26.2-universal.jar",
+          "url": "https://cdn.modrinth.com/data/w7ThoJFB/versions/2G1MPaaj/zoomify-2.17.2%2Bmc26.2-universal.jar",
+          "hashes": {
+            "sha1": "8e72f0b485593663dfdaddf1979121bf412b54a5",
+            "sha512": "05229670a0b301924b45b0f8ad4e3a7bbbbd9147c04ca225decd0d75ed4e85411dde622972b0ba8fe879333f252c61a3dd88d78ba757e7434b2b2d89724422e0"
+          },
+          "size": 580148
+        }
+      ]
+    },
+    {
+      "project": "sk1er-scrollable-tooltips",
+      "status": "resolved",
+      "id": "NFyU2FZi",
+      "version": "1.5",
+      "channel": "release",
+      "gameVersions": [
+        "26.2"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "Ha28R6CL",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "ScrollableTooltips-26.2-fabric-1.5.jar",
+          "url": "https://cdn.modrinth.com/data/f7uKTH6d/versions/NFyU2FZi/ScrollableTooltips-26.2-fabric-1.5.jar",
+          "hashes": {
+            "sha1": "095965a036b2eac5eeca7d4870420c3ede0e107e",
+            "sha512": "1743f5faaf5f433080c2433fe1050ecdbb9ee5625feedb4f5068396ae5089ee5a38f48da6cf54fc6f9aa703a1712c7aa36320ffaf055e20d273ebfcb5de7b4bc"
+          },
+          "size": 4995829
+        }
+      ]
+    },
+    {
+      "project": "toggle-sneak-hotkey",
+      "status": "resolved",
+      "id": "McpUXji7",
+      "version": "1.0.4",
+      "channel": "release",
+      "gameVersions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "dependencies": [
+        {
+          "version_id": null,
+          "project_id": "P7dR8mSH",
+          "file_name": null,
+          "dependency_type": "required"
+        }
+      ],
+      "files": [
+        {
+          "name": "togglesneakhotkey-1.0.4.jar",
+          "url": "https://cdn.modrinth.com/data/gejCNKwT/versions/McpUXji7/togglesneakhotkey-1.0.4.jar",
+          "hashes": {
+            "sha512": "ce04db36b7b80e21857ecec8e40f859ab9b24c48759b850054126c36fb31d9027d5e33bc150581fb3e9d83c51e7a1d466002f9092f3d17d46976115f18059259",
+            "sha1": "13479bf89828ae91d04ffd373a38191f8a48e4f7"
+          },
+          "size": 48162
+        }
+      ]
+    }
+  ]
+}

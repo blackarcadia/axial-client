@@ -112,12 +112,13 @@ public class MinecraftLauncher {
         downloadClient(layout, request.getVersionId(), versionJson);
         downloadLibraries(layout, versionJson);
         downloadAssets(layout, versionJson);
-        if(selectedVersion==MinecraftVersion.V26_1){
-            Client26Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
+        if(selectedVersion!=MinecraftVersion.V1_21_11){
+            if(selectedVersion==MinecraftVersion.V26_2)Client262Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
+            else Client26Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
             installBundledEmotes(layout);
             writeSimpleMenuConfig(layout);
             GameJavaRuntime.executable(selectedVersion,logger::info);
-            logger.info("Minecraft 26.1 installation check complete.");
+            logger.info("Minecraft "+selectedVersion.id()+" installation check complete.");
             return;
         }
         downloadToggleSprintMod(layout);
@@ -219,7 +220,8 @@ public class MinecraftLauncher {
 
     private Process startLocked(LaunchRequest request, java.io.PrintStream log, Path consoleLog) throws IOException {
         MinecraftVersion selectedVersion=MinecraftVersion.profile(request.getVersionId());
-        if(selectedVersion==MinecraftVersion.V26_1)Client26Distribution.verify(request.getGameDir());
+        if(selectedVersion==MinecraftVersion.V26_2)Client262Distribution.verify(request.getGameDir());
+        else if(selectedVersion==MinecraftVersion.V26_1)Client26Distribution.verify(request.getGameDir());
         else ClientInstallation.requireLaunchable(request.getGameDir());
         FileLayout layout = new FileLayout(request.getGameDir());
         JsonObject versionJson = readJson(layout.versionJson(request.getVersionId()));

@@ -43,6 +43,17 @@ jobs:
           python ports/minecraft-26.1/verify_assets.py --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
           python ports/minecraft-26.1/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
 
+      - name: Fetch pinned Minecraft 26.2 mods
+        run: python ports/minecraft-26.2/fetch_dependencies.py
+
+      - name: Build Minecraft 26.2 client
+        shell: bash
+        run: |
+          chmod +x ports/minecraft-26.2/gradlew
+          ./ports/minecraft-26.2/gradlew -p ports/minecraft-26.2 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          python ports/minecraft-26.2/verify_assets.py --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
+          python ports/minecraft-26.2/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -57,7 +68,7 @@ jobs:
         run: |
           ./gradlew clean :test :server-plugin:test jpackageMac \
             -PappVersion="${APP_VERSION}" \
-            -PappChannel="${APP_CHANNEL}" -Pwith26Client
+            -PappChannel="${APP_CHANNEL}" -Pwith26Client -Pwith262Client
 
       # ------------------------------------------------------
       # Safety checks
@@ -155,6 +166,12 @@ jobs:
           name: axialclient-26.1
           path: ports/minecraft-26.1/client/build/distribution/AxialClient-26.1.zip
 
+      - name: Upload Minecraft 26.2 update bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: axialclient-26.2
+          path: ports/minecraft-26.2/client/build/distribution/AxialClient-26.2.zip
+
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
@@ -190,6 +207,17 @@ jobs:
           python ports/minecraft-26.1/verify_assets.py --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
           python ports/minecraft-26.1/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
 
+      - name: Fetch pinned Minecraft 26.2 mods
+        run: python ports/minecraft-26.2/fetch_dependencies.py
+
+      - name: Build Minecraft 26.2 client
+        shell: bash
+        run: |
+          chmod +x ports/minecraft-26.2/gradlew
+          ./ports/minecraft-26.2/gradlew -p ports/minecraft-26.2 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          python ports/minecraft-26.2/verify_assets.py --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
+          python ports/minecraft-26.2/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -202,7 +230,7 @@ jobs:
         run: |
           ./gradlew.bat clean :test :server-plugin:test prepareWindowsPortableZipLayout jpackageWindowsInstaller `
             -PappVersion="${env:APP_VERSION}" `
-            -PappChannel="${env:APP_CHANNEL}" -Pwith26Client
+            -PappChannel="${env:APP_CHANNEL}" -Pwith26Client -Pwith262Client
 
       # ------------------------------------------------------
       # Safety checks

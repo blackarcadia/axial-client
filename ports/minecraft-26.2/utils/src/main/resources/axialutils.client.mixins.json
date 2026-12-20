@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.axial.axialutils.mixin.client",
+  "plugin": "org.axial.axialutils.mixin.client.AxialClientMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BlockRenderManagerMixin",
+    "ArmorFeatureRendererMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "FogRendererMixin",
+    "FrustumMixin",
+    "InGameHudMixin",
+    "InGameHudTitleMixin",
+    "InGameHudScoreboardMixin",
+    "ItemModelManagerContrabandMixin",
+    "ItemRenderStateContrabandMixin",
+    "ItemRenderStateLayerRenderStateMixin",
+    "GameOptionsAccessor",
+    "GameRendererAccessor",
+    "LocatorBarMixin",
+    "MouseMixin",
+    "PlayerEntityRenderStateMixin",
+    "PlayerEntityRendererMixin",
+    "WorldBorderRenderingMixin",
+    "SimpleOptionAccessor",
+    "FluidRendererVisibilityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

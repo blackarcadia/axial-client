@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "axial_cosmetics",
+  "version": "${version}",
+  "name": "Axial Cosmetics",
+  "description": "Client-side cosmetic system with per-player grants and custom slot rendering.",
+  "authors": [
+    "Axial Team"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.axial.cosmetics.AxialCosmetics"
+    ]
+  },
+  "mixins": [
+    "axial-cosmetics.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "26.2",
+    "litematica": ">=0.28.9",
+    "replaymod": ">=26.2-2.6.28",
+    "malilib": ">=0.29.0 <0.30.0",
+    "fabric-api": "*",
+    "java": ">=25"
+  },
+  "contact": {
+    "sources": "https://example.com/axial-cosmetics"
+  },
+  "license": "All Rights Reserved"
+}

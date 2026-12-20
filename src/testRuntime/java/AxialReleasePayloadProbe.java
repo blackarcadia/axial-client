@@ -21,7 +21,8 @@ public final class AxialReleasePayloadProbe {
             Modifier.isStatic(m.getModifiers()) && m.getReturnType() == info && m.getParameterCount() == 0
         ).findFirst().orElseThrow();
         load.setAccessible(true);
-        Method install = Arrays.stream(type("Client26Distribution").getDeclaredMethods()).filter(m ->
+        String installer = args.length > 2 ? args[2] : "Client26Distribution";
+        Method install = Arrays.stream(type(installer).getDeclaredMethods()).filter(m ->
             Arrays.equals(m.getParameterTypes(), new Class<?>[]{Path.class, info, Consumer.class})
         ).findFirst().orElseThrow();
         install.setAccessible(true);
@@ -33,6 +34,6 @@ public final class AxialReleasePayloadProbe {
             if (count != 23) throw new AssertionError("Expected 23 mods, got " + count);
         }
         install.invoke(null, game, load.invoke(null), progress);
-        System.out.println("Packaged obfuscated 26.1 installer passed: 23 verified mods; reinstall check passed.");
+        System.out.println("Packaged obfuscated " + installer + " passed: 23 verified mods; reinstall check passed.");
     }
 }

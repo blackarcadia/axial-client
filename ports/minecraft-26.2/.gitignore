@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+dependencies/
+**/run/
+compile-libraries/
+**/logs/
+**/crash-reports/

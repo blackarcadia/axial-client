@@ -5,7 +5,7 @@ import java.util.Arrays;
 
 /** Separate game installations share launcher accounts, never their mods or saves. */
 public enum MinecraftVersion {
-    V1_21_11("1.21.11",21), V26_1("26.1",25);
+    V1_21_11("1.21.11",21), V26_1("26.1",25), V26_2("26.2",25);
 
     private final String id;
     private final int javaVersion;

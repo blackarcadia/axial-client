@@ -1,0 +1,196 @@
+package com.axial.cosmetics.client;
+
+import com.axial.cosmetics.AxialCosmetics;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+import org.axial.axialutils.client.AxialUiTheme;
+
+public final class ChunkBordersSettingsScreen extends Screen {
+    private static final int PANEL_WIDTH = 452;
+    private static final int PANEL_HEIGHT = 220;
+    private static final int PANEL_PADDING = 18;
+    private static final int BACK_BUTTON_WIDTH = 24;
+    private static final int BACK_BUTTON_HEIGHT = 18;
+    private static final int TOGGLE_WIDTH = 416;
+    private static final int TOGGLE_HEIGHT = 20;
+    private static final FontDescription.Resource UI_FONT = new FontDescription.Resource(Identifier.fromNamespaceAndPath("axialutils", "ui_clean"));
+
+    private final Screen parent;
+    private int panelX;
+    private int panelY;
+    private boolean capturingToggleKey;
+
+    public ChunkBordersSettingsScreen(Screen parent) {
+        super(uiText("CHUNK BORDERS"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        rebuildLayout();
+    }
+
+    @Override
+    public void onClose() {
+        ChunkBordersConfig.save();
+        Minecraft.getInstance().gui.setScreen(parent);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks) {
+        rebuildLayout();
+        drawPanel(context);
+        MenuHeader.draw(context,font,panelX+50,panelY+3,PANEL_WIDTH-68,22,"CHUNK BORDERS");
+        drawBackButton(context, mouseX, mouseY);
+        drawToggleButton(context, mouseX, mouseY);
+        drawDivider(context, panelY + 66, "KEYBIND");
+        drawKeybindRow(context, mouseX, mouseY);
+        drawDivider(context, panelY + 118, "COLOR");
+        drawColorRow(context, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (click.button() != 0) {
+            return super.mouseClicked(click, doubled);
+        }
+
+        if (inside(click.x(), click.y(), panelX + PANEL_PADDING, panelY + 6, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT)) {
+            onClose();
+            return true;
+        }
+
+        if (inside(click.x(), click.y(), toggleX(), toggleY(), TOGGLE_WIDTH, TOGGLE_HEIGHT)) {
+            ChunkBordersConfig.setEnabled(!ChunkBordersConfig.enabled(), Minecraft.getInstance());
+            return true;
+        }
+
+        if (inside(click.x(), click.y(), keybindButtonX(), keybindRowY(), 92, 20)) {
+            capturingToggleKey = true;
+            return true;
+        }
+
+        if (inside(click.x(), click.y(), colorSwatchX(), colorRowY(), 20, 20)) {
+            Minecraft.getInstance().gui.setScreen(new CrosshairColorPickerScreen(
+                    this,
+                    "CHUNK BORDERS",
+                    ChunkBordersConfig.color(),
+                    ChunkBordersConfig::setColor,
+                    ChunkBordersConfig::save));
+            return true;
+        }
+
+        return super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent input) {
+        if (!capturingToggleKey) {
+            return super.keyPressed(input);
+        }
+
+        capturingToggleKey = false;
+        if (input.key() != 256) { // Escape cancels without changing the binding.
+            KeyMapping binding = AxialCosmetics.chunkBordersToggleKey();
+            binding.setKey(InputConstants.getKey(input));
+            KeyMapping.resetMapping();
+            Minecraft.getInstance().options.save();
+        }
+        return true;
+    }
+
+    private void rebuildLayout() {
+        panelX = (width - PANEL_WIDTH) / 2;
+        panelY = Math.max(16, (height - PANEL_HEIGHT) / 2);
+    }
+
+    private void drawPanel(GuiGraphicsExtractor context) {
+        context.fill(panelX, panelY, panelX + PANEL_WIDTH, panelY + PANEL_HEIGHT, 0xE8101018);
+        context.fill(panelX + 1, panelY + 1, panelX + PANEL_WIDTH - 1, panelY + 2, 0x44FFFFFF);
+        context.outline(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, 0xD08F5DFF);
+    }
+
+    private void drawBackButton(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        ModMenuBackButton.draw(context, panelX + PANEL_PADDING, panelY + 6, mouseX, mouseY);
+    }
+
+    private void drawToggleButton(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        int x = toggleX();
+        int y = toggleY();
+        boolean enabled = ChunkBordersConfig.enabled();
+        boolean hovered = inside(mouseX, mouseY, x, y, TOGGLE_WIDTH, TOGGLE_HEIGHT);
+        AxialUiTheme.drawButton(context, font, x, y, TOGGLE_WIDTH, TOGGLE_HEIGHT, "", "", hovered, false,
+                enabled ? AxialUiTheme.TOGGLE_ON : AxialUiTheme.TOGGLE_OFF);
+        context.centeredText(font, uiText(enabled ? "ENABLED" : "DISABLED"), x + TOGGLE_WIDTH / 2, y + 5, 0xFFF7F7FF);
+    }
+
+    private int toggleX() {
+        return panelX + 18;
+    }
+
+    private int toggleY() {
+        return panelY + 30;
+    }
+
+    private int colorRowY() {
+        return panelY + 134;
+    }
+
+    private int colorSwatchX() {
+        return panelX + PANEL_WIDTH - PANEL_PADDING - 28;
+    }
+
+    private int keybindRowY() {
+        return panelY + 82;
+    }
+
+    private int keybindButtonX() {
+        return panelX + PANEL_WIDTH - PANEL_PADDING - 92;
+    }
+
+    private void drawDivider(GuiGraphicsExtractor context, int y, String label) {
+        Component text = uiText(label);
+        int x = panelX + PANEL_PADDING;
+        context.text(font, text, x + 2, y, 0xFFC6D0F3);
+        context.fill(x + font.width(text) + 12, y + 5, panelX + PANEL_WIDTH - PANEL_PADDING, y + 6, 0x998F5DFF);
+    }
+
+    private void drawColorRow(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        int y = colorRowY();
+        int swatchX = colorSwatchX();
+        context.text(font, uiText("BORDER COLOR"), panelX + PANEL_PADDING + 2, y + 6, 0xFFC6D0F3);
+        Component hex = uiText(String.format("#%06X", ChunkBordersConfig.color() & 0xFFFFFF));
+        context.text(font, hex, swatchX - font.width(hex) - 10, y + 6, 0xFFC6D0F3);
+        boolean hovered = inside(mouseX, mouseY, swatchX, y, 20, 20);
+        context.fill(swatchX, y + 2, swatchX + 16, y + 18, ChromaColor.resolve(ChunkBordersConfig.color()));
+        context.outline(swatchX, y + 2, 16, 16, hovered ? 0xFFFFFFFF : 0xFFB9C5E8);
+    }
+
+    private void drawKeybindRow(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        int y = keybindRowY();
+        int buttonX = keybindButtonX();
+        context.text(font, uiText("TOGGLE KEY"), panelX + PANEL_PADDING + 2, y + 6, 0xFFC6D0F3);
+        boolean hovered = inside(mouseX, mouseY, buttonX, y, 92, 20);
+        context.fill(buttonX, y, buttonX + 92, y + 20, hovered ? 0xBC20283A : 0xA0181D2C);
+        context.fill(buttonX + 1, y + 1, buttonX + 91, y + 2, hovered ? 0x33FFFFFF : 0x17FFFFFF);
+        context.outline(buttonX, y, 92, 20, 0xFFE7D9FF);
+        String label = capturingToggleKey ? "PRESS A KEY" : AxialCosmetics.chunkBordersToggleKey().getTranslatedKeyMessage().getString().toUpperCase();
+        context.centeredText(font, uiText(label), buttonX + 46, y + 5, 0xFFF7F7FF);
+    }
+
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
+        return mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
+    }
+
+    private static Component uiText(String value) {
+        return ClientMenuText.literal(value).withStyle(style -> style.withFont(UI_FONT));
+    }
+}

@@ -10,23 +10,23 @@ import java.security.*;
 import java.util.*;
 import java.util.zip.*;
 
-/** Keeps Minecraft 26.1's Java 25 separate from the launcher's Java runtime. */
+/** Keeps modern Minecraft's Java 25 separate from the launcher's Java runtime. */
 final class GameJavaRuntime {
     private static final OkHttpClient HTTP=new OkHttpClient.Builder().readTimeout(java.time.Duration.ofMinutes(3)).build();
     static String executable(MinecraftVersion version,java.util.function.Consumer<String> progress)throws IOException{
         String binary=ClientPaths.isWindows()?"java.exe":"java";
         if(Runtime.version().feature()>=version.javaVersion())return Path.of(System.getProperty("java.home"),"bin",binary).toString();
-        if(version!=MinecraftVersion.V26_1)throw new IOException("Java "+version.javaVersion()+" is required");
+        if(version.javaVersion()!=25)throw new IOException("Java "+version.javaVersion()+" is required");
         String os=ClientPaths.isWindows()?"windows":ClientPaths.isMac()?"mac":"linux";
         String cpu=System.getProperty("os.arch").toLowerCase(Locale.ROOT);
-        String arch=switch(cpu){case "aarch64","arm64"->"aarch64";case "amd64","x86_64"->"x64";default->throw new IOException("Minecraft 26.1 requires a supported 64-bit system");};
+        String arch=switch(cpu){case "aarch64","arm64"->"aarch64";case "amd64","x86_64"->"x64";default->throw new IOException("Minecraft requires a supported 64-bit system");};
         Path runtimes=ClientPaths.appRoot().resolve("runtimes");Files.createDirectories(runtimes);
         return ClientInstallation.locked(runtimes,()->provision(runtimes,os,arch,binary,progress));
     }
     private static String provision(Path runtimes,String os,String arch,String binary,java.util.function.Consumer<String> progress)throws IOException{
         Path target=runtimes.resolve("java25-"+os+"-"+arch);
         Path cached=locate(target,binary);if(cached!=null)return cached.toString();
-        progress.accept("Preparing Java 25 for Minecraft 26.1");
+        progress.accept("Preparing Java 25 for Minecraft");
         String api="https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture="+arch+"&image_type=jre&os="+os+"&vendor=eclipse";
         JsonObject artifact;
         try(var response=HTTP.newCall(new Request.Builder().url(api).build()).execute()){

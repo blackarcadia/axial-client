@@ -38,10 +38,12 @@ class LauncherPanelTest {
             var selected = new java.util.ArrayList<MinecraftVersion>();
             panel.versions(MinecraftVersion.V1_21_11, selected::add);
             JComboBox<?> selector = (JComboBox<?>) named(panel, "minecraft-version");
-            assertEquals(2, selector.getItemCount());
+            assertEquals(3, selector.getItemCount());
             assertEquals(MinecraftVersion.V1_21_11, selector.getSelectedItem());
             selector.setSelectedItem(MinecraftVersion.V26_1);
             assertEquals(java.util.List.of(MinecraftVersion.V26_1), selected);
+            selector.setSelectedItem(MinecraftVersion.V26_2);
+            assertEquals(java.util.List.of(MinecraftVersion.V26_1,MinecraftVersion.V26_2), selected);
             panel.state(new LauncherSession.State(LauncherSession.Phase.PREPARING, "Preparing", 0));
             assertFalse(selector.isEnabled());
             panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready", 100));

@@ -1,0 +1,24 @@
+{
+  "overlays": {
+    "entries": [
+      {
+        "formats": [
+          75,
+          99
+        ],
+        "min_format": 75,
+        "max_format": 99,
+        "directory": "nexo_1_21_11"
+      }
+    ]
+  },
+  "sodium": {
+    "ignored_shaders": []
+  },
+  "pack": {
+    "pack_format": 88,
+    "description": "Nexo's Required Pack",
+    "min_format": 88,
+    "max_format": 88
+  }
+}

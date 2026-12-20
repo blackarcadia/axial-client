@@ -1,0 +1,9 @@
+base { archivesName = 'axialutils-26.2' }
+
+processResources {
+    from(zipTree(rootProject.file('../../src/main/resources/axialutils-1.0-SNAPSHOT.jar'))) {
+        include 'assets/**', 'resourcepacks/**'
+        exclude 'assets/axialutils/geckolib/animations/blank.animation.json'
+        exclude 'resourcepacks/**/pack.mcmeta', 'resourcepacks/**/assets/minecraft/items/*_bed.json'
+    }
+}

@@ -12,14 +12,19 @@ class MinecraftVersionTest {
     @Test void legacyInstallationStaysPutAndNewVersionHasItsOwnDirectory(){
         assertEquals(directory.resolve("client"),MinecraftVersion.V1_21_11.gameDirectory(directory));
         assertEquals(directory.resolve("clients/26.1"),MinecraftVersion.V26_1.gameDirectory(directory));
+        assertEquals(directory.resolve("clients/26.2"),MinecraftVersion.V26_2.gameDirectory(directory));
         assertEquals(25,MinecraftVersion.V26_1.javaVersion());
         assertEquals(MinecraftVersion.V26_1,MinecraftVersion.profile("fabric-26.1"));
+        assertEquals(25,MinecraftVersion.V26_2.javaVersion());
+        assertEquals(MinecraftVersion.V26_2,MinecraftVersion.profile("fabric-26.2"));
+        assertNotEquals(MinecraftVersion.V26_1.gameDirectory(directory),MinecraftVersion.V26_2.gameDirectory(directory));
         assertThrows(IllegalArgumentException.class,()->MinecraftVersion.profile("fabric-26.1.2"));
     }
     @Test void selectionPersistsAndInvalidSettingsFallBackToLegacy()throws Exception{
         var file=directory.resolve("selection.txt");var selection=new LauncherVersionSelection(file);
         assertEquals(MinecraftVersion.V1_21_11,selection.load());
         selection.save(MinecraftVersion.V26_1);assertEquals(MinecraftVersion.V26_1,selection.load());
+        selection.save(MinecraftVersion.V26_2);assertEquals(MinecraftVersion.V26_2,selection.load());
         Files.writeString(file,"26.1.2");assertEquals(MinecraftVersion.V1_21_11,selection.load());
     }
     @Test void versionCannotChangeWhilePreparingOrLaunching(){
