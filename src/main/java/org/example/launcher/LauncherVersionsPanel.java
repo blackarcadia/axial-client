@@ -22,7 +22,7 @@ final class LauncherVersionsPanel extends JPanel {
     };
     private final JLabel heading=label("Minecraft versions",24,true,INK), subtitle=label("Choose a Minecraft version to play.",12,false,MUTED);
     private final JLabel familyTitle=label("Minecraft 1.21",22,true,INK), releaseLabel=label("RELEASE",10,true,MUTED);
-    private final JLabel current=label("",12,false,MUTED), hint=label("",11,false,MUTED);
+    private final JLabel current=label("",12,true,INK), hint=label("",11,false,MUTED);
     private final JComboBox<MinecraftVersion> releases=new JComboBox<>();
     private final JButton apply=new LauncherPanel.ActionButton("Select version",true);
     private MinecraftVersion selected=MinecraftVersion.V1_21_11, modernChoice=MinecraftVersion.V26_2;
@@ -58,6 +58,17 @@ final class LauncherVersionsPanel extends JPanel {
             }
         });
         releases.addActionListener(e->{if(!syncing){if(modernFamily)modernChoice=(MinecraftVersion)releases.getSelectedItem();refresh();}});
+        apply.setFont(LauncherPanel.face(14,true));
+        apply.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override protected void paintText(Graphics graphics,AbstractButton button,Rectangle bounds,String text) {
+                if(button.isEnabled()) {super.paintText(graphics,button,bounds,text);return;}
+                var g=(Graphics2D)graphics.create();LauncherPanel.quality(g);
+                g.setColor(INK);
+                javax.swing.plaf.basic.BasicGraphicsUtils.drawStringUnderlineCharAt(g,text,button.getDisplayedMnemonicIndex(),
+                        bounds.x,bounds.y+g.getFontMetrics().getAscent());
+                g.dispose();
+            }
+        });
         apply.setName("apply-version");apply.addActionListener(e->{if(allowed&&releases.getSelectedItem() instanceof MinecraftVersion version)choose.accept(version);});
         for(var child:new JComponent[]{familyTitle,releaseLabel,releases,current,hint,apply})details.add(child);
         browse(false);
@@ -156,8 +167,8 @@ final class LauncherVersionsPanel extends JPanel {
             g.setFont(LauncherPanel.face(12,true));g.setColor(INK);g.drawString("MINECRAFT",18,imageHeight-54);
             g.setFont(LauncherPanel.face(36,true));g.drawString(family,16,imageHeight-16);
             if(active) {
-                g.setColor(new Color(27,16,40,220));g.fillRoundRect(12,12,76,25,12,12);
-                g.setColor(BRAND);g.setFont(LauncherPanel.face(10,true));g.drawString("SELECTED",24,29);
+                g.setColor(new Color(27,16,40));g.fillRoundRect(12,12,90,28,12,12);
+                g.setColor(INK);g.setFont(LauncherPanel.face(12,true));g.drawString("SELECTED",23,31);
             }
             g.setFont(LauncherPanel.face(16,true));g.setColor(INK);g.drawString("Minecraft "+family,2,imageHeight+29);
             g.setFont(LauncherPanel.face(16,false));g.setColor(selected?BRAND:MUTED);g.drawString("→",w-24,imageHeight+29);
