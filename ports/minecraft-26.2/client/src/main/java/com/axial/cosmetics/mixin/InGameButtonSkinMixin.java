@@ -30,6 +30,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -69,6 +70,10 @@ public abstract class InGameButtonSkinMixin {
         if (!(self instanceof AbstractWidget button)) {
             return;
         }
+
+        // 26.2 pause actions (including Mod Menu's small button) use centered
+        // icons. Drawing their full narration labels spills into adjacent buttons.
+        if (button instanceof SpriteIconButton.CenteredIcon) return;
 
         String lower = button.getMessage().getString().toLowerCase(Locale.ROOT);
         String buttonClass = button.getClass().getName().toLowerCase(Locale.ROOT);
