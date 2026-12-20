@@ -82,6 +82,7 @@ public final class StartupController {
                                 () -> frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_CLOSING))),
                         this::openLink, this::showWebsite, this::showPlay, this::showSettings);
                 panel.versions(selectedVersion,this::selectVersion);
+                panel.onVersions(this::showVersions);
                 panel.accounts(new LauncherAccounts.Snapshot(java.util.List.of(),null),this::selectAccount,this::addAccount);
                 frame.setBackground(panel.getBackground());
                 frame.setContentPane(panel);
@@ -147,6 +148,11 @@ public final class StartupController {
         showPlay();
         if (settings == null) settings = new LauncherSettingsPanel(LauncherSettings.player(),selectedVersion.gameDirectory());
         panel.showSettings(settings);
+    }
+
+    private void showVersions() {
+        showPlay();
+        panel.showVersions();
     }
 
     private void showPlay() {

@@ -34,9 +34,10 @@ final class LauncherPanel extends JPanel {
     private final JPanel windowControls = transparent(new GridLayout(1, 3, 1, 0));
     private final LauncherAccountPicker account = new LauncherAccountPicker();
     private final JLabel status = label("Checking for updates", 12, false, INK);
-    private final JComboBox<MinecraftVersion> gameVersion = new JComboBox<>(MinecraftVersion.values());
+    private final JButton gameVersion = new ActionButton("Minecraft 1.21.11 →",false);
+    private final LauncherVersionsPanel versionsPage = new LauncherVersionsPanel();
+    private Runnable onVersions = this::showVersions;
     private MinecraftVersion selectedVersion=MinecraftVersion.V1_21_11;
-    private boolean updatingVersion;
     private final JLabel version = label("AxialClient " + AppBuildInfo.load().appVersion(), 11, false, MUTED);
     private final JButton play = new LauncherLaunchButton();
     private final LauncherPromotionCard feature;
@@ -55,7 +56,7 @@ final class LauncherPanel extends JPanel {
     private long snowLastFrame;
     private final Timer snowPulse = new Timer(33, event -> animateSnow());
     private JComponent websiteContent, settingsContent;
-    private final JButton playTab, websiteTab, settingsTab;
+    private final JButton playTab, websiteTab, settingsTab, versionsTab;
 
     record WindowActions(Runnable minimise, Runnable maximise, Runnable close) {
     }
@@ -90,18 +91,21 @@ final class LauncherPanel extends JPanel {
         setBackground(new Color(11, 9, 17));
         dock.setName("launch-dock");
         feature = new LauncherPromotionCard(openLink);
-        navigation.setLayout(new GridLayout(1, 5, 5, 0));
+        navigation.setLayout(new GridLayout(1, 6, 5, 0));
         navigation.setBorder(new EmptyBorder(7, 7, 7, 7));
         playTab = nav("Play", "Return to Play", () -> {
             onPlayTab.run();
             play.requestFocusInWindow();
         }, true);
         settingsTab = nav("Settings", "Configure Minecraft and client sounds", onSettings, false);
+        versionsTab = nav("Versions", "Choose Minecraft version", () -> onVersions.run(), false);
+        versionsTab.setName("versions-tab");
         settingsTab.setName("settings-tab");
         websiteTab = nav("Website", "View Axial Prisons website", onWebsite, false);
         playTab.setName("play-tab");
         websiteTab.setName("website-tab");
         navigation.add(playTab);
+        navigation.add(versionsTab);
         navigation.add(settingsTab);
         navigation.add(websiteTab);
         navigation.add(nav("Discord ↗", "Open Discord", () -> openLink.accept("https://discord.gg/axial"), false));
@@ -113,6 +117,7 @@ final class LauncherPanel extends JPanel {
         windowControls.add(control("close", "Close launcher", window.close()));
         add(windowControls);
         add(feature);
+        add(versionsPage);versionsPage.setVisible(false);
         dock.setLayout(null);
         dock.add(account);
         dock.add(status);
@@ -123,6 +128,8 @@ final class LauncherPanel extends JPanel {
         gameVersion.setBackground(new Color(34,27,47));
         gameVersion.setToolTipText("Choose Minecraft version");
         gameVersion.getAccessibleContext().setAccessibleName("Minecraft version");
+        ((ActionButton)gameVersion).quiet=true;
+        gameVersion.addActionListener(event -> onVersions.run());
         dock.add(gameVersion);
         progress.setForeground(BRAND);
         progress.setBackground(new Color(52, 43, 66));
@@ -246,6 +253,7 @@ final class LauncherPanel extends JPanel {
 
     void showSettings(JComponent content) {
         account.dismiss();
+        versionsPage.setVisible(false);versionsTab.setSelected(false);
         if (settingsContent != content) {
             if (settingsContent != null) remove(settingsContent);
             settingsContent = content; add(content);
@@ -260,6 +268,7 @@ final class LauncherPanel extends JPanel {
 
     void showWebsite(JComponent content) {
         account.dismiss();
+        versionsPage.setVisible(false);versionsTab.setSelected(false);
         if (settingsContent != null) settingsContent.setVisible(false);
         settingsTab.setSelected(false);
         if (websiteContent != content) {
@@ -283,6 +292,7 @@ final class LauncherPanel extends JPanel {
     }
 
     void showPlay() {
+        versionsPage.setVisible(false);versionsTab.setSelected(false);
         settingsTab.setSelected(false);
         if (settingsContent != null) settingsContent.setVisible(false);
         secondaryVisible = false;
@@ -298,13 +308,27 @@ final class LauncherPanel extends JPanel {
         requestAnimation();
     }
 
+    void onVersions(Runnable action) {onVersions=action;}
+
+    void showVersions() {
+        account.dismiss();
+        if(settingsContent!=null)settingsContent.setVisible(false);
+        if(websiteContent!=null)websiteContent.setVisible(false);
+        secondaryVisible=true;snowPulse.stop();
+        playTab.setSelected(false);settingsTab.setSelected(false);websiteTab.setSelected(false);versionsTab.setSelected(true);
+        feature.setVisible(false);dock.setVisible(true);versionsPage.setVisible(true);
+        doLayout();revalidate();repaint();requestAnimation();
+    }
+
     @Override
     public void doLayout() {
         int w = getWidth(), h = getHeight();
         if (websiteContent != null) websiteContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         if (settingsContent != null) settingsContent.setBounds(18, 92, Math.max(0, w - 36), Math.max(0, h - 110));
         double heightBlend = LauncherMotion.fraction((h - 560) / 160.0);
-        navigation.setBounds((w - 560) / 2, 19, 560, 54);
+        int navWidth=Math.min(660,w-240);
+        navigation.setBounds((w - navWidth) / 2, 19, navWidth, 54);
+        versionsPage.setBounds(18,92,Math.max(0,w-36),Math.max(0,h-234));
         windowControls.setBounds(w - 112, 12, 100, 30);
         int featureWidth = Math.min(940, w - 64);
         int featureHeight = (int) Math.round(LauncherMotion.mix(162, 192, heightBlend));
@@ -324,14 +348,10 @@ final class LauncherPanel extends JPanel {
 
     void versions(MinecraftVersion selected,Consumer<MinecraftVersion> choose) {
         setVersion(selected);
-        gameVersion.addActionListener(event->{
-            if(!updatingVersion){selectedVersion=(MinecraftVersion)gameVersion.getSelectedItem();choose.accept(selectedVersion);repaint();}
-        });
+        versionsPage.versions(selected,next->{setVersion(next);choose.accept(next);});
     }
     void setVersion(MinecraftVersion selected) {
-        updatingVersion=true;
-        try{selectedVersion=selected;gameVersion.setSelectedItem(selected);}
-        finally{updatingVersion=false;}
+        selectedVersion=selected;gameVersion.setText("Minecraft "+selected.id()+" →");versionsPage.selection(selected);
         repaint();
     }
 
@@ -359,7 +379,7 @@ final class LauncherPanel extends JPanel {
         play.setEnabled(!accountBusy && (state.phase() == LauncherSession.Phase.READY || retry));
         account.setEnabled(!accountBusy && state.phase()!=LauncherSession.Phase.LAUNCHING
                 && state.phase()!=LauncherSession.Phase.LAUNCHED && state.phase()!=LauncherSession.Phase.CLOSED);
-        gameVersion.setEnabled(state.phase()==LauncherSession.Phase.NEW||state.phase()==LauncherSession.Phase.READY||state.phase()==LauncherSession.Phase.FAILED);
+        versionsPage.selectionAllowed(state.phase()==LauncherSession.Phase.NEW||state.phase()==LauncherSession.Phase.READY||state.phase()==LauncherSession.Phase.FAILED);
         play.setText(retry ? "Retry" : state.phase() == LauncherSession.Phase.READY ? "LAUNCH" : state.phase() == LauncherSession.Phase.LAUNCHING ? "Launching…" : "Preparing…");
         requestAnimation();
     }
@@ -683,7 +703,7 @@ final class LauncherPanel extends JPanel {
         return right < left ? source : source.getSubimage(left, top, right - left + 1, bottom - top + 1);
     }
 
-    private static void quality(Graphics2D g) {
+    static void quality(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);

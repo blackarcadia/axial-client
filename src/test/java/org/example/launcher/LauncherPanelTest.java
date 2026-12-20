@@ -37,20 +37,41 @@ class LauncherPanelTest {
             LauncherPanel panel = new LauncherPanel(() -> {}, () -> {});
             var selected = new java.util.ArrayList<MinecraftVersion>();
             panel.versions(MinecraftVersion.V1_21_11, selected::add);
-            JComboBox<?> selector = (JComboBox<?>) named(panel, "minecraft-version");
-            assertEquals(3, selector.getItemCount());
-            assertEquals(MinecraftVersion.V1_21_11, selector.getSelectedItem());
-            selector.setSelectedItem(MinecraftVersion.V26_1);
-            assertEquals(java.util.List.of(MinecraftVersion.V26_1), selected);
-            selector.setSelectedItem(MinecraftVersion.V26_2);
-            assertEquals(java.util.List.of(MinecraftVersion.V26_1,MinecraftVersion.V26_2), selected);
-            panel.state(new LauncherSession.State(LauncherSession.Phase.PREPARING, "Preparing", 0));
-            assertFalse(selector.isEnabled());
-            panel.state(new LauncherSession.State(LauncherSession.Phase.READY, "Ready", 100));
-            assertTrue(selector.isEnabled());
-            panel.setSize(860, 560); layout(panel);
-            assertTrue(selector.getWidth() >= 155);
-            assertFalse(selector.getBounds().intersects(named(panel, "play").getBounds()));
+            JButton picker = (JButton) named(panel, "minecraft-version");
+            panel.setSize(1120,720);layout(panel);picker.doClick();layout(panel);
+            assertTrue(named(panel,"versions-page").isVisible());
+            ((JButton)named(panel,"version-family-26")).doClick();
+            JComboBox<?> releases = (JComboBox<?>)named(panel,"version-release");
+            JButton apply = (JButton)named(panel,"apply-version");
+            assertEquals(2,releases.getItemCount());
+            assertEquals(MinecraftVersion.V26_1,releases.getItemAt(0));
+            assertEquals(MinecraftVersion.V26_2,releases.getItemAt(1));
+            releases.setSelectedItem(MinecraftVersion.V26_1);apply.doClick();
+            releases.setSelectedItem(MinecraftVersion.V26_2);apply.doClick();
+            assertEquals(java.util.List.of(MinecraftVersion.V26_1,MinecraftVersion.V26_2),selected);
+            assertTrue(picker.getText().contains("26.2"));
+            panel.state(new LauncherSession.State(LauncherSession.Phase.PREPARING,"Preparing",0));
+            assertFalse(releases.isEnabled());assertFalse(apply.isEnabled());
+            ((JButton)named(panel,"version-family-1.21")).doClick();
+            assertEquals(1,releases.getItemCount());
+            assertEquals(MinecraftVersion.V1_21_11,releases.getItemAt(0));
+            assertFalse(apply.isEnabled());
+            panel.state(new LauncherSession.State(LauncherSession.Phase.READY,"Ready",100));
+            assertTrue(releases.isEnabled());assertTrue(apply.isEnabled());
+            apply.doClick();assertEquals(MinecraftVersion.V1_21_11,selected.getLast());
+            for (Dimension size : new Dimension[]{new Dimension(1120,720),new Dimension(860,560)}) {
+                panel.setSize(size);layout(panel);
+                var page=named(panel,"versions-page");var dock=named(panel,"launch-dock");
+                assertTrue(page.getY()+page.getHeight()<=dock.getY());
+                assertFalse(named(panel,"version-family-26").getBounds().intersects(named(panel,"version-family-1.21").getBounds()));
+                try {
+                    Path directory=Path.of("build/reports/launcher");Files.createDirectories(directory);
+                    ImageIO.write(capture(panel),"png",directory.resolve("versions-"+size.width+".png").toFile());
+                } catch(java.io.IOException error) {throw new RuntimeException(error);}
+            }
+            panel.showSettings(new JPanel());assertFalse(named(panel,"versions-page").isVisible());
+            panel.showVersions();assertTrue(named(panel,"versions-page").isVisible());
+            panel.showPlay();assertFalse(named(panel,"versions-page").isVisible());
         });
     }
 
