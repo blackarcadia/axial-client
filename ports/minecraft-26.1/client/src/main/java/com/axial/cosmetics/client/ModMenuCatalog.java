@@ -87,6 +87,7 @@ final class ModMenuCatalog {
             }
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
+        addCrosshairEntryIfMissing(entries,backend);
         entries.add(new ModMenuEntry("Keystrokes", "Keyboard and mouse inputs",ModMenuEntry.Category.HUD,
                 "keystrokes",KeystrokesConfig::enabled,KeystrokesConfig::toggle,
                 () -> ModFeatureSettings.open("KEYSTROKES",Minecraft.getInstance().screen,backend)));
@@ -115,6 +116,16 @@ final class ModMenuCatalog {
                 "quick_forums", PollsConfig::enabled, PollsConfig::toggle,
                 () -> {var client=Minecraft.getInstance();client.setScreen(new PollsScreen(client.screen));}));
         return List.copyOf(entries);
+    }
+
+    // The legacy button injection can skip insertion when its layout anchor is absent.
+    // Keep the native editor reachable independently of the upstream tile layout.
+    static void addCrosshairEntryIfMissing(List<ModMenuEntry> entries,Screen backend) {
+        if (entries.stream().anyMatch(entry -> entry.title().equalsIgnoreCase("Crosshair"))) return;
+        entries.add(new ModMenuEntry("Crosshair",description("CROSSHAIR"),category("CROSSHAIR"),icon("CROSSHAIR"),
+                () -> CrosshairConfigManager.get().enabled,
+                () -> { CrosshairConfigManager.get().enabled = !CrosshairConfigManager.get().enabled; CrosshairConfigManager.save(); },
+                () -> ModFeatureSettings.open("CROSSHAIR",Minecraft.getInstance().screen,backend)));
     }
 
     static void openMode(Screen backend, String name) {
