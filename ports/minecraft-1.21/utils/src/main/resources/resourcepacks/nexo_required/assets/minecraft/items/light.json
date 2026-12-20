@@ -1,0 +1,180 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_232"
+        }
+      },
+      {
+        "threshold": 246,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/calculus"
+        }
+      },
+      {
+        "threshold": 257,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_257"
+        }
+      },
+      {
+        "threshold": 273,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_273"
+        }
+      },
+      {
+        "threshold": 274,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_274"
+        }
+      },
+      {
+        "threshold": 275,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_275"
+        }
+      },
+      {
+        "threshold": 276,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_276"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "block_state_property": "level",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_00"
+          },
+          "when": "0"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_01"
+          },
+          "when": "1"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_02"
+          },
+          "when": "2"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_03"
+          },
+          "when": "3"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_04"
+          },
+          "when": "4"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_05"
+          },
+          "when": "5"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_06"
+          },
+          "when": "6"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_07"
+          },
+          "when": "7"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_08"
+          },
+          "when": "8"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_09"
+          },
+          "when": "9"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_10"
+          },
+          "when": "10"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_11"
+          },
+          "when": "11"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_12"
+          },
+          "when": "12"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_13"
+          },
+          "when": "13"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_14"
+          },
+          "when": "14"
+        },
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/light_15"
+          },
+          "when": "15"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/light"
+      },
+      "property": "minecraft:block_state"
+    }
+  }
+}

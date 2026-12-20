@@ -656,7 +656,22 @@ tasks.register('verify262ReleaseInstaller', Exec) {
             probeDir.get().dir('game').asFile.absolutePath, 'Client262Distribution'
 }
 
-tasks.named('verifyRuntimeImage') { dependsOn tasks.named('verify26ReleaseInstaller'), tasks.named('verify262ReleaseInstaller') }
+tasks.register('verify121ReleaseInstaller', Exec) {
+    group = 'verification'
+    description = 'Install and recheck the bundled 1.21 payload using obfuscated release classes'
+    dependsOn tasks.runtimeImage, tasks.compileRuntimeProbe
+    onlyIf { project.hasProperty('with121Client') }
+    def probeDir = layout.buildDirectory.dir('release-installer-probe-121')
+    commandLine layout.buildDirectory.file(isWindows ? 'runtime/bin/java.exe' : 'runtime/bin/java').get().asFile.absolutePath,
+            '-Duser.home=' + probeDir.get().dir('home').asFile.absolutePath,
+            '-Daxial.skipUpdateCheck=true',
+            '-cp', files(layout.buildDirectory.dir('runtime-probe'), tasks.releaseFatJar.archiveFile).asPath,
+            'AxialReleasePayloadProbe',
+            layout.buildDirectory.file('obfuscation/mapping.txt').get().asFile.absolutePath,
+            probeDir.get().dir('game').asFile.absolutePath, 'Client121Distribution', '20'
+}
+
+tasks.named('verifyRuntimeImage') { dependsOn tasks.named('verify26ReleaseInstaller'), tasks.named('verify262ReleaseInstaller'), tasks.named('verify121ReleaseInstaller') }
 
 tasks.register('jpackageMac') {
     group = 'distribution'
@@ -1039,5 +1054,23 @@ if (providers.gradleProperty('with262Client').isPresent()) {
             }
         }
         from(client262Bundle) { into 'client-bundles'; rename { '26.2.zip' } }
+    }
+}
+
+if (providers.gradleProperty('with121Client').isPresent()) {
+    def client121Bundle = file('ports/minecraft-1.21/client/build/distribution/AxialClient-1.21.zip')
+    tasks.named('test') { systemProperty 'axial.test.client121Bundle', client121Bundle.absolutePath }
+    tasks.named('processResources') {
+        inputs.file(client121Bundle)
+        doFirst {
+            if (!client121Bundle.isFile()) throw new GradleException('Build and assemble the 1.21 client distribution first')
+            new java.util.zip.ZipFile(client121Bundle).withCloseable { zip ->
+                def manifest = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('manifest.json')))
+                if (manifest.minecraft != '1.21' || manifest.build != appVersion) {
+                    throw new GradleException('1.21 distribution does not match this launcher release')
+                }
+            }
+        }
+        from(client121Bundle) { into 'client-bundles'; rename { '1.21.zip' } }
     }
 }

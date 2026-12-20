@@ -1,0 +1,10 @@
+dependencies/
+compile-libraries/
+.gradle/
+**/run/
+**/build/
+**/.gradle/
+mixin-selector-audit.json
+**/__pycache__/
+**/logs/
+bendy/src/main/resources/META-INF/MANIFEST.MF

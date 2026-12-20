@@ -1,0 +1,7 @@
+base { archivesName = 'axial-emotes-1.21' }
+dependencies {
+    implementation(project(path: ':utils', configuration: 'namedElements')) { transitive = false }
+    implementation(project(path: ':animation', configuration: 'namedElements')) { transitive = false }
+}
+tasks.named('jar', Jar) { from(zipTree(rootProject.file('../../src/main/resources/emotecraft-fabric-for-MC1.21.11-3.2.0-b.build.159.jar'))) { include 'META-INF/jars/**' } }
+loom { accessWidenerPath = file('src/main/resources/axial-emotes-1.21.accesswidener') }

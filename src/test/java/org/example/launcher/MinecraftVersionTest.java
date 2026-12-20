@@ -10,6 +10,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class MinecraftVersionTest {
     @TempDir Path directory;
     @Test void legacyInstallationStaysPutAndNewVersionHasItsOwnDirectory(){
+        assertEquals(directory.resolve("clients/1.21"),MinecraftVersion.V1_21.gameDirectory(directory));
+        assertEquals(21,MinecraftVersion.V1_21.javaVersion());
+        assertEquals(MinecraftVersion.V1_21,MinecraftVersion.profile("fabric-1.21"));
+        assertTrue(MinecraftVersion.V1_21.legacyFamily());
+        assertTrue(MinecraftVersion.V1_21_11.legacyFamily());
+        assertFalse(MinecraftVersion.V26_1.legacyFamily());
         assertEquals(directory.resolve("client"),MinecraftVersion.V1_21_11.gameDirectory(directory));
         assertEquals(directory.resolve("clients/26.1"),MinecraftVersion.V26_1.gameDirectory(directory));
         assertEquals(directory.resolve("clients/26.2"),MinecraftVersion.V26_2.gameDirectory(directory));
@@ -23,6 +29,7 @@ class MinecraftVersionTest {
     @Test void selectionPersistsAndInvalidSettingsFallBackToLegacy()throws Exception{
         var file=directory.resolve("selection.txt");var selection=new LauncherVersionSelection(file);
         assertEquals(MinecraftVersion.V1_21_11,selection.load());
+        selection.save(MinecraftVersion.V1_21);assertEquals(MinecraftVersion.V1_21,selection.load());
         selection.save(MinecraftVersion.V26_1);assertEquals(MinecraftVersion.V26_1,selection.load());
         selection.save(MinecraftVersion.V26_2);assertEquals(MinecraftVersion.V26_2,selection.load());
         Files.writeString(file,"26.1.2");assertEquals(MinecraftVersion.V1_21_11,selection.load());

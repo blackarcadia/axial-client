@@ -53,12 +53,18 @@ class LauncherPanelTest {
             panel.state(new LauncherSession.State(LauncherSession.Phase.PREPARING,"Preparing",0));
             assertFalse(releases.isEnabled());assertFalse(apply.isEnabled());
             ((JButton)named(panel,"version-family-1.21")).doClick();
-            assertEquals(1,releases.getItemCount());
-            assertEquals(MinecraftVersion.V1_21_11,releases.getItemAt(0));
+            assertEquals(2,releases.getItemCount());
+            assertEquals(MinecraftVersion.V1_21,releases.getItemAt(0));
+            assertEquals(MinecraftVersion.V1_21_11,releases.getItemAt(1));
             assertFalse(apply.isEnabled());
             panel.state(new LauncherSession.State(LauncherSession.Phase.READY,"Ready",100));
             assertTrue(releases.isEnabled());assertTrue(apply.isEnabled());
             apply.doClick();assertEquals(MinecraftVersion.V1_21_11,selected.getLast());
+            releases.setSelectedItem(MinecraftVersion.V1_21);apply.doClick();
+            assertEquals(MinecraftVersion.V1_21,selected.getLast());
+            ((JButton)named(panel,"version-family-26")).doClick();
+            ((JButton)named(panel,"version-family-1.21")).doClick();
+            assertEquals(MinecraftVersion.V1_21,releases.getSelectedItem());
             for (Dimension size : new Dimension[]{new Dimension(1120,720),new Dimension(860,560)}) {
                 panel.setSize(size);layout(panel);
                 var page=named(panel,"versions-page");var dock=named(panel,"launch-dock");

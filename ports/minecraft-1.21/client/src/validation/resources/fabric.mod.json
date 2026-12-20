@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "axial_port_validation",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.axial.validation.PortValidation"
+    ]
+  },
+  "mixins": [
+    "axial-port-validation.mixins.json"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "org.axial.axialutils.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

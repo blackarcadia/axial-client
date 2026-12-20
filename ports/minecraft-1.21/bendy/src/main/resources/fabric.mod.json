@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "bendable_cuboids",
+  "version": "2.0.1+axial.1.21",
+  "name": "Bendable Cuboids Library",
+  "description": "Adds model cubes that can be bent, for example like arms in MC Story Mode!",
+  "icon": "/assets/bendable_cuboids/icon.png",
+  "authors": [
+    "KosmX",
+    "Zigy"
+  ],
+  "contributors": [],
+  "contact": {
+    "sources": "https://github.com/ZigyTheBird/BendableCuboids",
+    "issues": "https://github.com/ZigyTheBird/BendableCuboids/issues"
+  },
+  "license": "MIT License",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.zigythebird.bendable_cuboids.fabric.BendableCuboidsModFabric"
+    ]
+  },
+  "mixins": [
+    "bendable_cuboids.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "1.21"
+  },
+  "breaks": {
+    "player_animation_library": "<1.1.10"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": [
+        "library"
+      ],
+      "parent": "player_animation_library"
+    }
+  },
+  "accessWidener": "bendable_cuboids.accesswidener"
+}

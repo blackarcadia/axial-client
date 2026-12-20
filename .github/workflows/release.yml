@@ -64,11 +64,18 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
+      - name: Build Minecraft 1.21 client
+        shell: bash
+        run: |
+          python ports/minecraft-1.21/fetch_dependencies.py
+          ./gradlew --no-daemon -p ports/minecraft-1.21 :client:build -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          python ports/minecraft-1.21/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-1.21/client/build/libs/axial-cosmetics-1.21-${APP_VERSION}.jar"
+
       - name: Build macOS package
         run: |
           ./gradlew clean :test :server-plugin:test jpackageMac \
             -PappVersion="${APP_VERSION}" \
-            -PappChannel="${APP_CHANNEL}" -Pwith26Client -Pwith262Client
+            -PappChannel="${APP_CHANNEL}" -Pwith26Client -Pwith262Client -Pwith121Client
 
       # ------------------------------------------------------
       # Safety checks
@@ -160,6 +167,12 @@ jobs:
             AxialLauncher.app \
             AxialLauncher.app.zip
 
+      - name: Upload Minecraft 1.21 update bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: axialclient-1.21
+          path: ports/minecraft-1.21/client/build/distribution/AxialClient-1.21.zip
+
       - name: Upload Minecraft 26.1 update bundle
         uses: actions/upload-artifact@v4
         with:
@@ -225,12 +238,19 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Build Minecraft 1.21 client
+        shell: bash
+        run: |
+          python ports/minecraft-1.21/fetch_dependencies.py
+          ./gradlew --no-daemon -p ports/minecraft-1.21 :client:build -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
+          python ports/minecraft-1.21/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-1.21/client/build/libs/axial-cosmetics-1.21-${APP_VERSION}.jar"
+
       - name: Build Windows packages
         shell: pwsh
         run: |
           ./gradlew.bat clean :test :server-plugin:test prepareWindowsPortableZipLayout jpackageWindowsInstaller `
             -PappVersion="${env:APP_VERSION}" `
-            -PappChannel="${env:APP_CHANNEL}" -Pwith26Client -Pwith262Client
+            -PappChannel="${env:APP_CHANNEL}" -Pwith26Client -Pwith262Client -Pwith121Client
 
       # ------------------------------------------------------
       # Safety checks

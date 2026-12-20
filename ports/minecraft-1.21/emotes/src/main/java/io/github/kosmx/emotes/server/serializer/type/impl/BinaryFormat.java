@@ -1,0 +1,69 @@
+package io.github.kosmx.emotes.server.serializer.type.impl;
+
+import com.zigythebird.playeranimcore.animation.Animation;
+import io.github.kosmx.emotes.common.network.EmotePacket;
+import io.github.kosmx.emotes.common.network.PacketBound;
+import io.github.kosmx.emotes.common.network.PacketTask;
+import io.github.kosmx.emotes.common.network.objects.NetData;
+import io.github.kosmx.emotes.server.serializer.type.EmoteSerializerException;
+import io.github.kosmx.emotes.server.serializer.type.IReader;
+import io.github.kosmx.emotes.server.serializer.type.IWriter;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufAllocator;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.Collections;
+import java.util.Map;
+
+public class BinaryFormat implements IReader, IWriter {
+   @Override
+   public Map<String, Animation> read(InputStream stream, String filename) throws EmoteSerializerException {
+      ByteBuf buf = ByteBufAllocator.DEFAULT.buffer();
+
+      Map var5;
+      try {
+         buf.writeBytes(stream.readAllBytes());
+         NetData data = (new EmotePacket(buf, PacketBound.CLIENT)).data;
+         if (data.purpose != PacketTask.FILE || data.emoteData == null) {
+            throw new EmoteSerializerException("Binary emote is invalid", this.getExtension());
+         }
+
+         var5 = Collections.singletonMap(data.emoteData.getNameOrId(), data.emoteData);
+      } catch (Throwable var9) {
+         throw new EmoteSerializerException("Something went wrong", this.getExtension(), var9);
+      } finally {
+         buf.release();
+      }
+
+      return var5;
+   }
+
+   @Override
+   public void write(Animation emote, OutputStream stream, String filename) throws EmoteSerializerException {
+      ByteBuf buf = ByteBufAllocator.DEFAULT.buffer();
+
+      try {
+         new EmotePacket.Builder().strictSizeLimit(false).configureToSaveEmote(emote).build().write(buf, PacketBound.CLIENT);
+         buf.readBytes(stream, buf.readableBytes());
+      } catch (Throwable var9) {
+         throw new EmoteSerializerException("Something went wrong", this.getExtension(), var9);
+      } finally {
+         buf.release();
+      }
+   }
+
+   @Override
+   public boolean onlyEmoteFile() {
+      return false;
+   }
+
+   @Override
+   public boolean possibleDataLoss() {
+      return false;
+   }
+
+   @Override
+   public String getExtension() {
+      return "emotecraft";
+   }
+}

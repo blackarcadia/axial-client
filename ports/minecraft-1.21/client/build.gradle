@@ -1,0 +1,114 @@
+base { archivesName = 'axial-cosmetics-1.21' }
+dependencies {
+    implementation(project(path: ':utils', configuration: 'namedElements')) { transitive = false }
+    implementation(project(path: ':animation', configuration: 'namedElements')) { transitive = false }
+    implementation(project(path: ':emotes', configuration: 'namedElements')) { transitive = false }
+    include project(':animation')
+    include project(':emotes')
+    include project(':utils')
+    implementation(project(path: ':bendy', configuration: 'namedElements')) { transitive = false }
+    include project(':bendy')
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.apache.commons:commons-compress:1.26.0'
+    implementation 'net.raphimc:MinecraftAuth:5.0.0'
+    implementation 'me.friwi:jcefmaven:146.0.10'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+def platform = org.gradle.internal.os.OperatingSystem.current()
+def javafxOs = platform.isMacOsX() ? 'mac' : platform.isWindows() ? 'win' : 'linux'
+def javafxArch = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? '-aarch64' : ''
+dependencies {
+    ['base', 'graphics', 'controls', 'media', 'swing', 'web'].each { module ->
+        implementation("org.openjfx:javafx-${module}:21.0.7:${javafxOs}${javafxArch}") { transitive = false }
+    }
+}
+
+processResources {
+    filesMatching('version.properties') {
+        expand(appVersion: project.version, appChannel: rootProject.findProperty('appChannel') ?: 'dev', clientVersion: project.version)
+    }
+}
+
+tasks.named('runClient') {
+    if (providers.gradleProperty('portDebug').isPresent()) {
+        jvmArgs '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5018'
+    }
+}
+
+// Shared assets are converted separately for the 1.21 resource formats.
+processResources {
+    from(rootProject.file('../../src/main/resources')) {
+        exclude '*.jar', 'fabric.mod.json', 'version.properties', 'axial-cosmetics.mixins.json'
+        exclude 'assets/minecraft/items/**', '**/*.source.animation.json'
+        exclude 'assets/axial_cosmetics/shaders/core/emote_palette.fsh', 'assets/minecraft/shaders/core/rendertype_glint.fsh'
+    }
+}
+tasks.named('compileJava', JavaCompile) {
+    setSource(files(fileTree('src/main/java') { exclude 'org/example/**' },
+            fileTree(rootProject.file('../../src/main/java')) { include 'org/example/**' }))
+}
+
+// The production mod contains the same authentication helpers as the legacy client.
+// JavaFX/JCEF stay in the launcher process, which owns interactive sign-in.
+tasks.named('jar', Jar) {
+    exclude 'org/example/**'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+        def group = it.moduleVersion.id.group
+        group.startsWith('net.raphimc') || group.startsWith('net.lenni0451') ||
+        group in ['com.squareup.okhttp3', 'com.squareup.okio', 'org.apache.commons', 'commons-io', 'commons-codec']
+    }.collect { zipTree(it.file) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF', 'module-info.class'
+    }
+}
+
+loom { accessWidenerPath = file('src/main/resources/axial-1.21.accesswidener') }
+
+processResources { filesMatching("fabric.mod.json") { expand(version: project.version) } }
+
+loom {
+    mods {
+        axialutils { sourceSet project(':utils').sourceSets.main }
+        player_animation_library { sourceSet project(':animation').sourceSets.main }
+        emotecraft { sourceSet project(':emotes').sourceSets.main }
+        bendable_cuboids { sourceSet project(':bendy').sourceSets.main }
+    }
+    runs { client { vmArg '-Xmx3G' } }
+}
+
+processResources {
+    inputs.file(rootProject.file('prepare_resources.py'))
+    doLast {
+        providers.exec { commandLine (org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'python' : 'python3'), rootProject.file('prepare_resources.py'), destinationDir.toString() }.result.get()
+    }
+}
+
+if (providers.gradleProperty('portValidation').isPresent()) {
+    sourceSets {
+        validation {
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        }
+    }
+    loom.mods { axial_port_validation { sourceSet sourceSets.validation } }
+    def validationJar = tasks.register('validationJar', Jar) {
+        from sourceSets.validation.output
+        archiveClassifier = 'validation'
+    }
+    tasks.register('remapValidationJar', net.fabricmc.loom.task.RemapJarTask) {
+        dependsOn validationJar
+        inputFile = validationJar.flatMap { it.archiveFile }
+        archiveClassifier = 'validation-remapped'
+        classpath.from(sourceSets.validation.compileClasspath)
+    }
+    tasks.named('runClient') {
+        dependsOn tasks.named('validationClasses')
+        classpath += sourceSets.validation.output
+    }
+}

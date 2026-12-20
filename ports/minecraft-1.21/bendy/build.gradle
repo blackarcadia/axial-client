@@ -1,0 +1,4 @@
+base { archivesName = 'axial-bendy-1.21' }
+dependencies { implementation(project(path: ':animation', configuration: 'namedElements')) { transitive = false } }
+loom { accessWidenerPath = file('src/main/resources/bendable_cuboids.accesswidener') }
+processResources { exclude 'META-INF/MANIFEST.MF' }

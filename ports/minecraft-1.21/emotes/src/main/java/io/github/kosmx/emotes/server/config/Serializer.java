@@ -1,0 +1,111 @@
+package io.github.kosmx.emotes.server.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSyntaxException;
+import io.github.kosmx.emotes.common.CommonData;
+import io.github.kosmx.emotes.common.SerializableConfig;
+import io.github.kosmx.emotes.server.services.InstanceService;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.function.Consumer;
+
+public class Serializer<T extends SerializableConfig> {
+   public static Serializer<?> INSTANCE;
+   protected final ConfigSerializer<T> configSerializer;
+   protected final Class<T> configClass;
+   private final Consumer<GsonBuilder> consumer;
+   protected final Gson serializer;
+   private T config;
+
+   public Serializer(ConfigSerializer<T> configSuppler, Class<T> configClass) {
+      this(configSuppler, configClass, GsonBuilder::setPrettyPrinting);
+   }
+
+   protected Serializer(ConfigSerializer<T> configSuppler, Class<T> configClass, Consumer<GsonBuilder> consumer) {
+      this.configSerializer = configSuppler;
+      this.configClass = configClass;
+      this.consumer = consumer;
+      this.serializer = this.initializeSerializer(new GsonBuilder());
+   }
+
+   protected Gson initializeSerializer(GsonBuilder builder) {
+      builder.registerTypeAdapter(this.configClass, this.configSerializer);
+      if (this.consumer != null) {
+         this.consumer.accept(builder);
+      }
+
+      return builder.disableHtmlEscaping().create();
+   }
+
+   public boolean saveConfig() {
+      return this.saveConfig(this.config);
+   }
+
+   public boolean saveConfig(T config) {
+      try {
+         boolean var3;
+         try (BufferedWriter writer = Files.newBufferedWriter(InstanceService.INSTANCE.getConfigPath())) {
+            this.serializer.toJson(config, this.configClass, writer);
+            var3 = true;
+         }
+
+         return var3;
+      } catch (IOException var7) {
+         CommonData.LOGGER.error("Failed to save config!", var7);
+         return false;
+      }
+   }
+
+   public T readConfig(boolean force) {
+      if (this.config == null || force) {
+         CommonData.LOGGER.debug("Loading config...");
+         this.config = this.readConfig(InstanceService.INSTANCE.getConfigPath());
+      }
+
+      return this.config;
+   }
+
+   protected T readConfig(Path path) {
+      if (Files.isRegularFile(path)) {
+         try {
+            SerializableConfig var3;
+            try (BufferedReader reader = Files.newBufferedReader(path)) {
+               var3 = this.readConfig(reader);
+            }
+
+            return (T)var3;
+         } catch (JsonParseException | IOException var7) {
+            CommonData.LOGGER.warn("Failed to read config!", var7);
+            CommonData.LOGGER.warn("If you want to regenerate the config, delete the old files!");
+            return this.readConfig((BufferedReader)null);
+         }
+      } else {
+         T config = this.readConfig((BufferedReader)null);
+         this.saveConfig(config);
+         return config;
+      }
+   }
+
+   protected T readConfig(BufferedReader reader) throws JsonSyntaxException, JsonIOException {
+      if (reader != null) {
+         T config = (T)this.serializer.fromJson(reader, this.configClass);
+         if (config == null) {
+            throw new JsonParseException("Json is empty");
+         } else {
+            return config;
+         }
+      } else {
+         return this.configSerializer.configSuppler.get();
+      }
+   }
+
+   public static SerializableConfig getConfig() {
+      return INSTANCE.readConfig(false);
+   }
+}

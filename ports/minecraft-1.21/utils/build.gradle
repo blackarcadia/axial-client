@@ -1,0 +1,10 @@
+base { archivesName = 'axialutils-1.21' }
+
+processResources { filesMatching("fabric.mod.json") { expand(version: project.version) } }
+
+processResources {
+    inputs.file(rootProject.file('prepare_resources.py'))
+    doLast {
+        providers.exec { commandLine (org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'python' : 'python3'), rootProject.file('prepare_resources.py'), destinationDir.toString() }.result.get()
+    }
+}

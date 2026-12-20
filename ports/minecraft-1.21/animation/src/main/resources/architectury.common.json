@@ -1,0 +1,11 @@
+{
+  "injected_interfaces": {
+    "net/minecraft/class_11890": [
+      "com/zigythebird/playeranim/accessors/IAnimatedAvatar"
+    ],
+    "net/minecraft/class_10055": [
+      "com/zigythebird/playeranim/accessors/IAvatarAnimationState"
+    ]
+  },
+  "accessWidener": "player_animation_library.accesswidener"
+}

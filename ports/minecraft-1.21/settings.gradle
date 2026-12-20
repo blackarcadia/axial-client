@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories { maven { url = 'https://maven.fabricmc.net' }; gradlePluginPortal(); mavenCentral() }
+}
+rootProject.name = 'AxialClient-1.21'
+include('utils', 'client')
+
+include('animation','emotes')
+
+include('bendy')

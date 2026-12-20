@@ -22,6 +22,7 @@ public final class AxialReleasePayloadProbe {
         ).findFirst().orElseThrow();
         load.setAccessible(true);
         String installer = args.length > 2 ? args[2] : "Client26Distribution";
+        int expectedCount = args.length > 3 ? Integer.parseInt(args[3]) : 23;
         Method install = Arrays.stream(type(installer).getDeclaredMethods()).filter(m ->
             Arrays.equals(m.getParameterTypes(), new Class<?>[]{Path.class, info, Consumer.class})
         ).findFirst().orElseThrow();
@@ -31,9 +32,9 @@ public final class AxialReleasePayloadProbe {
         install.invoke(null, game, load.invoke(null), progress);
         try (var mods = Files.list(game.resolve("mods"))) {
             long count = mods.filter(p -> p.toString().endsWith(".jar")).count();
-            if (count != 23) throw new AssertionError("Expected 23 mods, got " + count);
+            if (count != expectedCount) throw new AssertionError("Expected " + expectedCount + " mods, got " + count);
         }
         install.invoke(null, game, load.invoke(null), progress);
-        System.out.println("Packaged obfuscated " + installer + " passed: 23 verified mods; reinstall check passed.");
+        System.out.println("Packaged obfuscated " + installer + " passed: " + expectedCount + " verified mods; reinstall check passed.");
     }
 }

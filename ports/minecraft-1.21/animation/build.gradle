@@ -1,0 +1,6 @@
+base { archivesName = 'axial-animation-1.21' }
+dependencies {
+    implementation(project(path: ':utils', configuration: 'namedElements')) { transitive = false }
+}
+tasks.named('jar', Jar) { from(zipTree(rootProject.file('../../src/main/resources/PlayerAnimationLibFabric-1.1.10+mc.1.21.11.jar'))) { include 'META-INF/jars/**' } }
+loom { accessWidenerPath = file('src/main/resources/player_animation_library.accesswidener') }

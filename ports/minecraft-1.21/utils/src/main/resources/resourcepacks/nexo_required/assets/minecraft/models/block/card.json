@@ -1,0 +1,39 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "card": "minecraft:block/birch_planks",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": [
+    {
+      "from": [0.5, 0.5, 7.5],
+      "to": [15.5, 15.5, 8.5],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#card"
+        },
+        "west": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#card"
+        },
+        "east": {
+          "uv": [0, 0, 1, 16],
+          "texture": "#card"
+        },
+        "up": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#card"
+        },
+        "down": {
+          "uv": [0, 0, 16, 1],
+          "texture": "#card"
+        }
+      }
+    }
+  ]
+}

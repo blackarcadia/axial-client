@@ -1,0 +1,1 @@
+{"required":true,"package":"com.axial.validation.mixin","compatibilityLevel":"JAVA_21","client":["PortValidationFrameMixin"],"injectors":{"defaultRequire":1}}

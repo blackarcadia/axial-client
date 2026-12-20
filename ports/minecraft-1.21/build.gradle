@@ -1,0 +1,22 @@
+plugins { id 'fabric-loom' version '1.15.5' apply false }
+subprojects {
+    apply plugin: 'fabric-loom'
+    group = 'com.axial'
+    version = rootProject.findProperty('appVersion') ?: '0.0.0+1.21.port.dev'
+    repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net' } }
+    java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+    tasks.named('processResources') {
+        inputs.property('portVersion', project.version.toString())
+        inputs.property('portChannel', rootProject.findProperty('appChannel') ?: 'dev')
+    }
+    tasks.withType(JavaCompile).configureEach { options.release = 21; options.compilerArgs += ['-Xmaxerrs', '1000'] }
+    dependencies {
+        minecraft 'com.mojang:minecraft:1.21'
+        mappings 'net.fabricmc:yarn:1.21+build.9:v2'
+        modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+        modImplementation 'net.fabricmc.fabric-api:fabric-api:0.102.0+1.21'
+        modImplementation files(rootProject.fileTree('dependencies') { include '*.jar'; exclude 'fabric-api-*.jar', 'emotecraft-*.jar' })
+        modRuntimeOnly files(rootProject.fileTree('compile-libraries') { include '*.jar'; exclude 'player-animation-lib-fabric-*.jar', 'bendy-lib-fabric-*.jar' })
+        compileOnly files(rootProject.fileTree('compile-libraries') { include '*.jar'; exclude 'player-animation-lib-fabric-*.jar', 'bendy-lib-fabric-*.jar' })
+    }
+}

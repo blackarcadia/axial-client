@@ -1,0 +1,109 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "entries": [
+      {
+        "threshold": 232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_232"
+        }
+      },
+      {
+        "threshold": 246,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/calculus"
+        }
+      },
+      {
+        "threshold": 257,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/custom_model_data_257"
+        }
+      },
+      {
+        "threshold": 273,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_273"
+        }
+      },
+      {
+        "threshold": 274,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_274"
+        }
+      },
+      {
+        "threshold": 275,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_275"
+        }
+      },
+      {
+        "threshold": 276,
+        "model": {
+          "type": "minecraft:model",
+          "model": "axial_cosmetics:item/custom_model_data_276"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "block_state_property": "copper_golem_pose",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:special",
+            "base": "minecraft:item/template_copper_golem_statue",
+            "model": {
+              "type": "minecraft:copper_golem_statue",
+              "pose": "sitting",
+              "texture": "minecraft:textures/entity/copper_golem/exposed_copper_golem.png"
+            }
+          },
+          "when": "sitting"
+        },
+        {
+          "model": {
+            "type": "minecraft:special",
+            "base": "minecraft:item/template_copper_golem_statue",
+            "model": {
+              "type": "minecraft:copper_golem_statue",
+              "pose": "running",
+              "texture": "minecraft:textures/entity/copper_golem/exposed_copper_golem.png"
+            }
+          },
+          "when": "running"
+        },
+        {
+          "model": {
+            "type": "minecraft:special",
+            "base": "minecraft:item/template_copper_golem_statue",
+            "model": {
+              "type": "minecraft:copper_golem_statue",
+              "pose": "star",
+              "texture": "minecraft:textures/entity/copper_golem/exposed_copper_golem.png"
+            }
+          },
+          "when": "star"
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:special",
+        "base": "minecraft:item/template_copper_golem_statue",
+        "model": {
+          "type": "minecraft:copper_golem_statue",
+          "pose": "standing",
+          "texture": "minecraft:textures/entity/copper_golem/exposed_copper_golem.png"
+        }
+      },
+      "property": "minecraft:block_state"
+    }
+  }
+}

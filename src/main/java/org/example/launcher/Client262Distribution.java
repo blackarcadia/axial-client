@@ -19,7 +19,8 @@ final class Client262Distribution {
     record Manifest(String minecraft,String build,List<Artifact> files){}
 
     static void ensureInstalled(Path gameDir,AppBuildInfo info,java.util.function.Consumer<String> progress)throws IOException {
-        if(gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V1_21_11.gameDirectory().toAbsolutePath().normalize())
+        if(gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V1_21.gameDirectory().toAbsolutePath().normalize())
+                ||gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V1_21_11.gameDirectory().toAbsolutePath().normalize())
                 ||gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V26_1.gameDirectory().toAbsolutePath().normalize()))
             throw new IOException("Minecraft 26.2 requires its separate installation directory");
         ClientInstallation.locked(gameDir,()->{

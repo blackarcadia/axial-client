@@ -25,7 +25,7 @@ final class LauncherVersionsPanel extends JPanel {
     private final JLabel current=label("",12,true,INK), hint=label("",11,false,MUTED);
     private final JComboBox<MinecraftVersion> releases=new JComboBox<>();
     private final JButton apply=new LauncherPanel.ActionButton("Select version",true);
-    private MinecraftVersion selected=MinecraftVersion.V1_21_11, modernChoice=MinecraftVersion.V26_2;
+    private MinecraftVersion selected=MinecraftVersion.V1_21_11, modernChoice=MinecraftVersion.V26_2, legacyChoice=MinecraftVersion.V1_21_11;
     private Consumer<MinecraftVersion> choose=version->{};
     private boolean modernFamily, syncing, allowed=true;
 
@@ -57,7 +57,7 @@ final class LauncherVersionsPanel extends JPanel {
                 setFont(LauncherPanel.face(14,true));setBorder(BorderFactory.createEmptyBorder(6,10,6,10));return this;
             }
         });
-        releases.addActionListener(e->{if(!syncing){if(modernFamily)modernChoice=(MinecraftVersion)releases.getSelectedItem();refresh();}});
+        releases.addActionListener(e->{if(!syncing){if(modernFamily)modernChoice=(MinecraftVersion)releases.getSelectedItem();else legacyChoice=(MinecraftVersion)releases.getSelectedItem();refresh();}});
         apply.setFont(LauncherPanel.face(14,true));
         apply.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
             @Override protected void paintText(Graphics graphics,AbstractButton button,Rectangle bounds,String text) {
@@ -76,8 +76,8 @@ final class LauncherVersionsPanel extends JPanel {
 
     void versions(MinecraftVersion version,Consumer<MinecraftVersion> callback) {choose=callback;selection(version);}
     void selection(MinecraftVersion version) {
-        selected=version;if(version!=MinecraftVersion.V1_21_11)modernChoice=version;
-        browse(version!=MinecraftVersion.V1_21_11);
+        selected=version;if(version.legacyFamily())legacyChoice=version;else modernChoice=version;
+        browse(!version.legacyFamily());
     }
     void selectionAllowed(boolean value) {allowed=value;refresh();}
     @Override public void setVisible(boolean value) {
@@ -89,8 +89,8 @@ final class LauncherVersionsPanel extends JPanel {
         try {
             releases.setModel(new DefaultComboBoxModel<>(modernFamily
                     ?new MinecraftVersion[]{MinecraftVersion.V26_1,MinecraftVersion.V26_2}
-                    :new MinecraftVersion[]{MinecraftVersion.V1_21_11}));
-            releases.setSelectedItem(modernFamily?modernChoice:MinecraftVersion.V1_21_11);
+                    :new MinecraftVersion[]{MinecraftVersion.V1_21,MinecraftVersion.V1_21_11}));
+            releases.setSelectedItem(modernFamily?modernChoice:legacyChoice);
         } finally {syncing=false;}
         refresh();
     }
@@ -103,7 +103,7 @@ final class LauncherVersionsPanel extends JPanel {
         apply.setText(same?"Selected":"Use Minecraft "+((MinecraftVersion)releases.getSelectedItem()).id());
         apply.setEnabled(allowed&&!same);
         legacy.selected=!modernFamily;modern.selected=modernFamily;
-        legacy.active=selected==MinecraftVersion.V1_21_11;modern.active=!legacy.active;
+        legacy.active=selected.legacyFamily();modern.active=!legacy.active;
         legacy.repaint();modern.repaint();
     }
     @Override public void doLayout() {

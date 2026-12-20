@@ -1,0 +1,2 @@
+io.github.kosmx.emotes.fabric.services.FabricPermissionService
+io.github.kosmx.emotes.mc.services.impl.VanillaPermissionService
