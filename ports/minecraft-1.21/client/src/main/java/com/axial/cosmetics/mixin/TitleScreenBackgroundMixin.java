@@ -46,8 +46,8 @@ public abstract class TitleScreenBackgroundMixin {
     private static final int AXIAL_SERVER_PORT = 25565;
     private static final String AXIAL_SERVER_ADDRESS = AXIAL_SERVER_HOST + ":" + AXIAL_SERVER_PORT;
     private static final String AXIAL_SERVER_NAME = "Axial Prisons";
-    private static final String AXIAL_SKY_HOST = "37.230.138.62";
-    private static final int AXIAL_SKY_PORT = 25603;
+    private static final String AXIAL_SKY_HOST = com.axial.cosmetics.client.DualWieldVisualPolicy.SKY_HOST;
+    private static final int AXIAL_SKY_PORT = com.axial.cosmetics.client.DualWieldVisualPolicy.SKY_PORT;
     private static final String AXIAL_SKY_ADDRESS = AXIAL_SKY_HOST + ":" + AXIAL_SKY_PORT;
     private static final String AXIAL_SKY_NAME = "Axial Sky";
     private static final long OFFICIAL_GAMEMODES_REFRESH_INTERVAL_MS = 30_000L;

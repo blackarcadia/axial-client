@@ -65,6 +65,7 @@
     "ModMenuBackButtonMixin",
     "CloseModMenuMixin",
     "ItemInHandRendererItemScalerMixin",
+    "ItemInHandRendererDualWieldMixin",
     "ItemModelManagerCustomItemMixin",
     "TitleOverlaySettingsScreenMixin",
     "TitleOverlayCrosshairMixin",

@@ -93,6 +93,7 @@
     "ItemCooldownEntryAccessor",
     "ItemCooldownManagerAccessor",
     "ItemInHandRendererItemScalerMixin",
+    "ItemInHandRendererDualWieldMixin",
     "ItemModelManagerCustomItemMixin",
     "ItemRendererShadowGlintMixin",
     "LevelLoadingScreenBackgroundMixin",
