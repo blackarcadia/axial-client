@@ -33,4 +33,22 @@ class PerformanceConfigTest {
         Files.writeString(path,"{invalid");PerformanceConfig.load(path);
         assertFalse(PerformanceConfig.displayFps());assertTrue(PerformanceConfig.droppedItems());
     }
+    @Test void fpsPositionMigratesOldSettingsAndSurvivesReload()throws Exception{
+        Path path=directory.resolve("performance.json");
+        Files.writeString(path,"{\"displayFps\":true}");
+        PerformanceConfig.load(path);
+        assertEquals(8,PerformanceConfig.fpsX(320,48));
+        assertEquals(8,PerformanceConfig.fpsY(240,10));
+        PerformanceConfig.setFpsPosition(174,91);
+        PerformanceConfig.save(path);
+        PerformanceConfig.load(directory.resolve("missing.json"));
+        PerformanceConfig.load(path);
+        assertTrue(PerformanceConfig.displayFps());
+        assertEquals(174,PerformanceConfig.fpsX(320,48));
+        assertEquals(91,PerformanceConfig.fpsY(240,10));
+        assertEquals(52,PerformanceConfig.fpsX(100,48));
+        assertEquals(40,PerformanceConfig.fpsY(50,10));
+        assertEquals(0,PerformanceConfig.fpsX(20,48));
+        assertEquals(174,PerformanceConfig.fpsX(320,48));
+    }
 }

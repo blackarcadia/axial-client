@@ -32,6 +32,9 @@ public final class PerformanceConfig {
     public static boolean particles(){return config.particles;}
     public static boolean weather(){return config.weather;}
     public static int fpsColor(){return config.fpsColor;}
+    public static int fpsX(int screenWidth,int width){return Math.clamp(config.fpsX,0,Math.max(0,screenWidth-width));}
+    public static int fpsY(int screenHeight,int height){return Math.clamp(config.fpsY,0,Math.max(0,screenHeight-height));}
+    public static void setFpsPosition(int x,int y){config.fpsX=Math.max(0,x);config.fpsY=Math.max(0,y);}
     public static void setDisplayFps(boolean value){config.displayFps=value;save();}
     public static void setDroppedItems(boolean value){config.droppedItems=value;save();}
     public static void setLiquids(boolean value){boolean changed=config.liquids!=value;config.liquids=value;save();if(changed)rebuildChunks();}
@@ -44,5 +47,6 @@ public final class PerformanceConfig {
     private static final class Config {
         volatile boolean displayFps=false,droppedItems=true,liquids=true,disableSpawnerMobs=false,particles=true,weather=true;
         int fpsColor=0xFFFFFFFF;
+        int fpsX=8,fpsY=8;
     }
 }

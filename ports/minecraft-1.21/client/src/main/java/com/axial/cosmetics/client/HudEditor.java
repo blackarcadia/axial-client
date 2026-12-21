@@ -38,6 +38,10 @@ public final class HudEditor {
                 ArmorHudRenderer.getWidth(client), ArmorHudRenderer.getHeight(client),
                 (x,y) -> { config.armorHudX=x; config.armorHudY=y; }, AxialConfigManager::save);
         int width=client.getWindow().getScaledWidth(),height=client.getWindow().getScaledHeight();
+        if (PerformanceConfig.displayFps()) {
+            var b=FpsHud.bounds(client);
+            add(result,"FPS",b.x(),b.y(),b.width(),b.height(),PerformanceConfig::setFpsPosition,PerformanceConfig::save);
+        }
         if (CompassConfig.isEnabled()) {
             int w=CompassHudRenderer.getWidth(width),h=CompassHudRenderer.getHeight();
             add(result,"Compass",CompassConfig.getX(width,w),CompassConfig.getY(height,h),w,h,

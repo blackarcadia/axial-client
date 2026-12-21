@@ -205,6 +205,11 @@ public abstract class TitleScreenMenuLayoutMixin {
                 ? button.getMessage().getString().toLowerCase(Locale.ROOT)
                 : "";
 
+        // Match the native icon by type so it is removed in every language.
+        if (type.contains("friendsbutton") || label.equals("friends")) {
+            return true;
+        }
+
         if (type.contains("realm")) {
             return true;
         }
