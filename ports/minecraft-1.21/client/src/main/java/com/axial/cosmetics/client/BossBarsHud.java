@@ -25,13 +25,42 @@ public final class BossBarsHud {
     private static Entry entry(MinecraftClient client,int slot,ClientBossBar bar){
         return new Entry(slot,bar,BossBarHudConfig.bounds(slot,client.textRenderer.getWidth(bar.getName()),client.getWindow().getScaledWidth(),client.getWindow().getScaledHeight()));
     }
+    static void preview(DrawContext c,com.axial.cosmetics.client.ModMenuLayout.Rect area){
+        var client=MinecraftClient.getInstance();
+        if(!BossBarHudConfig.enabled()){ModMenuUi.label(c,client.textRenderer,"BOSS BARS HIDDEN",area.x()+8,area.y()+16,ModMenuUi.MUTED,.8f,area.width()-16,false);return;}
+        int y=area.y()+12,width=Math.min(182,Math.max(1,area.width()-16));
+        int x=area.x()+(area.width()-width)/2;boolean drawn=false;
+        for(var entry:entries(client,true)){
+            if(!BossBarHudConfig.visible(entry.slot())||y+18>area.bottom())continue;
+            ModMenuUi.label(c,client.textRenderer,entry.bar().getName().getString(),x,y,ModMenuUi.INK,.8f,width,false);
+            coloredBar(c,x,y+11,width,entry.bar().getPercent(),entry.bar().getStyle().name(),BossBarHudConfig.color(entry.slot(),nativeColor(entry)));
+            y+=32;drawn=true;
+        }
+        if(!drawn)ModMenuUi.label(c,client.textRenderer,"ALL BARS HIDDEN",x,area.y()+16,ModMenuUi.MUTED,.8f,width,false);
+    }
+    static int nativeColor(Entry entry){return BossBarAppearance.color(entry.bar().getColor().name());}
+    private static void coloredBar(DrawContext c,int x,int y,int width,float progress,String style,int storedColor){
+        int color=ChromaColor.resolve(storedColor),fill=BossBarAppearance.filledWidth(progress,width);
+        c.fill(x,y,x+width,y+5,ModMenuUi.mixColor(0xFF14171B,color,.2f));
+        if(fill>0){
+            c.fill(x,y,x+fill,y+5,color);
+            c.fill(x,y,x+fill,y+1,ModMenuUi.mixColor(color,0xFFFFFFFF,.3f));
+            c.fill(x,y+4,x+fill,y+5,ModMenuUi.mixColor(color,0xFF000000,.35f));
+        }
+        int divisions=BossBarAppearance.divisions(style);
+        for(int i=1;i<divisions;i++){int notch=x+i*width/divisions;c.fill(notch,y,notch+1,y+5,0xA0000000);}
+    }
     public static void move(int slot,int x,int y){BossBarHudConfig.setPosition(slot,x,y);}
     public static void render(DrawContext context,MinecraftClient client,boolean preview){
+        if(!BossBarHudConfig.enabled())return;
         var entries=entries(client,preview);if(entries.isEmpty())return;
 
         for(var entry:entries){
+            if(!BossBarHudConfig.visible(entry.slot()))continue;
             var b=entry.bounds();var bar=entry.bar();
-            hud(client).axial$renderBossBar(context,b.x()+(b.width()-182)/2,b.y()+9,bar);
+            var color=BossBarHudConfig.color(entry.slot());
+            if(color==null)hud(client).axial$renderBossBar(context,b.x()+(b.width()-182)/2,b.y()+9,bar);
+            else coloredBar(context,b.x()+(b.width()-182)/2,b.y()+9,182,bar.getPercent(),bar.getStyle().name(),color);
             context.drawTextWithShadow(client.textRenderer,bar.getName(),b.x()+(b.width()-client.textRenderer.getWidth(bar.getName()))/2,b.y(),0xFFFFFFFF);
         }
     }

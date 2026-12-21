@@ -29,6 +29,7 @@ final class ModFeatureSettings {
         if(feature.equals("MINIMAP"))return new MinimapSettingsScreen(parent);
         if(feature.equals("WAYPOINTS"))return new WaypointSettingsScreen(parent);
         Model model=switch(feature) {
+            case "BOSS BARS" -> bossBars();
             case "KEYSTROKES" -> keystrokes();
             case "COOLDOWNS" -> model("COOLDOWNS",CooldownsConfig::enabled,CooldownsConfig::toggle,
                     List.of(section("VISIBLE COOLDOWNS"),
@@ -61,6 +62,23 @@ final class ModFeatureSettings {
     }
     private static List<Setting> rows(Setting...settings){return new ArrayList<>(List.of(settings));}
 
+    private static Model bossBars() {
+        List<Setting> settings=rows(section("POSITIONS"),new Action("RESET ALL BAR POSITIONS",()->{
+            BossBarHudConfig.resetPositions();BossBarHudConfig.save();
+        }));
+        var client=Minecraft.getInstance();
+        var bars=client.player==null?List.<BossBarsHud.Entry>of():BossBarsHud.entries(client,true);
+        settings.add(section(bars.isEmpty()?"JOIN A WORLD TO CONFIGURE INDIVIDUAL BARS":"INDIVIDUAL BARS"));
+        for(var entry:bars){
+            int slot=entry.slot();String name="BAR "+(slot+1)+" · "+entry.bar().getName().getString();
+            settings.add(section(name));
+            settings.add(new Toggle("VISIBLE",()->BossBarHudConfig.visible(slot),value->{BossBarHudConfig.setVisible(slot,value);BossBarHudConfig.save();}));
+            settings.add(new Color("RENDERING COLOR",()->BossBarHudConfig.color(slot,BossBarsHud.nativeColor(entry)),value->{BossBarHudConfig.setColor(slot,value);BossBarHudConfig.save();}));
+            settings.add(new Action("USE SERVER COLOR",()->{BossBarHudConfig.clearColor(slot);BossBarHudConfig.save();}));
+        }
+        return new Model("BOSS BARS",BossBarHudConfig::enabled,BossBarHudConfig::toggle,List.copyOf(settings),
+                ()->{BossBarHudConfig.reset();BossBarHudConfig.save();},BossBarsHud::preview);
+    }
     private static Model keystrokes() {
         List<Setting> settings=rows(section("UNIT"),
                 new Choice("LAYOUT",List.of("W / ASD","W / AS / D"),()->KeystrokesConfig.stacked()?1:0,i->KeystrokesConfig.setStacked(i==1),false),

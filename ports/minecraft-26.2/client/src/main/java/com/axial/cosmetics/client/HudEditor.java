@@ -78,6 +78,7 @@ public final class HudEditor {
             add(result,"Polls",b.x(),b.y(),b.width(),b.height(),PollsConfig::setPosition,PollsConfig::save);
         }
         for(var bar:BossBarsHud.entries(client,true)){
+            if(!BossBarHudConfig.enabled()||!BossBarHudConfig.visible(bar.slot()))continue;
             var b=bar.bounds();int slot=bar.slot();
             add(result,"Boss bar "+(slot+1),b.x(),b.y(),b.width(),b.height(),
                     (x,y)->BossBarsHud.move(slot,x,y),BossBarHudConfig::save);

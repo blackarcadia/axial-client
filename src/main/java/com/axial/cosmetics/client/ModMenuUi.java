@@ -26,6 +26,12 @@ final class ModMenuUi {
     }
     static Text text(String value) { return UiTypography.text(value,1,false); }
     static void icon(DrawContext context, String name, int x, int y, int w, int h, int color) {
+        if(name.equals("replay_mod")||name.equals("boss_bars")) {
+            // Keep the supplied artwork at its original 3:2 aspect ratio.
+            int imageWidth=Math.min(w,Math.max(1,h*3/2));
+            int imageHeight=Math.max(1,imageWidth*2/3);
+            x+=(w-imageWidth)/2;y+=(h-imageHeight)/2;w=imageWidth;h=imageHeight;
+        }
         if(name.equals("replay")) {
             context.getMatrices().pushMatrix();
             try {

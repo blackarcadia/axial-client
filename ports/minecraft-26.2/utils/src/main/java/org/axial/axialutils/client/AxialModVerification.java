@@ -4,6 +4,7 @@
 package org.axial.axialutils.client;
 
 import java.util.Objects;
+import static org.axial.axialutils.AxialProtocol.PRISON_SCORE_HANDSHAKE_VERSION;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -51,20 +52,22 @@ public final class AxialModVerification {
             return;
         }
         long now = System.currentTimeMillis();
-        if (now - lastHeartbeatSentAt < 30000L) {
-            return;
-        }
-        if (now - lastHandshakeAt < 5000L && lastHeartbeatSentAt == 0L) {
-            return;
-        }
-        AxialModVerification.sendHeartbeat();
+        // Keep retrying an initial reply until the play channel becomes ready.
+        if (heartbeatDue(now)) AxialModVerification.sendHeartbeat();
+    }
+
+    static boolean heartbeatDue(long now) {
+        return activeNonce != Long.MIN_VALUE
+                && (lastHeartbeatSentAt == 0L || now - lastHeartbeatSentAt >= HEARTBEAT_INTERVAL_MS);
     }
 
     private static void sendHeartbeat() {
-        if (activeNonce == Long.MIN_VALUE || !ClientPlayNetworking.canSend(HandshakePayload.ID)) {
+        // A received challenge establishes support for this reply. Do not wait
+        // for Bukkit/proxy channel advertisements to catch up with the challenge.
+        if (activeNonce == Long.MIN_VALUE || Minecraft.getInstance().getConnection() == null) {
             return;
         }
-        ClientPlayNetworking.send((CustomPacketPayload)new HandshakePayload("Version 1.0", activeNonce));
+        ClientPlayNetworking.send((CustomPacketPayload)new HandshakePayload(PRISON_SCORE_HANDSHAKE_VERSION, activeNonce));
         lastHeartbeatSentAt = System.currentTimeMillis();
     }
 
@@ -72,13 +75,13 @@ public final class AxialModVerification {
         if (client == null || client.player == null) {
             return;
         }
-        boolean upToDate = "Version 1.0".equals(serverVersion);
+        boolean upToDate = PRISON_SCORE_HANDSHAKE_VERSION.equals(serverVersion);
         if (Objects.equals(serverVersion, lastReportedServerVersion) && Boolean.valueOf(upToDate).equals(lastReportedUpToDate)) {
             return;
         }
         lastReportedServerVersion = serverVersion;
         lastReportedUpToDate = upToDate;
-        MutableComponent message = upToDate ? Component.literal((String)"PrisonScore handshake: version Version 1.0 is up to date.").withStyle(ChatFormatting.GREEN) : (serverVersion == null || serverVersion.isBlank() ? Component.literal((String)"PrisonScore handshake: server version was not provided.").withStyle(ChatFormatting.YELLOW) : Component.literal((String)("PrisonScore handshake: server is running " + serverVersion + ". Update required for Version 1.0.")).withStyle(ChatFormatting.RED));
+        MutableComponent message = upToDate ? Component.literal((String)"PrisonScore handshake: version Version 1.2 is up to date.").withStyle(ChatFormatting.GREEN) : (serverVersion == null || serverVersion.isBlank() ? Component.literal((String)"PrisonScore handshake: server version was not provided.").withStyle(ChatFormatting.YELLOW) : Component.literal((String)("PrisonScore handshake: server is running " + serverVersion + ". Update required for Version 1.2.")).withStyle(ChatFormatting.RED));
         client.player.sendSystemMessage((Component)message);
     }
 

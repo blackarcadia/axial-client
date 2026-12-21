@@ -35,7 +35,7 @@ public final class ReplayViewerButton extends AbstractWidget {
         float t=(float)hover.toward(isHovered()||isFocused()?1:0);
         ModMenuUi.rounded(context,getX(),getY(),width,height,ModMenuUi.mixColor(0xFF262A32,0xFF3E344A,t));
         ModMenuUi.rounded(context,getX()+1,getY()+1,width-2,height-2,ModMenuUi.mixColor(0xFF15191F,0xFF25232E,t));
-        ModMenuUi.icon(context,"replay",getX()+4,getY()+4,16,16,ModMenuUi.mixColor(ModMenuUi.MUTED,ModMenuUi.BRAND,t));
+        ModMenuUi.icon(context,"replay_mod",getX()+4,getY()+4,16,16,ModMenuUi.mixColor(ModMenuUi.MUTED,ModMenuUi.BRAND,t));
     }
     @Override protected void updateWidgetNarration(NarrationElementOutput builder){defaultButtonNarrationText(builder);}
 }

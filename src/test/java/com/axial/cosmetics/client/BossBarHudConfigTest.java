@@ -29,4 +29,29 @@ class BossBarHudConfigTest {
   }
  }
  @Test void profilesIncludeTheBossBarPositionFile(){assertTrue(ProfileStore.FILES.contains("axial-cosmetics-boss-bars.json"));}
+ @Test void oldPositionFilesMigrateWithoutHidingOrRecoloringBars()throws Exception {
+  var file=dir.resolve("legacy.json");Files.writeString(file,"{\"0\":{\"x\":30,\"y\":80}}");
+  BossBarHudConfig.load(file);assertTrue(BossBarHudConfig.enabled());assertTrue(BossBarHudConfig.visible(0));
+  assertNull(BossBarHudConfig.color(0));BossBarHudConfig.save(file);BossBarHudConfig.load(file);
+  assertEquals(new HudSnap.Box(30,80,182,14),BossBarHudConfig.bounds(0,80,640,360));
+ }
+ @Test void individualVisibilityColorsAndGlobalToggleSurviveReload(){
+  var file=dir.resolve("preferences.json");BossBarHudConfig.load(file);
+  BossBarHudConfig.setPosition(1,42,70);BossBarHudConfig.setVisible(1,false);
+  int chroma=ChromaColor.withChroma(0xFF123456,true);BossBarHudConfig.setColor(1,chroma);
+  BossBarHudConfig.setEnabled(false);BossBarHudConfig.save(file);BossBarHudConfig.load(file);
+  assertFalse(BossBarHudConfig.enabled());assertFalse(BossBarHudConfig.visible(1));assertTrue(BossBarHudConfig.visible(0));
+  assertEquals(chroma,BossBarHudConfig.color(1).intValue());assertNull(BossBarHudConfig.color(0));
+  BossBarHudConfig.setEnabled(true);assertFalse(BossBarHudConfig.visible(1));
+  assertEquals(42,BossBarHudConfig.bounds(1,80,640,360).x());
+ }
+ @Test void resettingPositionsPreservesPreferencesAndFullResetRestoresDefaults(){
+  BossBarHudConfig.load(dir.resolve("reset.json"));BossBarHudConfig.setPosition(0,40,80);BossBarHudConfig.setPosition(1,80,120);
+  BossBarHudConfig.setVisible(0,false);BossBarHudConfig.setColor(1,0xFF123456);BossBarHudConfig.setEnabled(false);
+  BossBarHudConfig.resetPositions();
+  assertEquals(3,BossBarHudConfig.bounds(0,80,640,360).y());assertEquals(22,BossBarHudConfig.bounds(1,80,640,360).y());
+  assertFalse(BossBarHudConfig.enabled());assertFalse(BossBarHudConfig.visible(0));assertEquals(0xFF123456,BossBarHudConfig.color(1).intValue());
+  BossBarHudConfig.clearColor(1);assertNull(BossBarHudConfig.color(1));
+  BossBarHudConfig.reset();assertTrue(BossBarHudConfig.enabled());assertTrue(BossBarHudConfig.visible(0));assertNull(BossBarHudConfig.color(1));
+ }
 }

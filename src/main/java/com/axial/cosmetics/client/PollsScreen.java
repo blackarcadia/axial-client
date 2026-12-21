@@ -29,12 +29,12 @@ public final class PollsScreen extends NavigationScreen {
         if(poll==null||next==null||poll.id()!=next.id()){selected=0;scroll=0;status="";}
         poll=next;
         int w=Math.min(384,width-20);
-        if(poll!=null)question=textRenderer.wrapLines(copy(poll.question(),.85f,true),w-32);else question=List.of();
+        if(poll!=null)question=textRenderer.wrapLines(copy(poll.question(),1f,true),w-32);else question=List.of();
         var rowLines=new ArrayList<List<OrderedText>>();
         contentHeight=question.size()*11+8;
         if(poll!=null)for(var option:poll.options()) {
-            var lines=textRenderer.wrapLines(copy(option.label(),.8f,false),w-94);
-            rowLines.add(lines);contentHeight+=Math.max(32,lines.size()*11+19)+5;
+            var lines=textRenderer.wrapLines(copy(option.label(),.8f,false),w-112);
+            rowLines.add(lines);contentHeight+=Math.max(36,lines.size()*11+23)+5;
         }
         if(!rowLines.isEmpty())contentHeight-=5;
         int h=Math.min(poll==null?168:Math.min(300,contentHeight+116),height-16);
@@ -48,7 +48,7 @@ public final class PollsScreen extends NavigationScreen {
         }
         int offset=question.size()*11+8;
         if(poll!=null)for(int i=0;i<poll.options().size();i++) {
-            var lines=rowLines.get(i);int rowHeight=Math.max(32,lines.size()*11+19);
+            var lines=rowLines.get(i);int rowHeight=Math.max(36,lines.size()*11+23);
             options.add(addDrawableChild(new OptionButton(poll.options().get(i),lines,offset,rowHeight)));
             offset+=rowHeight+5;
         }
@@ -66,7 +66,7 @@ public final class PollsScreen extends NavigationScreen {
             long now=System.nanoTime();
             hover=MenuAnimation.hover(hover,active&&(isHovered()||isFocused()),(now-lastFrame)/1_000_000_000f);lastFrame=now;
             int border=active?mixColor(primary?BRAND:LINE,primary?0xFFE3C5FF:BRAND,hover):LINE;
-            int fill=active?mixColor(primary?0xFF30233E:FIELD,primary?0xFF4A305F:HOVER,hover):0xFF202429;
+            int fill=active?mixColor(primary?0xFF30233E:FIELD,primary?0xFF3C2B50:HOVER,hover):0xFF202429;
             frame(c,new Rect(getX(),getY(),getWidth(),getHeight()),border,fill);
             int textWidth=textRenderer.getWidth(copy(label,.85f,primary));
             line(c,label,getX()+Math.max(6,(getWidth()-textWidth)/2),getY()+(getHeight()-8)/2,
@@ -97,7 +97,10 @@ public final class PollsScreen extends NavigationScreen {
         return super.mouseScrolled(x,y,horizontal,vertical);
     }
     @Override public void render(DrawContext c,int mx,int my,float dt){
-        heading(c,panel,"Community Polls","");
+        PollVisuals.panel(c,panel);
+        MenuHeader.draw(c,textRenderer,new Rect(panel.x()+12,panel.y()+3,panel.width()-24,30),"Community Polls");
+        c.fill(panel.x()+16,panel.y()+49,panel.right()-16,panel.y()+50,tint(DIVIDER));
+        c.fill(panel.x()+16,panel.bottom()-49,panel.right()-16,panel.bottom()-48,tint(DIVIDER));
         var polls=PollService.active();
         String timer=poll==null?"":poll.timeLeft()+" · "+(index+1)+" / "+polls.size();
         line(c,timer,panel.x()+16,panel.y()+34,BRAND,.75f,panel.width()-100,false);
@@ -115,10 +118,11 @@ public final class PollsScreen extends NavigationScreen {
         submit.label(sending?"Voting…":poll!=null&&poll.voted()!=null?"Voted":"Submit Vote");
         positionOptions();
         String hint=!error.isBlank()?error:!status.isBlank()?status:poll!=null&&poll.voted()!=null?"Vote recorded · "+PollVisuals.votes(poll):"Choose an option · "+(poll==null?"One vote per account":PollVisuals.votes(poll));
-        line(c,hint,panel.x()+16,panel.bottom()-46,!error.isBlank()?RED:poll!=null&&poll.voted()!=null?GREEN:MUTED,.7f,panel.width()-32,false);
+        line(c,hint,panel.x()+16,panel.bottom()-46,!error.isBlank()?RED:poll!=null&&poll.voted()!=null?BRAND:MUTED,.7f,panel.width()-32,false);
         for(var child:children())if(child instanceof net.minecraft.client.gui.Drawable drawable)drawable.render(c,mx,my,dt);
     }
     private final class OptionButton extends NavButton {
+        private final UiMotion hover=new UiMotion(0);
         final ClientPoll.Option option;final List<OrderedText> lines;final int offset;
         OptionButton(ClientPoll.Option option,List<OrderedText> lines,int offset,int height){
             super(option.label(),new Rect(viewport.x(),viewport.y()+offset,viewport.width(),height),()->PollsScreen.this.selected=option.id());
@@ -130,11 +134,15 @@ public final class PollsScreen extends NavigationScreen {
         @Override protected void drawContents(DrawContext c,int mx,int my,float dt){
             c.enableScissor(viewport.x(),viewport.y(),viewport.right(),viewport.bottom());
             boolean chosen=poll.voted()!=null?poll.voted()==option.id():PollsScreen.this.selected==option.id();
-            frame(c,new Rect(getX(),getY(),getWidth(),getHeight()),chosen?BRAND:isHovered()?HOVER_LINE:LINE,chosen?SELECTED:FIELD);
-            for(int i=0;i<lines.size();i++)c.drawText(textRenderer,lines.get(i),getX()+10,getY()+6+i*11,chosen?BRAND:INK,false);
+            float emphasis=(float)hover.toward(active&&(isHovered()||isFocused())?1:0);
+            PollVisuals.choice(c,new Rect(getX(),getY(),getWidth(),getHeight()),chosen,emphasis);
+            circle(c,getX()+10,getY()+7,10,chosen?BRAND:HOVER_LINE);
+            circle(c,getX()+11,getY()+8,8,chosen?0xFF30233E:FIELD);
+            if(chosen)circle(c,getX()+13,getY()+10,4,BRAND);
+            for(int i=0;i<lines.size();i++)c.drawText(textRenderer,lines.get(i),getX()+28,getY()+7+i*11,chosen?BRAND:INK,false);
             var percent=copy(PollVisuals.percentage(poll,option),.8f,true);
-            c.drawText(textRenderer,percent,getRight()-10-textRenderer.getWidth(percent),getY()+6,INK,false);
-            visuals.bar(c,poll,option,new Rect(getX()+10,getBottom()-9,getWidth()-20,4),chosen);
+            c.drawText(textRenderer,percent,getRight()-10-textRenderer.getWidth(percent),getY()+7,chosen?BRAND:INK,false);
+            visuals.bar(c,poll,option,new Rect(getX()+10,getBottom()-10,getWidth()-20,3),chosen);
             c.disableScissor();
         }
     }

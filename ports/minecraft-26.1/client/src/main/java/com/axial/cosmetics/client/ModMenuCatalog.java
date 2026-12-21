@@ -88,6 +88,9 @@ final class ModMenuCatalog {
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
         addCrosshairEntryIfMissing(entries,backend);
+        entries.add(new ModMenuEntry("Boss Bars", "Show, hide and customize individual boss bars",ModMenuEntry.Category.HUD,
+                "boss_bars",BossBarHudConfig::enabled,BossBarHudConfig::toggle,
+                () -> ModFeatureSettings.open("BOSS BARS",Minecraft.getInstance().screen,backend)));
         entries.add(new ModMenuEntry("Keystrokes", "Keyboard and mouse inputs",ModMenuEntry.Category.HUD,
                 "keystrokes",KeystrokesConfig::enabled,KeystrokesConfig::toggle,
                 () -> ModFeatureSettings.open("KEYSTROKES",Minecraft.getInstance().screen,backend)));
@@ -108,7 +111,7 @@ final class ModMenuCatalog {
         entries.add(new ModMenuEntry("NPC Emotes", "Assign emotes to NPC actors and record them in replays",ModMenuEntry.Category.WORLD,
                 "replay",null,null,()->{var client=Minecraft.getInstance();client.setScreen(new NpcEmoteDirectorScreen(client.screen));}));
         entries.add(new ModMenuEntry("Replay Mod", ReplayRecordingConfig.description(), ModMenuEntry.Category.WORLD,
-                "replay", ReplayRecordingConfig::enabled, ReplayRecordingConfig::toggle, () -> ReplayMenu.open(Minecraft.getInstance().screen)));
+                "replay_mod", ReplayRecordingConfig::enabled, ReplayRecordingConfig::toggle, () -> ReplayMenu.open(Minecraft.getInstance().screen)));
         }
         entries.add(new ModMenuEntry("Hit Indicators", "Animated red markers for your confirmed hits", ModMenuEntry.Category.VISUALS,
                 "crosshair", HitIndicatorsConfig::enabled, () -> HitIndicatorsConfig.setEnabled(!HitIndicatorsConfig.enabled()), null));

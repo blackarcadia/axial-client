@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(value=EnvType.CLIENT)
 public class AxialUtilsClient implements ClientModInitializer {
     public void onInitializeClient() {
+        AxialModVerification.register();
         AxialConfigManager.load();
         AxialKeybinds.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("axialutils","axial_hud"), AxialHudRenderer::render);

@@ -1,6 +1,7 @@
 package org.axial.axialutils.client;
 
 import java.util.Objects;
+import static org.axial.axialutils.AxialProtocol.PRISON_SCORE_HANDSHAKE_VERSION;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -48,24 +49,29 @@ public final class AxialModVerification {
    public static void tick(MinecraftClient client) {
       if (client != null && client.player != null && client.world != null && activeNonce != Long.MIN_VALUE) {
          long now = System.currentTimeMillis();
-         if (now - lastHeartbeatSentAt >= 30000L) {
-            if (now - lastHandshakeAt >= 5000L || lastHeartbeatSentAt != 0L) {
-               sendHeartbeat();
-            }
-         }
+         // Retry a pending reply as soon as the play channel is ready. Join-time
+         // challenges must not restart a grace period and postpone the first reply.
+         if (heartbeatDue(now)) sendHeartbeat();
       }
    }
 
+    static boolean heartbeatDue(long now) {
+        return activeNonce != Long.MIN_VALUE
+                && (lastHeartbeatSentAt == 0L || now - lastHeartbeatSentAt >= HEARTBEAT_INTERVAL_MS);
+    }
+
    private static void sendHeartbeat() {
-      if (activeNonce != Long.MIN_VALUE && ClientPlayNetworking.canSend(AxialModVerification.HandshakePayload.ID)) {
-         ClientPlayNetworking.send(new AxialModVerification.HandshakePayload("Version 1.2", activeNonce));
+      // Reply only to a received challenge on a live connection. Bukkit/proxy
+      // channel advertisements can arrive later than the challenge itself.
+      if (activeNonce != Long.MIN_VALUE && MinecraftClient.getInstance().getNetworkHandler() != null) {
+         ClientPlayNetworking.send(new AxialModVerification.HandshakePayload(PRISON_SCORE_HANDSHAKE_VERSION, activeNonce));
          lastHeartbeatSentAt = System.currentTimeMillis();
       }
    }
 
    private static void reportHandshakeStatus(MinecraftClient client, String serverVersion) {
       if (client != null && client.player != null) {
-         boolean upToDate = "Version 1.2".equals(serverVersion);
+         boolean upToDate = PRISON_SCORE_HANDSHAKE_VERSION.equals(serverVersion);
          if (!Objects.equals(serverVersion, lastReportedServerVersion) || !Boolean.valueOf(upToDate).equals(lastReportedUpToDate)) {
             lastReportedServerVersion = serverVersion;
             lastReportedUpToDate = upToDate;
