@@ -19,6 +19,9 @@ final class Client26Distribution {
     record Manifest(String minecraft,String build,List<Artifact> files){}
 
     static void ensureInstalled(Path gameDir,AppBuildInfo info,java.util.function.Consumer<String> progress)throws IOException {
+        ensureInstalled(gameDir,info,progress,!Boolean.getBoolean("axial.skipUpdateCheck"));
+    }
+    static void ensureInstalled(Path gameDir,AppBuildInfo info,java.util.function.Consumer<String> progress,boolean checkRemote)throws IOException {
         if(gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V1_21.gameDirectory().toAbsolutePath().normalize())
                 ||gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V1_21_11.gameDirectory().toAbsolutePath().normalize())
                 ||gameDir.toAbsolutePath().normalize().equals(MinecraftVersion.V26_2.gameDirectory().toAbsolutePath().normalize()))
@@ -34,7 +37,7 @@ final class Client26Distribution {
                 installed=installed(gameDir);
                 healthy=healthy(gameDir);
             }
-            if(!Boolean.getBoolean("axial.skipUpdateCheck")){
+            if(checkRemote){
                 try {
                     JsonObject release=latest(info);
                     if(release!=null){
@@ -60,6 +63,10 @@ final class Client26Distribution {
             verify(gameDir);
             return null;
         });
+    }
+    static boolean needsUpdate(Path game,String build){
+        var current=installed(game);
+        return current==null||newer(build,current.build())||(!healthy(game)&&build.equals(current.build()));
     }
     private static boolean newer(String candidate,String installed){
         long a=GitHubReleaseUpdater.buildNumber(candidate),b=GitHubReleaseUpdater.buildNumber(installed);

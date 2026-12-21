@@ -48,6 +48,8 @@ class Client262DistributionTest {
         try(var input=Files.newInputStream(Path.of(archive))){Client262Distribution.install(input,root,build);}
         Client262Distribution.verify(root);
         try(var jar=new JarFile(root.resolve("mods/axial-cosmetics.jar").toFile())){
+            assertFalse(jar.stream().anyMatch(entry->entry.getName().startsWith("client-bundles/")),"Game mods must not duplicate other versions");
+            assertNull(jar.getJarEntry("loading-background.mp4"),"Launcher video must not be copied into game mods");
             assertNotNull(jar.getJarEntry("net/raphimc/minecraftauth/MinecraftAuth.class"));
             assertNotNull(jar.getJarEntry("okhttp3/OkHttpClient.class"));
             assertNotNull(jar.getJarEntry("assets/axial_cosmetics/textures/gui/title/main_menu_background.png"));

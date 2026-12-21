@@ -22,6 +22,8 @@ public final class StartupController {
     });
     private volatile LauncherAccounts.Entry selectedAccount;
     private boolean changingAccount;
+    private boolean allVersionsPrepared;
+    private boolean allClientsUpdated;
     private LauncherSession session;
     private LauncherPanel panel;
     private JFrame frame;
@@ -53,9 +55,19 @@ public final class StartupController {
                             com.axial.cosmetics.launcher.LegacyLauncherMigration.resumeFromLauncher(GitHubReleaseUpdater.installedClientBuild(gameDir));
                         }
                         if (session.closed()) return;
+                        if(!allVersionsPrepared){
+                            try{
+                                ClientUpdatePreparation.prepareBundled(AppBuildInfo.load(),ClientPaths.appRoot(),message->session.progress(message,48));
+                                allVersionsPrepared=true;
+                            }catch(IOException failure){
+                                allClientsUpdated=false;
+                                System.err.println("Some bundled clients could not be prepared: "+failure.getMessage());
+                                session.progress("Preparing the selected Minecraft version",48);
+                            }
+                        }
                         session.progress("Preparing your installed client", 50);
                         var request = LaunchRequest.builder().versionId(preparing.profileId()).gameDir(gameDir).build();
-                        new MinecraftLauncher(message -> session.progress(message, 65)).ensureInstalled(request);
+                        new MinecraftLauncher(message -> session.progress(message, 65)).ensureInstalled(request,!allClientsUpdated);
                     }
 
                     @Override
@@ -202,6 +214,7 @@ public final class StartupController {
     }
 
     private void checkForUpdates(Path gameDir,boolean installLegacyClient) {
+        allClientsUpdated=false;
         try {
             session.progress("Checking for updates", 5);
             var update = installLegacyClient ? updater.checkForUpdate(gameDir) : updater.checkForLauncherUpdate();
@@ -211,12 +224,10 @@ public final class StartupController {
                 Path staged = updater.downloadAndStage(update.downloadUri(), update.version(), session::progress);
                 GitHubReleaseUpdater.verifyStagedBuild(staged,update.version());
                 com.axial.cosmetics.launcher.LegacyLauncherMigration.resumeFromLauncher(update.version());
-                if (installLegacyClient && updater.updateStatusForRelease(update.version(),update.downloadUri(),gameDir).available()) {
-                    session.progress("Installing client update", 45);
-                    updater.installClientUpdate(staged, update.version(), gameDir);
-                }
+                updater.installAllClientUpdates(staged,update.version(),ClientPaths.appRoot(),session::progress);
+                allClientsUpdated=true;
                 session.progress("Launcher update ready; applies after closing the launcher",45);
-            } else session.progress(update.message(), 25);
+            } else {allClientsUpdated=update.upToDate();session.progress(update.message(), 25);}
         } catch (Exception error) {
             System.err.println("Update check failed; continuing with installed client: " + error.getMessage());
             session.progress("Using the installed client", 25);

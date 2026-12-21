@@ -78,7 +78,8 @@ public final class GitHubReleaseUpdater {
             }
 
             String tag = normalizeVersion(release.get("tag_name").getAsString());
-            String assetUrl = findAssetUrl(release.getAsJsonArray("assets"), buildInfo.githubAsset());
+            String assetUrl = findAssetUrl(release.getAsJsonArray("assets"), lightweightAsset(buildInfo.githubAsset()));
+            if(assetUrl==null)assetUrl=findAssetUrl(release.getAsJsonArray("assets"), buildInfo.githubAsset());
             if (assetUrl == null) {
                 return UpdateStatus.notAvailable("Newest release has no update asset");
             }
@@ -122,9 +123,20 @@ public final class GitHubReleaseUpdater {
         }
     }
 
-    public Path downloadAndStage(URI downloadUri, String releaseTag, ProgressReporter reporter) throws IOException {
+    public synchronized Path downloadAndStage(URI downloadUri, String releaseTag, ProgressReporter reporter) throws IOException {
         if (buildNumber(releaseTag) < 0) throw new IOException("Invalid release tag: " + releaseTag);
         Files.createDirectories(updatesRoot);
+        Path cache=updatesRoot.resolve("staged-build-"+buildNumber(releaseTag)+".properties");
+        try(var input=Files.newInputStream(cache)){
+            var saved=new Properties();saved.load(input);
+            Path staged=updatesRoot.resolve(saved.getProperty("path", "")).toAbsolutePath().normalize();
+            if(downloadUri.toString().equals(saved.getProperty("url"))&&normalizeVersion(releaseTag).equals(saved.getProperty("version"))
+                    &&staged.toRealPath().startsWith(updatesRoot.toRealPath())){
+                verifyStagedBuild(staged,releaseTag);
+                if(reporter!=null)reporter.report("Using downloaded update",35);
+                return staged;
+            }
+        }catch(IOException|RuntimeException ignored){ /* Retry incomplete or invalid cached downloads. */ }
         Path stagingRoot = Files.createTempDirectory(updatesRoot, "build-" + buildNumber(releaseTag) + "-");
         Path assetFile = stagingRoot.resolve(buildInfo.githubAsset());
 
@@ -140,15 +152,21 @@ public final class GitHubReleaseUpdater {
             long contentLength = response.body().contentLength();
             try (InputStream in = response.body().byteStream();
                  OutputStream out = Files.newOutputStream(assetFile, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
-                byte[] buffer = new byte[8192];
+                byte[] buffer = new byte[262144];
                 long total = 0;
+                int lastProgress=-1;
+                long lastReport=0;
                 int read;
                 while ((read = in.read(buffer)) != -1) {
                     out.write(buffer, 0, read);
                     total += read;
-                    if (reporter != null && contentLength > 0) {
-                        int progress = (int) Math.min(90, (total * 90) / contentLength);
-                        reporter.report("Downloading update", progress);
+                    if (reporter != null) {
+                        long now=System.nanoTime();
+                        int progress=contentLength>0?5+(int)Math.min(30,(total*30)/contentLength):5;
+                        if((contentLength>0&&progress!=lastProgress)||(contentLength<=0&&now-lastReport>=250_000_000L)){
+                            reporter.report(contentLength>0?"Downloading update":"Downloading update ("+(total/1_048_576)+" MB)",progress);
+                            lastProgress=progress;lastReport=now;
+                        }
                     }
                 }
             }
@@ -158,7 +176,74 @@ public final class GitHubReleaseUpdater {
         deleteRecursive(unpackDir);
         Files.createDirectories(unpackDir);
         unzip(assetFile, unpackDir);
-        return locatePackagedApp(unpackDir);
+        Path staged=locatePackagedApp(unpackDir);
+        verifyStagedBuild(staged,releaseTag);
+        var saved=new Properties();saved.setProperty("url",downloadUri.toString());
+        saved.setProperty("version",normalizeVersion(releaseTag));
+        saved.setProperty("path",updatesRoot.toAbsolutePath().normalize().relativize(staged.toAbsolutePath().normalize()).toString());
+        Path temporary=Files.createTempFile(updatesRoot,".staged-", ".tmp");
+        try(var output=Files.newOutputStream(temporary)){saved.store(output,"Verified staged release");}
+        try{Files.move(temporary,cache,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
+        catch(java.nio.file.AtomicMoveNotSupportedException unsupported){Files.move(temporary,cache,StandardCopyOption.REPLACE_EXISTING);}
+        return staged;
+    }
+
+    static String lightweightAsset(String fullAsset) {
+        return switch(fullAsset){
+            case "AxialLauncher.app.zip" -> "AxialLauncher-mac-update.zip";
+            case "AxialLauncher-windows.zip" -> "AxialLauncher-windows-update.zip";
+            default -> fullAsset;
+        };
+    }
+
+    /** All game payloads already travel inside the same launcher release. */
+    public void installAllClientUpdates(Path stagedApp,String releaseTag,Path appRoot,ProgressReporter reporter)throws IOException {
+        verifyStagedBuild(stagedApp,releaseTag);
+        try(var archive=new JarFile(locateAppJar(stagedApp).toFile())){
+            var tasks=new ArrayList<java.util.concurrent.Callable<Void>>();
+            Path legacy=MinecraftVersion.V1_21_11.gameDirectory(appRoot);
+            tasks.add(()->{
+                if(updateStatusForRelease(releaseTag,null,legacy).available()){
+                    if(reporter!=null)reporter.report("Updating Minecraft 1.21.11",40);
+                    installClientUpdate(stagedApp,releaseTag,legacy);
+                }
+                return null;
+            });
+            for(var version:List.of(MinecraftVersion.V1_21,MinecraftVersion.V26_1,MinecraftVersion.V26_2)){
+                var entry=archive.getJarEntry("client-bundles/"+version.id()+".zip");
+                if(entry==null)continue; // Older launcher releases did not include every family.
+                Path game=version.gameDirectory(appRoot);
+                tasks.add(()->ClientInstallation.locked(game,()->{
+                    boolean needed=switch(version){
+                        case V1_21 -> Client121Distribution.needsUpdate(game,releaseTag);
+                        case V26_1 -> Client26Distribution.needsUpdate(game,releaseTag);
+                        case V26_2 -> Client262Distribution.needsUpdate(game,releaseTag);
+                        default -> false;
+                    };
+                    if(needed){
+                        if(reporter!=null)reporter.report("Updating Minecraft "+version.id(),40);
+                        try(var input=archive.getInputStream(entry)){
+                            switch(version){
+                                case V1_21 -> Client121Distribution.install(input,game,releaseTag);
+                                case V26_1 -> Client26Distribution.install(input,game,releaseTag);
+                                case V26_2 -> Client262Distribution.install(input,game,releaseTag);
+                                default -> throw new IOException("Unsupported client version");
+                            }
+                        }
+                    }
+                    return null;
+                }));
+            }
+            var workers=java.util.concurrent.Executors.newFixedThreadPool(2);
+            IOException failure=null;
+            try{
+                for(var result:workers.invokeAll(tasks))try{result.get();}
+                catch(java.util.concurrent.ExecutionException error){if(failure==null)failure=new IOException("Could not prepare all client updates");failure.addSuppressed(error.getCause());}
+            }catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new IOException("Client updates interrupted",interrupted);}
+            finally{workers.shutdown();}
+            if(failure!=null)throw failure;
+        }
+        if(reporter!=null)reporter.report("All Minecraft client updates ready",45);
     }
 
     public void installClientUpdate(Path stagedApp, String releaseTag, Path gameDir) throws IOException {

@@ -73,7 +73,7 @@ jobs:
 
       - name: Build macOS package
         run: |
-          ./gradlew clean :test :server-plugin:test jpackageMac \
+          ./gradlew clean :test :server-plugin:test jpackageMac packageLauncherUpdate \
             -PappVersion="${APP_VERSION}" \
             -PappChannel="${APP_CHANNEL}" -Pwith26Client -Pwith262Client -Pwith121Client
 
@@ -185,6 +185,12 @@ jobs:
           name: axialclient-26.2
           path: ports/minecraft-26.2/client/build/distribution/AxialClient-26.2.zip
 
+      - name: Upload lightweight macOS update
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiallauncher-mac-update
+          path: build/updates/AxialLauncher-mac-update.zip
+
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
@@ -248,7 +254,7 @@ jobs:
       - name: Build Windows packages
         shell: pwsh
         run: |
-          ./gradlew.bat clean :test :server-plugin:test prepareWindowsPortableZipLayout jpackageWindowsInstaller `
+          ./gradlew.bat clean :test :server-plugin:test prepareWindowsPortableZipLayout jpackageWindowsInstaller packageLauncherUpdate `
             -PappVersion="${env:APP_VERSION}" `
             -PappChannel="${env:APP_CHANNEL}" -Pwith26Client -Pwith262Client -Pwith121Client
 
@@ -363,6 +369,12 @@ jobs:
             -Path build/jpackage/AxialLauncher-windows-portable/* `
             -DestinationPath build/jpackage/AxialLauncher-windows.zip `
             -Force
+
+      - name: Upload lightweight Windows update
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiallauncher-windows-update
+          path: build/updates/AxialLauncher-windows-update.zip
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4

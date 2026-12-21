@@ -158,6 +158,11 @@ tasks.register('bundleCosmeticsJar', Jar) {
         // The launcher is packaged separately and obfuscated.
         // Never expose the original launcher classes inside the Fabric mod.
         exclude 'org/example/**'
+        // Client bundles belong only to the outer launcher, never inside a game mod.
+        exclude 'client-bundles/**', 'launcher/**'
+        exclude 'loading-background.mp4', 'login-btn.png', 'account-switch.png', 'launch-bg.png', 'menu-panorama.png'
+        exclude '*.jar'
+
 
         // Remove signatures from the source JAR.
         exclude 'META-INF/*.SF'
@@ -523,6 +528,9 @@ tasks.register('verifyReleasePayload') {
             new java.util.jar.JarInputStream(outer.getInputStream(clientEntry)).withCloseable { nested ->
                 java.util.jar.JarEntry entry
                 while ((entry = nested.nextJarEntry) != null) {
+                    if (entry.name.startsWith('client-bundles/') || entry.name == 'loading-background.mp4') {
+                        throw new GradleException('Game payload contains duplicated launcher update data: ' + entry.name)
+                    }
                     if (entry.name == 'com/axial/cosmetics/launcher/LegacyLauncherMigration.class') {
                         foundLauncherMigration = true
                     }
@@ -1073,4 +1081,14 @@ if (providers.gradleProperty('with121Client').isPresent()) {
         }
         from(client121Bundle) { into 'client-bundles'; rename { '1.21.zip' } }
     }
+}
+
+// Existing launchers already have their platform runtime. Ship only the replacement
+// application JAR, which includes every version's verified client bundle.
+tasks.register('packageLauncherUpdate', Zip) {
+    group = 'distribution'
+    dependsOn tasks.verifyReleasePayload
+    archiveFileName = isWindows ? 'AxialLauncher-windows-update.zip' : 'AxialLauncher-mac-update.zip'
+    destinationDirectory = layout.buildDirectory.dir('updates')
+    from(tasks.releaseFatJar.archiveFile) { into 'AxialLauncher/app' }
 }

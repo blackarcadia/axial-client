@@ -89,6 +89,9 @@ public class MinecraftLauncher {
     }
 
     public void ensureInstalled(LaunchRequest request) throws IOException {
+        ensureInstalled(request,true);
+    }
+    void ensureInstalled(LaunchRequest request,boolean checkClientUpdates) throws IOException {
         MinecraftVersion selectedVersion=MinecraftVersion.profile(request.getVersionId());
         FileLayout layout = new FileLayout(request.getGameDir());
         Files.createDirectories(layout.versionsDir());
@@ -113,9 +116,9 @@ public class MinecraftLauncher {
         downloadLibraries(layout, versionJson);
         downloadAssets(layout, versionJson);
         if(selectedVersion!=MinecraftVersion.V1_21_11){
-            if(selectedVersion==MinecraftVersion.V1_21)Client121Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
-            else if(selectedVersion==MinecraftVersion.V26_2)Client262Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
-            else Client26Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info);
+            if(selectedVersion==MinecraftVersion.V1_21)Client121Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info,checkClientUpdates&&!Boolean.getBoolean("axial.skipUpdateCheck"));
+            else if(selectedVersion==MinecraftVersion.V26_2)Client262Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info,checkClientUpdates&&!Boolean.getBoolean("axial.skipUpdateCheck"));
+            else Client26Distribution.ensureInstalled(request.getGameDir(),buildInfo,logger::info,checkClientUpdates&&!Boolean.getBoolean("axial.skipUpdateCheck"));
             installBundledEmotes(layout);
             writeSimpleMenuConfig(layout);
             GameJavaRuntime.executable(selectedVersion,logger::info);
@@ -473,7 +476,7 @@ public class MinecraftLauncher {
             return;
         }
         int total = missing.size();
-        logger.info("Downloading Minecraft assets (0 of " + total + ")");
+        logger.info("Preparing Minecraft assets (0 of " + total + ")");
         var pool = java.util.concurrent.Executors.newFixedThreadPool(6, task -> {
             var thread = new Thread(task,"axial-asset-download");
             thread.setDaemon(true);
@@ -491,9 +494,11 @@ public class MinecraftLauncher {
                     return null;
                 });
             }
+            int reported=-1;
             for (int done = 1; done <= total; done++) {
                 completed.take().get();
-                logger.info("Downloading Minecraft assets (" + done + " of " + total + ")");
+                int percent=done*100/total;
+                if(percent!=reported){logger.info("Preparing Minecraft assets (" + done + " of " + total + ")");reported=percent;}
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
@@ -1115,11 +1120,20 @@ public class MinecraftLauncher {
     }
 
     private void downloadTo(String url, Path target, String expectedSha1, Long expectedSize, boolean requireZip, boolean reportProgress) throws IOException {
+        SharedGameDownloads.Validator valid=file->isUsableDownload(file,expectedSha1,expectedSize,requireZip);
+        try{
+            if(SharedGameDownloads.reuse(ClientPaths.appRoot(),target,expectedSha1,valid)){
+                if(reportProgress)logger.info("Using shared download: "+target.getFileName());
+                return;
+            }
+        }catch(IOException cacheError){ /* A failed cache read must not prevent a verified download. */ }
         IOException failure = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             if (Thread.currentThread().isInterrupted()) throw new IOException("Download interrupted");
             try {
                 downloadOnce(url,target,expectedSha1,expectedSize,requireZip,reportProgress);
+                try{SharedGameDownloads.remember(ClientPaths.appRoot(),target,expectedSha1,valid);}
+                catch(IOException cacheError){ /* The downloaded file remains usable if caching fails. */ }
                 return;
             } catch (IOException error) {
                 failure = error;

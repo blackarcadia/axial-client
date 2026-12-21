@@ -39,7 +39,7 @@ class MinecraftAssetDownloadTest {
         assertArrayEquals(second,Files.readAllBytes(layout.assetObject(b)));
         assertEquals(2,attempts.get(a).get());
         assertEquals(1,attempts.get(b).get());
-        assertTrue(messages.contains("Downloading Minecraft assets (2 of 2)"));
+        assertTrue(messages.contains("Preparing Minecraft assets (2 of 2)"));
         download(launcher,layout,version);
         assertEquals(2,attempts.get(a).get());
         assertEquals(1,attempts.get(b).get());

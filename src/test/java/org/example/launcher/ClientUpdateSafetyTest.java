@@ -399,7 +399,7 @@ class ClientUpdateSafetyTest {
         assertFalse(status.upToDate());
     }
 
-    @Test void downloadAttemptsHaveSeparateStagingAndCannotOverwriteEachOther() throws Exception {
+    @Test void verifiedDownloadsAreReusedAndCorruptCacheIsDownloadedAgain() throws Exception {
         Path app = app(500);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
@@ -407,12 +407,22 @@ class ClientUpdateSafetyTest {
             zip.write(Files.readAllBytes(app.resolve("app/client-all.jar")));
             zip.closeEntry();
         }
-        var updater = updater(100, response(200, bytes.toByteArray()));
-        Path first = updater.downloadAndStage(ASSET, "1.0.500", null);
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        byte[] archive=bytes.toByteArray();
+        var http=new OkHttpClient.Builder().addInterceptor(chain->{calls.incrementAndGet();return new Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK").body(ResponseBody.create(archive,okhttp3.MediaType.get("application/zip"))).build();}).build();
+        var updater = updater(100, http);
+        var notifications=new java.util.concurrent.atomic.AtomicInteger();
+        Path first = updater.downloadAndStage(ASSET, "1.0.500", (message,value)->notifications.incrementAndGet());
         Path second = updater.downloadAndStage(ASSET, "1.0.500", null);
-        assertNotEquals(first, second);
+        assertEquals(first, second);
+        assertEquals(1,calls.get());
+        assertTrue(notifications.get()<=31);
         GitHubReleaseUpdater.verifyStagedBuild(first, "1.0.500");
         GitHubReleaseUpdater.verifyStagedBuild(second, "1.0.500");
+        Files.writeString(first.resolve("app/client-all.jar"),"interrupted/corrupt payload");
+        Path repaired=updater.downloadAndStage(ASSET,"1.0.500",null);
+        assertNotEquals(first,repaired);assertEquals(2,calls.get());
+        GitHubReleaseUpdater.verifyStagedBuild(repaired,"1.0.500");
         assertThrows(IOException.class, () -> updater.downloadAndStage(ASSET, "../../1.0.500", null));
     }
 

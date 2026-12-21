@@ -45,6 +45,8 @@ tasks.named('runClient') {
 processResources {
     from(rootProject.file('../../src/main/resources')) {
         exclude '*.jar', 'fabric.mod.json', 'version.properties', 'axial-cosmetics.mixins.json'
+        exclude 'client-bundles/**', 'launcher/**'
+        exclude 'loading-background.mp4', 'login-btn.png', 'account-switch.png', 'launch-bg.png', 'menu-panorama.png'
         exclude 'assets/minecraft/items/**', '**/*.source.animation.json'
         exclude 'assets/axial_cosmetics/shaders/core/emote_palette.fsh', 'assets/minecraft/shaders/core/rendertype_glint.fsh'
     }
