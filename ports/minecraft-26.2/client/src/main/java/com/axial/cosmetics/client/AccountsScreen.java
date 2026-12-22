@@ -162,8 +162,12 @@ public final class AccountsScreen extends Screen {
             button("Next page", layout.list.right() - 34, layout.list.bottom() - 19, 22, 16,
                     () -> { page++; menuAccount = null; rebuildAccountWidgets(); }, !busy && page + 1 < pages, Tone.NEXT);
         }
-        button("Add Microsoft account", layout.addAccount,
+        button(layout.panel.width()<360?"Add account":"Add Microsoft account", layout.addAccount,
                 () -> minecraft.gui.setScreen(new MicrosoftAccountLoginScreen(this)), !busy, Tone.PRIMARY);
+        button(layout.panel.width()<360?"Skin":"Manage skin",layout.manageSkin,()->{
+            var entry=selectedEntry();
+            if(entry!=null)minecraft.gui.setScreen(new AccountSkinScreen(this,store,entry,()->skinFor(entry),()->{skins.remove(entry.uuid());requestSkin(entry);}));
+        },!busy&&selectedEntry()!=null,Tone.OUTLINE);
         button("Done", layout.done, this::onClose, !busy, Tone.OUTLINE);
 
         // Draw last and handle first, so the popover cannot click through into another row.

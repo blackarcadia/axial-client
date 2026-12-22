@@ -22,6 +22,9 @@ class AccountsLayoutTest {
                 inside(layout.close, panel);
                 inside(layout.addAccount, panel);
                 inside(layout.done, panel);
+                inside(layout.manageSkin,panel);
+                assertTrue(layout.addAccount.right()+8<=layout.manageSkin.x());
+                assertTrue(layout.manageSkin.right()+8<=layout.done.x());
                 assertTrue(layout.addAccount.right() + 8 <= layout.done.x());
                 assertTrue(layout.addAccount.y() >= layout.content.bottom());
                 assertTrue(panel.width() <= width * 0.83);

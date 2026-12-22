@@ -7,7 +7,7 @@ final class AccountsLayout {
         int bottom() { return y + height; }
     }
 
-    final Rect panel, content, list, preview, search, close, addAccount, done, skin, previewAction;
+    final Rect panel, content, list, preview, search, close, addAccount, done, skin, previewAction, manageSkin;
     final boolean compact, tight;
     final int rowsY, rowHeight, pageSize, footerY, actionWidth;
 
@@ -36,7 +36,8 @@ final class AccountsLayout {
         int doneWidth = panelWidth < 240 ? 50 : 64;
         done = new Rect(panel.right() - 12 - doneWidth, footerY + 6, doneWidth, footerButtonHeight);
         addAccount = new Rect(panel.x() + 12, footerY + 6,
-                Math.min(166, done.x() - panel.x() - 20), footerButtonHeight);
+                Math.min(166, (done.x() - panel.x() - 28)/2), footerButtonHeight);
+        manageSkin = new Rect(addAccount.right()+8,addAccount.y(),Math.min(120,done.x()-addAccount.right()-16),footerButtonHeight);
         skin = preview == null ? null : new Rect(preview.x() + 8, preview.y() + 6, preview.width() - 16, preview.height() - 88);
         previewAction = preview == null ? null : new Rect(preview.x() + (preview.width() - 108) / 2,
                 preview.bottom() - 24, 108, 20);
