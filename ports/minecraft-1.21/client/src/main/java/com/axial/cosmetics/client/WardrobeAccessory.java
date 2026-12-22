@@ -19,7 +19,7 @@ enum WardrobeAccessory {
     WINTER_BOOTS("winter_boots","Winter Boots","BOOTS",CosmeticSlot.BOOTS),
     FLIPPERS("flippers","Flippers","FLIPPERS",CosmeticSlot.BOOTS),
     KORGIE("korgie","Korgie","SLIPPERS",CosmeticSlot.BOOTS),
-    SNOW_FEATHERS("snow_feathers","Snow Feathers","BACKPACK",CosmeticSlot.BACKPACK),
+    SNOW_FEATHERS("snow_feathers","Snow Feathers","WINGS",CosmeticSlot.BACKPACK),
     SACK_OF_PRESENTS("sack_of_presents","Sack Of Presents","BACKPACK",CosmeticSlot.BACKPACK),
     SANTA_HAT("santa_hat","Santa Hat","HAT",CosmeticSlot.HEAD),
     SANTA_BOOTS("santa_boots","Santa Boots","BOOTS",CosmeticSlot.BOOTS),
@@ -44,6 +44,14 @@ enum WardrobeAccessory {
     final int previewSize;
     WardrobeAccessory(String id,String label,String badge,CosmeticSlot... slots){this(id,label,badge,128,slots);}
     WardrobeAccessory(String id,String label,String badge,int previewSize,CosmeticSlot... slots){this.id=id;this.label=label;this.badge=badge;this.previewSize=previewSize;this.slots=Set.copyOf(Arrays.asList(slots));}
+    // Display categories are independent of the slot used to equip and render an item.
+    WardrobeCategory category(){
+        if(this==SNOW_FEATHERS)return WardrobeCategory.WINGS;
+        if(slots.contains(CosmeticSlot.NAMETAG))return WardrobeCategory.NAMETAGS;
+        if(slots.contains(CosmeticSlot.HEAD))return WardrobeCategory.HEADWEAR;
+        if(slots.contains(CosmeticSlot.PET))return WardrobeCategory.PETS;
+        return WardrobeCategory.OUTFITS;
+    }
     boolean ownedBy(UUID uuid){return uuid!=null&&CosmeticAssignments.owns(uuid,id,false);}
     Identifier preview(){return Identifier.of("axial_cosmetics","textures/gui/"+id+"_preview.png");}
     static WardrobeAccessory fromId(String id){return Arrays.stream(values()).filter(a->a.id.equals(id)).findFirst().orElse(null);}

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.*;
 import java.net.URLClassLoader;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import java.util.jar.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,21 +17,32 @@ class LauncherBridgePayloadTest {
         Path target = fixture(root.resolve("installed/app/old-all.jar"), "1.0.1", false);
         Path home = root.resolve("user-data");
         String previous = System.getProperty("axial.upgrade.home");
+        Process helper = null;
         try (var loader = new URLClassLoader(new java.net.URL[]{Path.of(System.getProperty("axial.test.launcherBridge")).toUri().toURL()}, ClassLoader.getPlatformClassLoader())) {
             System.setProperty("axial.upgrade.home", home.toString());
             var schedule = loader.loadClass("com.axial.bootstrap.LegacyLauncherMigration")
                     .getDeclaredMethod("schedule", Path.class, Path.class, long.class);
             schedule.setAccessible(true);
-            schedule.invoke(null, source, target, 0L);
+            helper = (Process) schedule.invoke(null, source, target, 0L);
+            assertNotNull(helper, "A newer launcher must start an upgrade helper");
+            // The version marker is written before main returns. Windows keeps the
+            // source JAR and redirected log open until the helper actually exits.
+            assertTrue(helper.waitFor(30, TimeUnit.SECONDS), "Launcher upgrade helper did not exit");
+            String log = Files.exists(home.resolve("launcher-migration.log")) ? Files.readString(home.resolve("launcher-migration.log")) : "No helper log";
+            assertEquals(0, helper.exitValue(), log);
+            assertTrue(Files.exists(home.resolve("launcher-upgrade.version")), log);
+            assertEquals("1.0.999", LauncherUpgradeInstaller.metadata(target).getProperty("app.version"), log);
+            assertArrayEquals(Files.readAllBytes(source), Files.readAllBytes(target));
         } finally {
-            if (previous == null) System.clearProperty("axial.upgrade.home"); else System.setProperty("axial.upgrade.home", previous);
+            try {
+                if (helper != null && helper.isAlive()) {
+                    helper.destroyForcibly();
+                    assertTrue(helper.waitFor(10, TimeUnit.SECONDS), "Launcher helper remained alive during test cleanup");
+                }
+            } finally {
+                if (previous == null) System.clearProperty("axial.upgrade.home"); else System.setProperty("axial.upgrade.home", previous);
+            }
         }
-        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
-        while (!Files.exists(home.resolve("launcher-upgrade.version")) && System.nanoTime() < deadline) Thread.sleep(50);
-        String log = Files.exists(home.resolve("launcher-migration.log")) ? Files.readString(home.resolve("launcher-migration.log")) : "No helper log";
-        assertTrue(Files.exists(home.resolve("launcher-upgrade.version")), log);
-        assertEquals("1.0.999", LauncherUpgradeInstaller.metadata(target).getProperty("app.version"), log);
-        assertArrayEquals(Files.readAllBytes(source), Files.readAllBytes(target));
     }
 
     private Path fixture(Path path, String version, boolean helper) throws Exception {

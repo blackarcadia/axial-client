@@ -282,12 +282,12 @@
   "sack_of_presents": {
     "name": "Sack Of Presents",
     "image": "sack_of_presents.png",
-    "category": "Backpacks"
+    "category": "Outfits"
   },
   "snow_feathers": {
     "name": "Snow Feathers",
     "image": "snow_feathers.png",
-    "category": "Backpacks"
+    "category": "Wings"
   },
   "red_snorkle": {
     "name": "Red Snorkle",
@@ -322,7 +322,7 @@
   "steggy": {
     "name": "Steggy",
     "image": "steggy_v2.png",
-    "category": "Backpacks"
+    "category": "Outfits"
   },
   "bunny_slipper": {
     "name": "Bunny Slipper",

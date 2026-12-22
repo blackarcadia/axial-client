@@ -9,7 +9,7 @@ enum WardrobeCategory {
     NAMETAGS("Nametags", "account", "Search nametags..."),
     PETS("Pets", "account", "Search pets..."),
     EMOTES("Emotes", "replay", "Search emotes..."),
-    BACKPACKS("Backpacks", "backpack", "Search backpacks...");
+    WINGS("Wings", "backpack", "Search wings...");
 
     final String label, icon, search;
     WardrobeCategory(String label, String icon, String search) {

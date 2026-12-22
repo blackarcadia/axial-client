@@ -1,7 +1,7 @@
 # Sack Of Presents
 
 Cosmetic ID: `sack_of_presents`. Product: `631492654898618368`.
-Category: **Backpacks**. Slot: **Backpack**.
+Category: **Bodywear** (`Outfits` in the backend). Slot: **Backpack**.
 
 Imported from the supplied `sackofpresents.geo.json` and 64×64 texture. All
 17 cubes, rotations and authored UVs are retained under the animated torso.
@@ -10,7 +10,7 @@ Existing cape obstruction handling hides capes behind the backpack; choosing
 a cape again removes obstructing accessories while retaining other slots.
 
 VPS catalog, thumbnail and purchase mapping are deployed. The neighbouring
-website source and rebuilt `dist` include a Backpacks category, product mapping
+website source and rebuilt `dist` include a Bodywear category, product mapping
 and native 3D preview facing the player's back. Upload `dist` or merge
 `output/sack-of-presents-store-update.zip` into the website root.
 

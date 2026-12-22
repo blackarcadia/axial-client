@@ -1,6 +1,6 @@
 # Snow Feathers
 
-Cosmetic ID: `snow_feathers`. Category: **Backpacks**. Slot: **Backpack**.
+Cosmetic ID: `snow_feathers`. Category: **Wings**. Slot: **Backpack**.
 Private distribution through VPS manual grants or redemption codes; no store listing
 or PayNow product mapping.
 

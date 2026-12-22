@@ -31,6 +31,8 @@ class BackpackCosmeticTest {
   assertEquals(-22.5f,animation.sample("spine1",1).rotation().z(),.001f);
   assertEquals(0,animation.sample("spine1",2).rotation().z(),.001f);
   assertEquals(Set.of(CosmeticSlot.BACKPACK),WardrobeAccessory.SNOW_FEATHERS.slots);
+  assertEquals(WardrobeCategory.WINGS,WardrobeAccessory.SNOW_FEATHERS.category());
+  assertEquals("Wings",WardrobeCategory.WINGS.label);
   assertEquals(155,WardrobeModelView.yaw(WardrobeItem.of(WardrobeAccessory.SNOW_FEATHERS)));
  }
 
@@ -55,8 +57,8 @@ class BackpackCosmeticTest {
    var values=new Properties();values.setProperty(uuid.toString(),"purrr");values.setProperty(uuid+".accessories","santa_hat,santa_boots,ufo");
    values=WardrobePreferences.accessoryToggle(values,uuid,WardrobeAccessory.SACK_OF_PRESENTS);
    assertEquals(4,WardrobePreferences.accessorySelections(values,uuid).size());assertEquals(Set.of(CosmeticSlot.BACKPACK),WardrobeAccessory.SACK_OF_PRESENTS.slots);
-   assertEquals(List.of(WardrobeItem.of(WardrobeAccessory.SACK_OF_PRESENTS)),WardrobeItem.owned(uuid,WardrobeCategory.BACKPACKS));
-   assertFalse(WardrobeItem.owned(uuid,WardrobeCategory.OUTFITS).contains(WardrobeItem.of(WardrobeAccessory.SACK_OF_PRESENTS)));
+   assertTrue(WardrobeItem.owned(uuid,WardrobeCategory.WINGS).isEmpty());
+   assertTrue(WardrobeItem.owned(uuid,WardrobeCategory.OUTFITS).contains(WardrobeItem.of(WardrobeAccessory.SACK_OF_PRESENTS)));
    assertTrue(CapeObstruction.wardrobeBlocks(List.of(WardrobeAccessory.SACK_OF_PRESENTS)));
    var cape=WardrobePreferences.capeToggle(values,uuid,WardrobeCape.PURRR);
    assertEquals(List.of(WardrobeAccessory.SANTA_HAT,WardrobeAccessory.SANTA_BOOTS,WardrobeAccessory.UFO),WardrobePreferences.accessorySelections(cape,uuid));

@@ -1,6 +1,6 @@
 # Steggy
 
-Cosmetic ID: `steggy`. Category: **Backpacks**.
+Cosmetic ID: `steggy`. Category: **Bodywear** (`Outfits` in the backend).
 Slot: **Backpack**. PayNow product: `635335842696531968`.
 
 Imported from `steggymodel.geo.json` and the supplied 32×32 PNG. All eleven
@@ -20,7 +20,7 @@ existing product mapping is retained. PayNow returns the
 product as available in its public store API. Signed purchase and full-refund
 checks use an isolated database and do not alter live grants or make purchases.
 
-The neighbouring `axialclientwebsite/dist` includes the Backpacks card, explicit
+The neighbouring `axialclientwebsite/dist` includes the Bodywear card, explicit
 product mapping, v2 thumbnail and a 72-frame/2.4-second animated native 3D
 preview from a rear angle. Upload its
 contents as usual. `output/steggy-store-update.zip` includes the recent boots,

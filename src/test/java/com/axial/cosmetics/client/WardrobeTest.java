@@ -34,7 +34,7 @@ class WardrobeTest {
     }
     @Test void categoriesHaveTheirOwnSearchPromptIncludingEmotes() {
         assertEquals(9,WardrobeCategory.values().length);
-        assertEquals("Search backpacks...",WardrobeCategory.BACKPACKS.search);
+        assertEquals("Search wings...",WardrobeCategory.WINGS.search);
         assertEquals("Search emotes...",WardrobeCategory.EMOTES.search);
         assertEquals("Search cosmetics...",WardrobeCategory.ALL.search);
         assertEquals("Search capes...",WardrobeCategory.CAPES.search);
@@ -45,7 +45,7 @@ class WardrobeTest {
         assertEquals("Bodywear",WardrobeCategory.OUTFITS.label);
         assertEquals("Search bodywear...",WardrobeCategory.OUTFITS.search);
         assertEquals("Search pets...",WardrobeCategory.PETS.search);
-        assertEquals("Search backpacks...",WardrobeCategory.BACKPACKS.search);
+        assertEquals("Search wings...",WardrobeCategory.WINGS.search);
         assertEquals("Emotes",WardrobeCategory.EMOTES.label);
     }
     @Test void capeSelectionNeverMutatesMinecraftCapeVisibilityAndTilesToggleDirectly() throws Exception {

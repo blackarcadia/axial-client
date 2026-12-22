@@ -108,17 +108,17 @@ public final class LegacyLauncherMigration {
         return null;
     }
 
-    private static void schedule(Path source, Path target, long waitFor) throws IOException {
+    private static Process schedule(Path source, Path target, long waitFor) throws IOException {
         var next = LauncherUpgradeInstaller.metadata(source);
         var old = LauncherUpgradeInstaller.metadata(target);
         if (LauncherUpgradeInstaller.compare(next.getProperty("app.version"), old.getProperty("app.version")) <= 0)
-            return;
+            return null;
         Path home = LauncherUpgradeInstaller.appRoot();
         Files.createDirectories(home);
         String java = System.getProperty("axial.login.java", Path.of(System.getProperty("java.home"), "bin", "java").toString());
         long owner = WindowsLauncherUpgrade.windows() ? WindowsLauncherUpgrade.owner(target) : 0;
         System.out.println("Launcher upgrade scheduled for " + next.getProperty("app.version"));
-        new ProcessBuilder(java, "-Daxial.upgrade.home=" + home, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor), Long.toString(owner))
+        return new ProcessBuilder(java, "-Daxial.upgrade.home=" + home, "-cp", source.toString(), LauncherUpgradeInstaller.class.getName(), target.toString(), Long.toString(waitFor), Long.toString(owner))
                 .redirectOutput(ProcessBuilder.Redirect.appendTo(home.resolve("launcher-migration.log").toFile())).redirectErrorStream(true).start();
     }
 }
