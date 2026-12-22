@@ -88,6 +88,7 @@ final class ModMenuCatalog {
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
         addCrosshairEntryIfMissing(entries,backend);
+        addVisualSettingsEntriesIfMissing(entries,backend);
         entries.add(new ModMenuEntry("Hit Vignette", "Show a coloured screen vignette after damage below half health",ModMenuEntry.Category.VISUALS,
                 "hit_vignette",HitVignetteConfig::enabled,HitVignetteConfig::toggle,
                 () -> ModFeatureSettings.open("HIT VIGNETTE",Minecraft.getInstance().gui.screen(),backend)));
@@ -125,6 +126,24 @@ final class ModMenuCatalog {
                 "quick_forums", PollsConfig::enabled, PollsConfig::toggle,
                 () -> {var client=Minecraft.getInstance();client.gui.setScreen(new PollsScreen(client.gui.screen()));}));
         return List.copyOf(entries);
+    }
+
+    // These settings must remain reachable even when the legacy tile layout lacks its anchor.
+    static void addVisualSettingsEntriesIfMissing(List<ModMenuEntry> entries, Screen backend) {
+        if (entries.stream().noneMatch(entry -> entry.title().equalsIgnoreCase("Item Scaler"))) {
+            entries.add(new ModMenuEntry("Item Scaler", description("ITEM SCALER"), category("ITEM SCALER"), icon("ITEM SCALER"),
+                    null, null, () -> ModFeatureSettings.open("ITEM SCALER", Minecraft.getInstance().gui.screen(), backend)));
+        }
+        if (entries.stream().noneMatch(entry -> entry.title().equalsIgnoreCase("Title Overlay"))) {
+            entries.add(new ModMenuEntry("Title Overlay", description("TITLE OVERLAY"), category("TITLE OVERLAY"), icon("TITLE OVERLAY"),
+                    () -> AxialConfigManager.get().titleOverlayEnabled,
+                    () -> {
+                        var config = AxialConfigManager.get();
+                        config.titleOverlayEnabled = !config.titleOverlayEnabled;
+                        AxialConfigManager.save();
+                    },
+                    () -> ModFeatureSettings.open("TITLE OVERLAY", Minecraft.getInstance().gui.screen(), backend)));
+        }
     }
 
     // The legacy button injection can skip insertion when its layout anchor is absent.
