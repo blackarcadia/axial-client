@@ -36,24 +36,12 @@ final class LauncherVersionsPanel extends JPanel {
         releases.setName("version-release");releases.setFont(LauncherPanel.face(14,true));
         releases.setBackground(new Color(43,32,60));releases.setForeground(INK);
         releases.setBorder(BorderFactory.createLineBorder(new Color(83,64,109)));
-        releases.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
-            @Override protected JButton createArrowButton() {
-                var arrow=new JButton() {
-                    @Override protected void paintComponent(Graphics graphics) {
-                        var g=(Graphics2D)graphics.create();LauncherPanel.quality(g);
-                        g.setColor(new Color(43,32,60));g.fillRect(0,0,getWidth(),getHeight());
-                        g.setColor(isEnabled()?BRAND:MUTED);g.setStroke(new BasicStroke(1.5f));
-                        int x=getWidth()/2,y=getHeight()/2;g.drawLine(x-4,y-2,x,y+2);g.drawLine(x,y+2,x+4,y-2);g.dispose();
-                    }
-                };
-                arrow.setBorderPainted(false);arrow.setFocusable(false);return arrow;
-            }
-        });
+        releases.setUI(new LauncherVersionDropdownUI());
         releases.getAccessibleContext().setAccessibleName("Minecraft release");
         releases.setRenderer(new DefaultListCellRenderer() {
             @Override public Component getListCellRendererComponent(JList<?> list,Object value,int index,boolean selected,boolean focus) {
                 super.getListCellRendererComponent(list,value instanceof MinecraftVersion version?version.id():value,index,selected,focus);
-                setBackground(selected?new Color(76,48,109):new Color(43,32,60));setForeground(INK);
+                setBackground(new Color(43,32,60));setForeground(INK);setOpaque(false);
                 setFont(LauncherPanel.face(14,true));setBorder(BorderFactory.createEmptyBorder(6,10,6,10));return this;
             }
         });
@@ -82,7 +70,7 @@ final class LauncherVersionsPanel extends JPanel {
     void selectionAllowed(boolean value) {allowed=value;refresh();}
     @Override public void setVisible(boolean value) {
         super.setVisible(value);
-        if(!value&&legacy!=null) {legacy.resetMotion();modern.resetMotion();}
+        if(!value&&legacy!=null) {releases.setPopupVisible(false);legacy.resetMotion();modern.resetMotion();}
     }
     private void browse(boolean modernFamily) {
         this.modernFamily=modernFamily;syncing=true;
@@ -98,6 +86,7 @@ final class LauncherVersionsPanel extends JPanel {
         familyTitle.setText("Minecraft "+(modernFamily?"26":"1.21"));
         current.setText("Selected: Minecraft "+selected.id());
         hint.setText(allowed?"Changes apply to your next launch.":"Finish preparation before switching.");
+        if(!allowed)releases.setPopupVisible(false);
         releases.setEnabled(allowed);
         boolean same=releases.getSelectedItem()==selected;
         apply.setText(same?"Selected":"Use Minecraft "+((MinecraftVersion)releases.getSelectedItem()).id());
