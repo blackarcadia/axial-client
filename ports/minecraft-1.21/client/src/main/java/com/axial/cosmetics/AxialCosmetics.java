@@ -183,6 +183,7 @@ public class AxialCosmetics implements ClientModInitializer {
         com.axial.cosmetics.client.ScoreboardHudConfig.load();
         com.axial.cosmetics.client.BossBarHudConfig.load();
         com.axial.cosmetics.client.BlockOutlinerConfig.load();
+        com.axial.cosmetics.client.HitVignetteConfig.load();
         InformationHudExtrasConfig.load();
         CrosshairConfigManager.load();
         ChunkBordersConfig.load();
@@ -227,6 +228,7 @@ public class AxialCosmetics implements ClientModInitializer {
         }
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            com.axial.cosmetics.client.HitVignette.tick(client);
             com.axial.cosmetics.client.PixelStarsTrail.tick(client);
             com.axial.cosmetics.client.EnchantmentGuide.tick(client);
             com.axial.cosmetics.client.GangDirectoryGuide.tick(client);

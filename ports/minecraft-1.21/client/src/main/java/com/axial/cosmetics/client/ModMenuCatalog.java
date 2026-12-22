@@ -87,6 +87,9 @@ final class ModMenuCatalog {
             }
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
+        entries.add(new ModMenuEntry("Hit Vignette", "Show a coloured screen vignette after damage below half health",ModMenuEntry.Category.VISUALS,
+                "hit_vignette",HitVignetteConfig::enabled,HitVignetteConfig::toggle,
+                () -> ModFeatureSettings.open("HIT VIGNETTE",MinecraftClient.getInstance().currentScreen,backend)));
         entries.add(new ModMenuEntry("Block Outliner", "Customize the targeted block outline colour and thickness",ModMenuEntry.Category.VISUALS,
                 "block_outliner",BlockOutlinerConfig::enabled,BlockOutlinerConfig::toggle,
                 () -> ModFeatureSettings.open("BLOCK OUTLINER",MinecraftClient.getInstance().currentScreen,backend)));

@@ -29,6 +29,7 @@ final class ModFeatureSettings {
         if(feature.equals("MINIMAP"))return new MinimapSettingsScreen(parent);
         if(feature.equals("WAYPOINTS"))return new WaypointSettingsScreen(parent);
         Model model=switch(feature) {
+            case "HIT VIGNETTE" -> hitVignette();
             case "BLOCK OUTLINER" -> blockOutliner();
             case "BOSS BARS" -> bossBars();
             case "KEYSTROKES" -> keystrokes();
@@ -63,6 +64,14 @@ final class ModFeatureSettings {
     }
     private static List<Setting> rows(Setting...settings){return new ArrayList<>(List.of(settings));}
 
+    private static Model hitVignette() {
+        return new Model("HIT VIGNETTE", HitVignetteConfig::enabled, HitVignetteConfig::toggle,
+                List.of(section("LOW HEALTH DAMAGE EFFECT"),
+                        new Color("VIGNETTE COLOR", HitVignetteConfig::color, HitVignetteConfig::setColor),
+                        new Choice("ANIMATION", List.of("PULSE", "STATIC"), () -> HitVignetteConfig.pulse() ? 0 : 1,
+                                value -> HitVignetteConfig.setPulse(value == 0), false)),
+                HitVignetteConfig::reset, HitVignette::preview);
+    }
     private static Model blockOutliner(){
         return new Model("BLOCK OUTLINER",BlockOutlinerConfig::enabled,BlockOutlinerConfig::toggle,
                 List.of(section("BLOCK SELECTION OUTLINE"),new Color("OUTLINE COLOR",BlockOutlinerConfig::color,BlockOutlinerConfig::setColor),

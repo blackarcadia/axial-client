@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class InGameHudMinimapMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void axial_cosmetics$renderMinimap(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+        com.axial.cosmetics.client.HitVignette.render(context);
         MinimapRenderer.render(context, tickCounter);
         IslandXpPopup.render(context);
         com.axial.cosmetics.client.FpsHud.render(context);

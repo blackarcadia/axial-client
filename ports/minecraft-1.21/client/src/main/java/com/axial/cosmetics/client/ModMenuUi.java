@@ -26,7 +26,17 @@ final class ModMenuUi {
     }
     static Text text(String value) { return UiTypography.text(value,1,false); }
     static void icon(DrawContext context, String name, int x, int y, int w, int h, int color) {
-        if(name.equals("block_outliner")){BlockOutlinerPreview.icon(context,x,y,w,h,tint(color));return;}
+        if(name.equals("block_outliner")||name.equals("hit_vignette")) {
+            // Fit the supplied artwork without stretching its 1312:1199 aspect ratio.
+            int imageWidth=Math.min(w,Math.max(1,h*1312/1199));
+            int imageHeight=Math.max(1,imageWidth*1199/1312);
+            x+=(w-imageWidth)/2;y+=(h-imageHeight)/2;w=imageWidth;h=imageHeight;
+            int ink=tint(color);
+            context.setShaderColor(((ink>>>16)&255)/255f,((ink>>>8)&255)/255f,(ink&255)/255f,(ink>>>24)/255f);
+            try { context.drawGuiTexture(Identifier.of("axial_cosmetics","mods/"+name),x,y,w,h); }
+            finally { context.setShaderColor(1,1,1,1); }
+            return;
+        }
         if(name.equals("replay_mod")||name.equals("boss_bars")) {
             // Keep the supplied artwork at its original 3:2 aspect ratio.
             int imageWidth=Math.min(w,Math.max(1,h*3/2));
