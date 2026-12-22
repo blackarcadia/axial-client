@@ -2,6 +2,7 @@ package com.axial.cosmetics.mixin;
 
 import java.util.List;
 import com.axial.cosmetics.client.TitleScreenFriendsButton;
+import com.axial.cosmetics.client.TitleScreenModsButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.Locale;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -44,12 +45,14 @@ public abstract class TitleScreenMenuLayoutMixin {
         axial_cosmetics$ensureReplayButton();
         axial_cosmetics$applyLayout();
         TitleScreenFriendsButton.remove((TitleScreen)(Object)this);
+        TitleScreenModsButton.remove((TitleScreen)(Object)this);
     }
 
     // Screen/mod callbacks may add widgets after TitleScreen.init has returned.
     @Inject(method="extractRenderState",at=@At("HEAD"))
-    private void axial$removeLateFriendsButton(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta,CallbackInfo ci){
+    private void axial$removeLateMenuButtons(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta,CallbackInfo ci){
         TitleScreenFriendsButton.remove((TitleScreen)(Object)this);
+        TitleScreenModsButton.remove((TitleScreen)(Object)this);
     }
 
     private void axial_cosmetics$applyLayout() {
@@ -215,7 +218,7 @@ public abstract class TitleScreenMenuLayoutMixin {
                 : "";
 
         // Match the native icon by type so it is removed in every language.
-        if (TitleScreenFriendsButton.matches(widget)) {
+        if (TitleScreenFriendsButton.matches(widget)||TitleScreenModsButton.matches(widget)) {
             return true;
         }
 
