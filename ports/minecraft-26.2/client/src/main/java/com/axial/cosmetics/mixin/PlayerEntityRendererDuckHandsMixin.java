@@ -1,6 +1,7 @@
 package com.axial.cosmetics.mixin;
 
 import com.axial.cosmetics.client.DuckHandsFeatureRenderer;
+import com.axial.cosmetics.client.BunnyHandsFeatureRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -20,6 +21,7 @@ public abstract class PlayerEntityRendererDuckHandsMixin {
             Identifier skin,boolean sleeve,CallbackInfo ci){
         var model=(PlayerModel)((AvatarRenderer)(Object)this).getModel();
         DuckHandsFeatureRenderer.renderFirstPerson(matrices,commands,light,HumanoidArm.RIGHT,model.rightArm);
+        BunnyHandsFeatureRenderer.renderFirstPerson(matrices,commands,light,HumanoidArm.RIGHT,model.rightArm);
     }
 
     @Inject(method="renderLeftHand",at=@At("TAIL"))
@@ -27,5 +29,6 @@ public abstract class PlayerEntityRendererDuckHandsMixin {
             Identifier skin,boolean sleeve,CallbackInfo ci){
         var model=(PlayerModel)((AvatarRenderer)(Object)this).getModel();
         DuckHandsFeatureRenderer.renderFirstPerson(matrices,commands,light,HumanoidArm.LEFT,model.leftArm);
+        BunnyHandsFeatureRenderer.renderFirstPerson(matrices,commands,light,HumanoidArm.LEFT,model.leftArm);
     }
 }

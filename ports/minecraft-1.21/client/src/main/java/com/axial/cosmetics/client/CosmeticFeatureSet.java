@@ -17,6 +17,7 @@ public final class CosmeticFeatureSet {
         result.add(new com.axial.cosmetics.client.AuraFeatureRenderer(playerRenderer));
         result.add(new com.axial.cosmetics.client.SwimBandsFeatureRenderer(playerRenderer));
         result.add(new com.axial.cosmetics.client.DuckHandsFeatureRenderer(playerRenderer));
+        result.add(new com.axial.cosmetics.client.BunnyHandsFeatureRenderer(playerRenderer));
         result.add(new com.axial.cosmetics.client.WhiteKicksFeatureRenderer(playerRenderer));
         result.add(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.whiteSneakers(playerRenderer));
         result.add(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.blackSneakers(playerRenderer));

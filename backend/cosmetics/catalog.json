@@ -393,5 +393,10 @@
     "name": "Frost Whiskers",
     "image": "frost_whiskers.png",
     "category": "Capes"
+  },
+  "bunny_hands": {
+    "name": "Bunny Hands",
+    "image": "bunny_hands.png",
+    "category": "Outfits"
   }
 }

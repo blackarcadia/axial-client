@@ -24,6 +24,7 @@ enum WardrobeAccessory {
     SANTA_HAT("santa_hat","Santa Hat","HAT",CosmeticSlot.HEAD),
     SANTA_BOOTS("santa_boots","Santa Boots","BOOTS",CosmeticSlot.BOOTS),
     COWBOY_HAT("cowboy_hat","Cowboy Hat","HAT",CosmeticSlot.HEAD),
+    BUNNY_HANDS("bunny_hands","Bunny Hands","GLOVES",CosmeticSlot.LEFT_ARM,CosmeticSlot.RIGHT_ARM),
     DUCK_HANDS("duck_hands","Duck Hands","GLOVES",CosmeticSlot.LEFT_ARM,CosmeticSlot.RIGHT_ARM),
     SWIM_BANDS("swim_bands","Swim Bands","ARM BANDS",CosmeticSlot.LEFT_ARM,CosmeticSlot.RIGHT_ARM),
     WHITE_KICKS("white_kicks","White Kicks","SNEAKERS",500,CosmeticSlot.BOOTS),
