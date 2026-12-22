@@ -76,6 +76,9 @@ public abstract class InGameButtonSkinMixin {
         // icons. Drawing their full narration labels spills into adjacent buttons.
         if (button instanceof SpriteIconButton.CenteredIcon) return;
 
+        // Skin-library controls own their account-manager styling and focus states.
+        if (button instanceof com.axial.cosmetics.client.SkinMenuButton) return;
+
         // Native checkboxes need their check mark, focus states and label layout.
         if (button instanceof Checkbox) return;
 

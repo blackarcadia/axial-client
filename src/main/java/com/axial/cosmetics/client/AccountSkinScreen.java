@@ -77,7 +77,7 @@ final class AccountSkinScreen extends Screen {
         }
     }
     private void button(String text,SkinLibraryLayout.Rect r,Runnable action,boolean enabled){
-        var b=addDrawableChild(ButtonWidget.builder(uiText(text),ignored->action.run()).dimensions(r.x(),r.y(),r.width(),r.height()).build());b.active=enabled;
+        var b=addDrawableChild(new SkinMenuButton(r.x(),r.y(),r.width(),r.height(),text,action));b.active=enabled;
     }
     private SkinTextures appearance(Choice c){return c.id().equals("current")?current.get():appearances.getOrDefault(c.id(),current.get());}
     private MinecraftSkinService.Skin png(Choice choice)throws Exception{

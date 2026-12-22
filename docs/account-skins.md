@@ -11,7 +11,14 @@ selected account. The `...` menu provides **Edit**, **Duplicate** and confirmed
 **Delete** for custom skins; built-in defaults can be duplicated but not removed.
 Deleting a local entry never changes the account's online skin.
 
-**New skin** opens the name/model/PNG form. Browse for a file (or paste a path),
+**New skin** opens a themed name/source/model form. Select **Source: PNG file**
+or **Source: Username**. PNG mode provides Browse and a local path field;
+username mode accepts a Java player name and a **Fetch skin** button. Lookup
+uses the public Minecraft name/session/texture endpoints without an account
+token, imports the player's Classic/Slim model and supports default skins.
+Fetched skins enter the same preview, Save and Save & Use flow.
+
+For PNGs, browse for a file (or paste a path),
 preview it, choose Classic or Slim, then **Save** or **Save & Use**. Saving alone
 does not call Minecraft's skin-changing API. The original PNG is copied into
 the collection so the original upload can be moved or deleted. Edit preserves
