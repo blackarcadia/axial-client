@@ -60,6 +60,12 @@ class MinecraftSkinServiceTest {
         var limited=new MinecraftSkinService((t,m,p,c,b)->new MinecraftSkinService.Reply(m.equals("GET")?200:429,m.equals("GET")?profile():"private"));
         assertTrue(assertThrows(MinecraftSkinService.SkinError.class,()->limited.reset("test-token",account)).getMessage().contains("Wait"));
     }
+    @Test void currentSkinReadsOnlyTheVerifiedProfileAndRejectsUntrustedTextureHosts()throws Exception{
+        var defaults=new MinecraftSkinService((t,m,p,c,b)->new MinecraftSkinService.Reply(200,profile().replace("}",",\"skins\":[]}")));
+        assertNull(defaults.current("test-token",account));
+        var unexpected=new MinecraftSkinService((t,m,p,c,b)->new MinecraftSkinService.Reply(200,profile().replace("}",",\"skins\":[{\"state\":\"ACTIVE\",\"variant\":\"CLASSIC\",\"url\":\"https://example.com/private.png\"}]}")));
+        assertThrows(MinecraftSkinService.SkinError.class,()->unexpected.current("test-token",account));
+    }
     @Test void legacySkinUsesClassicAndExpandsBothMirroredLimbs()throws Exception{
         var image=new BufferedImage(64,32,BufferedImage.TYPE_INT_ARGB);
         image.setRGB(4,20,0xff123456);image.setRGB(44,20,0xffabcdef);

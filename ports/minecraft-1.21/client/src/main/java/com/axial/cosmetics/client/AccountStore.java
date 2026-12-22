@@ -59,6 +59,8 @@ public final class AccountStore {
         );
     }
 
+    SkinLibrary skins(){return new SkinLibrary(directory.getParent().resolve("skins"));}
+
     public record Entry(String name, UUID uuid, String fileName) {}
 
     public List<Entry> list() throws IOException {

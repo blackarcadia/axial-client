@@ -14,6 +14,7 @@ final class MinecraftSkinService {
     static final int MAX_PNG_BYTES=1024*1024;
     enum Variant { CLASSIC("classic"), SLIM("slim"); final String api; Variant(String api){this.api=api;} }
     record Skin(byte[] png,int height) {}
+    record Current(Skin skin,Variant variant){}
     record Reply(int status,String body) {}
     interface Transport { Reply send(String token,String method,String path,String contentType,byte[] body) throws Exception; }
     static final class SkinError extends IOException { SkinError(String message){super(message);} }
@@ -25,6 +26,9 @@ final class MinecraftSkinService {
         if(!Files.isRegularFile(path)||Files.size(path)>MAX_PNG_BYTES)throw new SkinError("Choose a PNG skin under 1 MB.");
         byte[] bytes;
         try(var input=Files.newInputStream(path)){bytes=input.readNBytes(MAX_PNG_BYTES+1);}
+        return read(bytes);
+    }
+    static Skin read(byte[] bytes) throws IOException {
         if(bytes.length>MAX_PNG_BYTES||bytes.length<24||!Arrays.equals(Arrays.copyOf(bytes,8),new byte[]{(byte)137,80,78,71,13,10,26,10}))throw new SkinError("Choose a valid PNG skin.");
         // Validate dimensions before decoding pixel data.
         var header=java.nio.ByteBuffer.wrap(bytes);
@@ -48,13 +52,33 @@ final class MinecraftSkinService {
         verify(token,account);
         check(transport.send(token,"DELETE","/minecraft/profile/skins/active",null,new byte[0]));
     }
-    private void verify(String token,UUID account) throws Exception {
+    private Reply verify(String token,UUID account) throws Exception {
         if(token==null||token.isBlank())throw new SkinError("Sign in to this Microsoft account again.");
         Reply reply=transport.send(token,"GET","/minecraft/profile",null,new byte[0]);check(reply);
         try {
             String id=JsonParser.parseString(reply.body()).getAsJsonObject().get("id").getAsString();
             if(!id.replace("-","").equalsIgnoreCase(account.toString().replace("-","")))throw new IllegalArgumentException();
         }catch(RuntimeException ex){throw new SkinError("Account identity changed. Reconnect this account.");}
+        return reply;
+    }
+    Current current(String token,UUID account)throws Exception{
+        Reply reply=verify(token,account);
+        var profile=JsonParser.parseString(reply.body()).getAsJsonObject();
+        if(!profile.has("skins"))return null;
+        for(var element:profile.getAsJsonArray("skins")){
+            var skin=element.getAsJsonObject();if(!"ACTIVE".equals(skin.get("state").getAsString()))continue;
+            URI source=URI.create(skin.get("url").getAsString());
+            if(!"textures.minecraft.net".equalsIgnoreCase(source.getHost())||source.getRawUserInfo()!=null||source.getPort()!=-1||!source.getPath().matches("/texture/[0-9a-fA-F]{32,128}"))throw new SkinError("Minecraft returned an invalid skin address.");
+            URI secure=URI.create("https://textures.minecraft.net"+source.getPath());
+            var client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NEVER).build();
+            var request=HttpRequest.newBuilder(secure).timeout(Duration.ofSeconds(30)).GET().build();
+            var response=client.send(request,HttpResponse.BodyHandlers.ofInputStream());
+            try(var body=response.body()){
+                if(response.statusCode()!=200)throw new SkinError("Could not download the current skin. Try again later.");
+                return new Current(read(body.readNBytes(MAX_PNG_BYTES+1)),"SLIM".equalsIgnoreCase(skin.get("variant").getAsString())?Variant.SLIM:Variant.CLASSIC);
+            }
+        }
+        return null;
     }
     private static void check(Reply reply) throws SkinError {
         if(reply.status()>=200&&reply.status()<300)return;

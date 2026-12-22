@@ -4,136 +4,161 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.PlayerSkinWidget;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.util.SkinTextures;
-
-
-import net.minecraft.util.Identifier;
-import java.nio.file.Path;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
-/** Skin changes are explicit and scoped to the selected saved account. */
+/** Launcher-style skin library: persistent cards, current skin, defaults and explicit Use actions. */
 final class AccountSkinScreen extends Screen {
     private final AccountsScreen parent;
-    private final AccountStore store;
-    private final AccountStore.Entry account;
+    final AccountStore store;
+    final AccountStore.Entry account;
+    final SkinLibrary library;
     private final Supplier<SkinTextures> current;
     private final Runnable changed;
-    private final Identifier texture=Identifier.of("axial_cosmetics","skin-preview/"+java.util.UUID.randomUUID());
-    private SkinTextures local;
-    private MinecraftSkinService.Skin selected;
-    private MinecraftSkinService.Variant variant=MinecraftSkinService.Variant.CLASSIC;
-    private String pathValue="",status="Choose a 64 x 64 or 64 x 32 PNG.";
-    private SkinManagerLayout layout;
-    private TextFieldWidget path;
-    private ButtonWidget applyButton;
-    private boolean busy,confirmReset,registered;
-    private int generation;
-
-    private static net.minecraft.text.Text uiText(String value){return UiTypography.text(value,1,false);}
+    private SkinLibrary.Snapshot snapshot=new SkinLibrary.Snapshot(List.of(),Map.of());
+    private final Map<String,SkinTextures> appearances=new HashMap<>();
+    private final Map<String,SkinPreviewTexture> textures=new HashMap<>();
+    private final Set<String> loading=new HashSet<>();
+    private record CardPreview(Choice choice,SkinLibraryLayout.Rect bounds){}
+    private final Map<PlayerSkinWidget,CardPreview> previews=new HashMap<>();
+    private List<Choice> visible=List.of();
+    private SkinLibraryLayout layout;
+    private Choice menu;
+    private boolean busy,confirmDelete,confirmReset;
+    private int page,generation;
+    private String status="Your skin library";
+    record Choice(String id,String name,MinecraftSkinService.Variant variant,SkinLibrary.Entry saved,SkinLibrary.Preset preset){}
+    private static net.minecraft.text.Text uiText(String text){return UiTypography.text(text,1,false);}
     AccountSkinScreen(AccountsScreen parent,AccountStore store,AccountStore.Entry account,Supplier<SkinTextures> current,Runnable changed){
-        super(uiText("Manage skin"));this.parent=parent;this.store=store;this.account=account;this.current=current;this.changed=changed;
+        super(uiText("Skins"));this.parent=parent;this.store=store;this.account=account;this.current=current;this.changed=changed;library=store.skins();
     }
-    @Override protected void init(){layout=new SkinManagerLayout(width,height);rebuild();}
+    @Override protected void init(){
+        layout=new SkinLibraryLayout(width,height);menu=null;
+        try{snapshot=library.load();}catch(Exception ex){status="Could not read your skin library.";}
+        rebuild();
+    }
+    private List<Choice> choices(){
+        var list=new ArrayList<Choice>();list.add(new Choice("current","Current skin",MinecraftSkinService.Variant.CLASSIC,null,null));
+        for(var e:snapshot.entries())list.add(new Choice(e.id(),e.name(),e.variant(),e,null));
+        for(var e:SkinLibrary.DEFAULTS)list.add(new Choice(e.id(),e.name(),e.variant(),null,e));
+        return list;
+    }
     private void rebuild(){
-        clearChildren();
-        var r=layout.preview;
-        var preview=new PlayerSkinWidget(r.width(),r.height(),client.getEntityModelLoader(),()->local==null?current.get():local);
-        preview.setPosition(r.x(),r.y());addDrawableChild(preview);
-        r=layout.path;
-        path=new TextFieldWidget(textRenderer,r.x(),r.y(),r.width(),r.height(),uiText("Skin PNG file"));
-        path.setMaxLength(4096);path.setText(pathValue);path.setPlaceholder(uiText("Path to skin PNG"));path.setEditable(!busy);
-        path.setChangedListener(value->{pathValue=value;selected=null;confirmReset=false;if(applyButton!=null){applyButton.active=!busy&&!value.isBlank();applyButton.setMessage(uiText("Preview skin"));}});addDrawableChild(path);
-        button("Choose PNG...",layout.browse,this::browse,!busy);
-        button(variant==MinecraftSkinService.Variant.CLASSIC?"Model: Classic (wide)":"Model: Slim",layout.variant,()->{
-            if(selected!=null&&selected.height()==32){status="Legacy skins use the Classic model.";return;}
-            variant=variant==MinecraftSkinService.Variant.CLASSIC?MinecraftSkinService.Variant.SLIM:MinecraftSkinService.Variant.CLASSIC;
-            updateLocal();confirmReset=false;rebuild();
-        },!busy);
-        applyButton=button(selected==null?"Preview skin":"Apply skin",layout.apply,()->change(false),!busy&&!pathValue.isBlank());
-        button(confirmReset?"Confirm reset":"Reset skin",layout.reset,()->{
-            if(!confirmReset){confirmReset=true;status="Reset "+account.name()+" to their default skin?";rebuild();}else change(true);
-        },!busy);
+        clearChildren();previews.clear();
+        var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);page=Math.min(page,pages-1);
+        visible=all.stream().skip((long)page*layout.pageSize).limit(layout.pageSize).toList();
+        button("+ New skin",layout.add,()->edit(null,null,null),!busy&&menu==null);
         button("Back",layout.back,this::close,!busy);
-    }
-    private ButtonWidget button(String label,SkinManagerLayout.Rect r,Runnable action,boolean enabled){
-        var b=addDrawableChild(ButtonWidget.builder(uiText(label),ignored->action.run()).dimensions(r.x(),r.y(),r.width(),r.height()).build());b.active=enabled;return b;
-    }
-    private void browse(){
-        busy=true;status="Choose a skin PNG in the file picker.";rebuild();int job=++generation;
-        CompletableFuture.supplyAsync(()->{
-            try(var stack=org.lwjgl.system.MemoryStack.stackPush()){
-                var filters=stack.mallocPointer(1);filters.put(0,stack.UTF8("*.png"));
-                return org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_openFileDialog("Choose Minecraft skin",pathValue.isBlank()?null:pathValue,filters,"PNG skin",false);
+        button("<",layout.previous,()->{page--;menu=null;rebuild();},!busy&&page>0);
+        button(">",layout.next,()->{page++;menu=null;rebuild();},!busy&&page+1<pages);
+        for(int i=0;i<visible.size();i++){
+            var choice=visible.get(i);var card=layout.card(i);var r=layout.preview(card);
+            var preview=new PlayerSkinWidget(r.width(),r.height(),client.getEntityModelLoader(),()->appearance(choice));
+            preview.setPosition(r.x(),r.y());addDrawableChild(preview);previews.put(preview,new CardPreview(choice,r));
+            if(!choice.id().equals("current"))requestPreview(choice);
+            boolean used=choice.id().equals(snapshot.active().get(account.uuid()));
+            button(choice.id().equals("current")?"Save current":used?"In use":"Use",layout.use(card),()->{if(choice.id().equals("current"))captureCurrent();else use(choice);},!busy&&menu==null&&!used);
+            button("...",layout.more(card),()->{menu=choice;confirmDelete=false;confirmReset=false;rebuild();},!busy&&menu==null);
+        }
+        if(menu!=null){
+            int index=visible.indexOf(menu);var popup=layout.popup(layout.card(index),menu.id().equals("current")?3:menu.saved()==null?2:4);int y=popup.y()+2;
+            if(menu.id().equals("current")){
+                button("Import launcher",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),this::importLauncher,!busy);y+=20;
+                button(confirmReset?"Confirm reset":"Reset to default",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),this::reset,!busy);y+=20;
             }
-        }).whenComplete((file,error)->MinecraftClient.getInstance().execute(()->{
-            if(job!=generation||client.currentScreen!=this)return;
-            busy=false;
-            if(error!=null){status="File picker unavailable. Paste a PNG file path above.";rebuild();return;}
-            if(file==null){status="No file selected.";rebuild();return;}
-            pathValue=file;load();
-        }));
+            if(menu.saved()!=null){button("Edit",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),()->edit(menu.saved(),null,null),!busy);y+=20;}
+            if(!menu.id().equals("current")){button("Duplicate",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),()->duplicate(menu),!busy);y+=20;}
+            if(menu.saved()!=null){button(confirmDelete?"Confirm delete":"Delete",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),()->remove(menu),!busy);y+=20;}
+            button("Close",new SkinLibraryLayout.Rect(popup.x()+2,y,102,18),()->{menu=null;rebuild();},!busy);
+        }
     }
-    private void load(){
-        busy=true;status="Reading skin...";rebuild();int job=++generation;String file=pathValue;
-        CompletableFuture.supplyAsync(()->{
-            try {var skin=MinecraftSkinService.read(Path.of(file));return new Loaded(skin,SkinPreviewPixels.decode(skin));}
-            catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}
-        }).whenComplete((loaded,error)->MinecraftClient.getInstance().execute(()->{
-            if(job!=generation||client.currentScreen!=this)return;
-            busy=false;
-            if(error!=null){selected=null;status=message(error);rebuild();return;}
-            selected=loaded.skin();if(selected.height()==32)variant=MinecraftSkinService.Variant.CLASSIC;
-            try {
-                var image=new NativeImage(64,64,false);
-                for(int y=0;y<64;y++)for(int x=0;x<64;x++)com.axial.compat.Images.setColor(image,x,y,loaded.pixels()[y*64+x]);
-                var nativeTexture=new NativeImageBackedTexture(image);
-                client.getTextureManager().registerTexture(texture,nativeTexture);registered=true;nativeTexture.upload();updateLocal();
-                status="Preview ready. Apply to "+account.name()+"?";
-            }catch(Exception ex){selected=null;status="Could not preview this PNG. Choose another skin.";}
-            rebuild();
-        }));
+    private void button(String text,SkinLibraryLayout.Rect r,Runnable action,boolean enabled){
+        var b=addDrawableChild(ButtonWidget.builder(uiText(text),ignored->action.run()).dimensions(r.x(),r.y(),r.width(),r.height()).build());b.active=enabled;
     }
-    private void updateLocal(){
-        if(!registered||selected==null)return;
-        local=new SkinTextures(texture,null,null,null,variant==MinecraftSkinService.Variant.SLIM?SkinTextures.Model.SLIM:SkinTextures.Model.WIDE,false);
+    private SkinTextures appearance(Choice c){return c.id().equals("current")?current.get():appearances.getOrDefault(c.id(),current.get());}
+    private MinecraftSkinService.Skin png(Choice choice)throws Exception{
+        if(choice.saved()!=null)return library.skin(choice.saved());
+        try(var stream=getClass().getResourceAsStream(choice.preset().resource())){
+            if(stream==null)throw new java.io.IOException("Default skin unavailable");
+            return MinecraftSkinService.read(stream.readNBytes(MinecraftSkinService.MAX_PNG_BYTES+1));
+        }
     }
-    private void change(boolean reset){
-        if(busy)return;
-        if(!reset&&selected==null){load();return;}
-        var skin=reset?null:selected;var model=variant;
-        busy=true;confirmReset=false;status=reset?"Resetting skin...":"Applying skin...";rebuild();int job=++generation;
-        CompletableFuture.runAsync(()->{
-            try {AccountSkinAccess.change(store,account,skin,model);}
-            catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}
-        }).whenComplete((ignored,error)->MinecraftClient.getInstance().execute(()->{
-            if(job!=generation||client.currentScreen!=this)return;
-            busy=false;
-            if(error!=null)status=message(error);
-            else {
-                if(reset){local=null;selected=null;pathValue="";if(registered){client.getTextureManager().destroyTexture(texture);registered=false;}}
-                changed.run();status="Skin updated. Rejoin to refresh in game.";
-            }
-            rebuild();
-        }));
+    private void requestPreview(Choice choice){
+        if(appearances.containsKey(choice.id())||!loading.add(choice.id()))return;int job=generation;
+        CompletableFuture.supplyAsync(()->{try{return SkinPreviewPixels.decode(png(choice));}catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}})
+            .whenComplete((pixels,error)->MinecraftClient.getInstance().execute(()->{
+                if(job!=generation||client.currentScreen!=this)return;loading.remove(choice.id());
+                if(error==null){try{var texture=new SkinPreviewTexture();appearances.put(choice.id(),texture.upload(pixels,choice.variant()));textures.put(choice.id(),texture);}catch(Exception ignored){status="Could not preview a saved skin.";}}
+            }));
     }
-    private static String message(Throwable error){
-        while(error.getCause()!=null)error=error.getCause();
-        return error instanceof MinecraftSkinService.SkinError?error.getMessage():"Could not update skin. Check the file and connection.";
+    private void edit(SkinLibrary.Entry entry,MinecraftSkinService.Skin skin,MinecraftSkinService.Variant variant){
+        menu=null;client.setScreen(new SkinEditScreen(this,entry,skin,variant));
     }
-    @Override public void close(){if(!busy)client.setScreen(parent);}
-    @Override public void removed(){generation++;if(registered){client.getTextureManager().destroyTexture(texture);registered=false;local=null;}}
+    void saved(String message){status=message;page=0;}
+    void notifyChanged(){changed.run();}
+    SkinTextures current(){return current.get();}
+    private void use(Choice choice){
+        run("Applying "+choice.name()+"...",()->{var skin=png(choice);AccountSkinAccess.change(store,account,skin,choice.variant());try{library.used(account.uuid(),choice.id());return true;}catch(java.io.IOException ex){return false;}},recorded->{changed.run();status=recorded?"Skin changed. Rejoin to refresh in game.":"Skin applied; could not save the active marker.";});
+    }
+    private void captureCurrent(){
+        run("Loading current skin...",()->AccountSkinAccess.current(store,account),result->{
+            if(result==null){status="Your account uses a default skin. Choose one below.";return;}
+            edit(null,result.skin(),result.variant());
+        });
+    }
+    private void importLauncher(){
+        run("Importing Minecraft launcher skins...",()->{
+            var imported=new ArrayList<LauncherSkinImport.Imported>();for(var file:LauncherSkinImport.locations())imported.addAll(LauncherSkinImport.read(file));
+            return LauncherSkinImport.copy(library,imported);
+        },count->{menu=null;page=0;status=count==0?"No new launcher skins found. Use New skin to add a PNG.":"Imported "+count+" launcher skins.";});
+    }
+    private void reset(){
+        if(!confirmReset){confirmReset=true;status="Reset your Minecraft skin? Click Confirm reset.";rebuild();return;}
+        run("Resetting account skin...",()->{AccountSkinAccess.change(store,account,null,MinecraftSkinService.Variant.CLASSIC);try{library.used(account.uuid(),null);return true;}catch(java.io.IOException ex){return false;}},recorded->{changed.run();menu=null;status=recorded?"Default skin restored.":"Default restored; could not save the active marker.";});
+    }
+    private void duplicate(Choice choice){
+        run("Duplicating skin...",()->library.save(null,SkinLibrary.copyName(choice.name()),png(choice),choice.variant()),entry->{status="Added "+entry.name()+" to your library.";menu=null;page=0;});
+    }
+    private void remove(Choice choice){
+        if(!confirmDelete){confirmDelete=true;status="Delete this saved skin? Your in-game skin stays unchanged.";rebuild();return;}
+        run("Deleting saved skin...",()->{library.delete(choice.id());return null;},ignored->{menu=null;status="Removed from your library.";});
+    }
+    private interface Work<T>{T run()throws Exception;}
+    private <T>void run(String message,Work<T> work,java.util.function.Consumer<T> success){
+        if(busy)return;busy=true;status=message;rebuild();int job=generation;
+        CompletableFuture.supplyAsync(()->{try{return work.run();}catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}})
+            .whenComplete((result,error)->MinecraftClient.getInstance().execute(()->{
+                if(job!=generation||client.currentScreen!=this)return;busy=false;
+                if(error!=null)status=error(error);else success.accept(result);
+                if(client.currentScreen==this){try{snapshot=library.load();}catch(Exception ex){status="Could not reload the skin library.";}rebuild();}
+            }));
+    }
+    static String error(Throwable error){while(error.getCause()!=null)error=error.getCause();return error instanceof MinecraftSkinService.SkinError?error.getMessage():"Could not complete this skin action. Try again.";}
+    @Override public void close(){if(!busy){if(menu!=null){menu=null;rebuild();}else client.setScreen(parent);}}
+    @Override public void removed(){generation++;textures.values().forEach(SkinPreviewTexture::close);textures.clear();appearances.clear();loading.clear();}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
         MenuBackgroundRenderer.draw(context,this);var p=layout.panel;
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
-        MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,p.width()-16,28,"SKIN: "+account.name());
-        ModMenuUi.label(context,textRenderer,status,layout.path.x(),layout.apply.bottom()+8,MUTED,.75f,layout.path.width(),false);
+        MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,layout.add.x()-p.x()-18,28,"SKINS");
+        var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);
+        for(int i=0;i<visible.size();i++){
+            var choice=visible.get(i);var r=layout.card(i);boolean used=choice.id().equals(snapshot.active().get(account.uuid()));
+            context.fill(r.x(),r.y(),r.right(),r.bottom(),0xFF292B2C);
+            if(used)context.drawBorder(r.x(),r.y(),r.width(),r.height(),0xFF68BA43);
+            ModMenuUi.label(context,textRenderer,choice.name(),r.x()+5,r.bottom()-39,INK,.8f,r.width()-10,false);
+            ModMenuUi.label(context,textRenderer,choice.id().equals("current")?account.name():choice.variant()==MinecraftSkinService.Variant.SLIM?"Slim":"Classic",r.x()+5,r.bottom()-30,MUTED,.65f,r.width()-10,false);
+        }
+        SkinLibraryLayout.Rect popup=menu==null?null:layout.popup(layout.card(visible.indexOf(menu)),menu.id().equals("current")?3:menu.saved()==null?2:4);
+        for(var entry:previews.entrySet()){
+            var choice=entry.getValue().choice();var r=entry.getValue().bounds();
+            entry.getKey().visible=(choice.id().equals("current")||appearances.containsKey(choice.id()))&&(popup==null||r.right()<=popup.x()||r.x()>=popup.right()||r.bottom()<=popup.y()||r.y()>=popup.bottom());
+        }
+        if(popup!=null)ModMenuUi.frame(context,new ModMenuLayout.Rect(popup.x(),popup.y(),popup.width(),popup.height()),LINE,FIELD);
+        ModMenuUi.label(context,textRenderer,status+"  "+(page+1)+"/"+pages,layout.status.x(),layout.status.y(),MUTED,.7f,layout.status.width(),false);
         super.render(context,mouseX,mouseY,delta);
     }
-    private record Loaded(MinecraftSkinService.Skin skin,int[] pixels){}
 }
