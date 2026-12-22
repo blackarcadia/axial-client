@@ -14,6 +14,11 @@ on:
           - macos-26
           - macos-15
 
+# Superseded releases must not keep scarce macOS runners occupied or publish late.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -181,6 +186,20 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent \
             AxialLauncher.app \
             AxialLauncher.app.zip
+
+      - name: Upload failed build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-macos
+          if-no-files-found: ignore
+          path: |
+            build/reports/
+            build/test-results/
+            server-plugin/build/reports/
+            server-plugin/build/test-results/
+            ports/*/client/build/reports/
+            ports/*/client/build/test-results/
 
       - name: Upload Minecraft 1.21 update bundle
         uses: actions/upload-artifact@v4
@@ -384,6 +403,20 @@ jobs:
             -Path build/jpackage/AxialLauncher-windows-portable/* `
             -DestinationPath build/jpackage/AxialLauncher-windows.zip `
             -Force
+
+      - name: Upload failed build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-windows
+          if-no-files-found: ignore
+          path: |
+            build/reports/
+            build/test-results/
+            server-plugin/build/reports/
+            server-plugin/build/test-results/
+            ports/*/client/build/reports/
+            ports/*/client/build/test-results/
 
       - name: Upload lightweight Windows update
         uses: actions/upload-artifact@v4

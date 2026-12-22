@@ -26,6 +26,7 @@ final class ModMenuUi {
     }
     static Text text(String value) { return UiTypography.text(value,1,false); }
     static void icon(DrawContext context, String name, int x, int y, int w, int h, int color) {
+        if(name.equals("block_outliner")){BlockOutlinerPreview.icon(context,x,y,w,h,tint(color));return;}
         if(name.equals("replay_mod")||name.equals("boss_bars")) {
             // Keep the supplied artwork at its original 3:2 aspect ratio.
             int imageWidth=Math.min(w,Math.max(1,h*3/2));

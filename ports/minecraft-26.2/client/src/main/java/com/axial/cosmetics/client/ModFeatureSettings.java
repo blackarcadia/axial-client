@@ -29,6 +29,7 @@ final class ModFeatureSettings {
         if(feature.equals("MINIMAP"))return new MinimapSettingsScreen(parent);
         if(feature.equals("WAYPOINTS"))return new WaypointSettingsScreen(parent);
         Model model=switch(feature) {
+            case "BLOCK OUTLINER" -> blockOutliner();
             case "BOSS BARS" -> bossBars();
             case "KEYSTROKES" -> keystrokes();
             case "COOLDOWNS" -> model("COOLDOWNS",CooldownsConfig::enabled,CooldownsConfig::toggle,
@@ -62,6 +63,12 @@ final class ModFeatureSettings {
     }
     private static List<Setting> rows(Setting...settings){return new ArrayList<>(List.of(settings));}
 
+    private static Model blockOutliner(){
+        return new Model("BLOCK OUTLINER",BlockOutlinerConfig::enabled,BlockOutlinerConfig::toggle,
+                List.of(section("BLOCK SELECTION OUTLINE"),new Color("OUTLINE COLOR",BlockOutlinerConfig::color,BlockOutlinerConfig::setColor),
+                        range("THICKNESS",BlockOutlinerConfig::thickness,value->BlockOutlinerConfig.setThickness((float)value),1,8,.5,"PX"),
+                        section("DISABLED USES THE MINECRAFT DEFAULT")),BlockOutlinerConfig::reset,BlockOutlinerPreview::draw);
+    }
     private static Model bossBars() {
         List<Setting> settings=rows(section("POSITIONS"),new Action("RESET ALL BAR POSITIONS",()->{
             BossBarHudConfig.resetPositions();BossBarHudConfig.save();

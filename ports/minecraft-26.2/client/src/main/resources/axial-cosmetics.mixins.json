@@ -148,7 +148,8 @@
     "ChatHudWaypointMixin",
     "ChatScreenWaypointMixin",
     "AdventMenuButtonMixin",
-    "PerformanceRainParticlesMixin"
+    "PerformanceRainParticlesMixin",
+    "BlockOutlinerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

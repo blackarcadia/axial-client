@@ -144,7 +144,8 @@
     "WorldBorderOverlayRendererMixin",
     "ModelRotationCompatMixin",
     "ModelElementRotationCompatMixin",
-    "BakedQuadRotationCompatMixin"
+    "BakedQuadRotationCompatMixin",
+    "BlockOutlinerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

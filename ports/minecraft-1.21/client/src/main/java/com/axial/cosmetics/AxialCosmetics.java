@@ -182,6 +182,7 @@ public class AxialCosmetics implements ClientModInitializer {
         com.axial.cosmetics.client.PotionsHudConfig.load();
         com.axial.cosmetics.client.ScoreboardHudConfig.load();
         com.axial.cosmetics.client.BossBarHudConfig.load();
+        com.axial.cosmetics.client.BlockOutlinerConfig.load();
         InformationHudExtrasConfig.load();
         CrosshairConfigManager.load();
         ChunkBordersConfig.load();

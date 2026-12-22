@@ -147,7 +147,8 @@
     "TitleScreenMenuLayoutMixin",
     "ChatHudWaypointMixin",
     "ChatScreenWaypointMixin",
-    "AdventMenuButtonMixin"
+    "AdventMenuButtonMixin",
+    "BlockOutlinerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

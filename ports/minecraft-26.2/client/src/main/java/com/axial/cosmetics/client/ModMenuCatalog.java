@@ -88,6 +88,9 @@ final class ModMenuCatalog {
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
         addCrosshairEntryIfMissing(entries,backend);
+        entries.add(new ModMenuEntry("Block Outliner", "Customize the targeted block outline colour and thickness",ModMenuEntry.Category.VISUALS,
+                "block_outliner",BlockOutlinerConfig::enabled,BlockOutlinerConfig::toggle,
+                () -> ModFeatureSettings.open("BLOCK OUTLINER",Minecraft.getInstance().gui.screen(),backend)));
         entries.add(new ModMenuEntry("Boss Bars", "Show, hide and customize individual boss bars",ModMenuEntry.Category.HUD,
                 "boss_bars",BossBarHudConfig::enabled,BossBarHudConfig::toggle,
                 () -> ModFeatureSettings.open("BOSS BARS",Minecraft.getInstance().gui.screen(),backend)));
