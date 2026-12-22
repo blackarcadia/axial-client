@@ -24,6 +24,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.CheckboxWidget;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -69,6 +70,9 @@ public abstract class InGameButtonSkinMixin {
         if (!(self instanceof ClickableWidget button)) {
             return;
         }
+
+        // Native checkboxes need their check mark, focus states and label layout.
+        if (button instanceof CheckboxWidget) return;
 
         String lower = button.getMessage().getString().toLowerCase(Locale.ROOT);
         String buttonClass = button.getClass().getName().toLowerCase(Locale.ROOT);

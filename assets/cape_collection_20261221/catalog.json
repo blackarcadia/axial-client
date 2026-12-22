@@ -1,0 +1,86 @@
+[
+  {
+    "id": "toxic_circuit",
+    "name": "Toxic Circuit",
+    "product_id": "638907060309725184",
+    "theme": "dark purple circuitry with luminous acid-green traces; top and bottom continue the purple circuit board",
+    "face": "assets/cape_collection_20261221/toxic_circuit/face.png"
+  },
+  {
+    "id": "sunforge_scarab",
+    "name": "Sunforge Scarab",
+    "product_id": "638907446512852992",
+    "theme": "warm amber and brown Egyptian sandstone; turquoise and gold accents; top golden sunlit sky, bottom ochre desert sands",
+    "face": "assets/cape_collection_20261221/sunforge_scarab/face.png"
+  },
+  {
+    "id": "spectral_dragon",
+    "name": "Spectral Dragon",
+    "product_id": "638907681674887168",
+    "theme": "very dark teal night with spectral green mist; top and bottom flowing jade-green wisps on deep teal",
+    "face": "assets/cape_collection_20261221/spectral_dragon/face.png"
+  },
+  {
+    "id": "ocean_leap",
+    "name": "Ocean Leap",
+    "product_id": "638908259041812480",
+    "theme": "bright cyan sky descending into turquoise ocean; top blue sky with white pixel clouds, bottom deep royal-blue waves",
+    "face": "assets/cape_collection_20261221/ocean_leap/face.png"
+  },
+  {
+    "id": "coral_turtle",
+    "name": "Coral Turtle",
+    "product_id": "638908773414469632",
+    "theme": "sunlit turquoise underwater scene; top bright aqua water ripples and rays, bottom pink purple orange coral and dark marine rocks",
+    "face": "assets/cape_collection_20261221/coral_turtle/face.png"
+  },
+  {
+    "id": "sunset_breach",
+    "name": "Sunset Breach",
+    "product_id": "638908986837438464",
+    "theme": "vivid orange and magenta sunset over purple ocean; top pink sunset clouds, bottom violet waves with orange reflected highlights",
+    "face": "assets/cape_collection_20261221/sunset_breach/face.png"
+  },
+  {
+    "id": "midnight_jelly",
+    "name": "Midnight Jelly",
+    "product_id": "638909118102376448",
+    "theme": "deep cobalt-blue underwater darkness with luminous lilac and violet highlights and tiny bubbles; top blue light rays, bottom navy seafloor",
+    "face": "assets/cape_collection_20261221/midnight_jelly/face.png"
+  },
+  {
+    "id": "midnight_moggy",
+    "name": "Midnight Moggy",
+    "product_id": "638909663382872064",
+    "theme": "dark purple starry night over a lavender village; top violet stars and clouds, bottom purple terracotta rooftop tiles with warm brick edges",
+    "face": "assets/cape_collection_20261221/midnight_moggy/face.png"
+  },
+  {
+    "id": "ginger_snooze",
+    "name": "Ginger Snooze",
+    "product_id": "638909940638945280",
+    "theme": "cozy golden amber window light and dark wooden interior; top warm light with a few hanging green leaves, bottom burgundy and gold patterned rug",
+    "face": "assets/cape_collection_20261221/ginger_snooze/face.png"
+  },
+  {
+    "id": "blossom_paws",
+    "name": "Blossom Paws",
+    "product_id": "638910209707737088",
+    "theme": "pink cherry blossoms on muted turquoise foliage; top pink flowering branches, bottom mossy gray rocks and scattered pink petals",
+    "face": "assets/cape_collection_20261221/blossom_paws/face.png"
+  },
+  {
+    "id": "cosmic_tuxedo",
+    "name": "Cosmic Tuxedo",
+    "product_id": "638910382768922624",
+    "theme": "black and violet outer space with neon pink nebulae and cyan stars; top purple stars, bottom cyan and violet planet rim",
+    "face": "assets/cape_collection_20261221/cosmic_tuxedo/face.png"
+  },
+  {
+    "id": "frost_whiskers",
+    "name": "Frost Whiskers",
+    "product_id": "638910504311455744",
+    "theme": "icy blue snowy woodland; top cobalt-blue winter sky and falling white snow, bottom blue-white snow with small red berry details",
+    "face": "assets/cape_collection_20261221/frost_whiskers/face.png"
+  }
+]

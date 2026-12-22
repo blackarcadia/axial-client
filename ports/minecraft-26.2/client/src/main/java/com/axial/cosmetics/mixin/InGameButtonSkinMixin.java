@@ -30,6 +30,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -74,6 +75,9 @@ public abstract class InGameButtonSkinMixin {
         // 26.2 pause actions (including Mod Menu's small button) use centered
         // icons. Drawing their full narration labels spills into adjacent buttons.
         if (button instanceof SpriteIconButton.CenteredIcon) return;
+
+        // Native checkboxes need their check mark, focus states and label layout.
+        if (button instanceof Checkbox) return;
 
         String lower = button.getMessage().getString().toLowerCase(Locale.ROOT);
         String buttonClass = button.getClass().getName().toLowerCase(Locale.ROOT);

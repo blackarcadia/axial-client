@@ -333,5 +333,65 @@
     "name": "Cheetah Sunset",
     "image": "cheetah_sunset.png",
     "category": "Capes"
+  },
+  "toxic_circuit": {
+    "name": "Toxic Circuit",
+    "image": "toxic_circuit.png",
+    "category": "Capes"
+  },
+  "sunforge_scarab": {
+    "name": "Sunforge Scarab",
+    "image": "sunforge_scarab.png",
+    "category": "Capes"
+  },
+  "spectral_dragon": {
+    "name": "Spectral Dragon",
+    "image": "spectral_dragon.png",
+    "category": "Capes"
+  },
+  "ocean_leap": {
+    "name": "Ocean Leap",
+    "image": "ocean_leap.png",
+    "category": "Capes"
+  },
+  "coral_turtle": {
+    "name": "Coral Turtle",
+    "image": "coral_turtle.png",
+    "category": "Capes"
+  },
+  "sunset_breach": {
+    "name": "Sunset Breach",
+    "image": "sunset_breach.png",
+    "category": "Capes"
+  },
+  "midnight_jelly": {
+    "name": "Midnight Jelly",
+    "image": "midnight_jelly.png",
+    "category": "Capes"
+  },
+  "midnight_moggy": {
+    "name": "Midnight Moggy",
+    "image": "midnight_moggy.png",
+    "category": "Capes"
+  },
+  "ginger_snooze": {
+    "name": "Ginger Snooze",
+    "image": "ginger_snooze.png",
+    "category": "Capes"
+  },
+  "blossom_paws": {
+    "name": "Blossom Paws",
+    "image": "blossom_paws.png",
+    "category": "Capes"
+  },
+  "cosmic_tuxedo": {
+    "name": "Cosmic Tuxedo",
+    "image": "cosmic_tuxedo.png",
+    "category": "Capes"
+  },
+  "frost_whiskers": {
+    "name": "Frost Whiskers",
+    "image": "frost_whiskers.png",
+    "category": "Capes"
   }
 }

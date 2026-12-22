@@ -26,7 +26,19 @@ enum WardrobeCape {
     PURRR("purrr", "Purrr", "CAPE", "purrr_cape", 1),
     DUCKING_AROUND("ducking_around", "Ducking Around", "CAPE", "ducking_around_cape", 1),
     MAGENTA_CITY("magenta_city", "Magenta City", "CAPE", "magenta_city_cape", 1),
-    CHEETAH_SUNSET("cheetah_sunset", "Cheetah Sunset", "CAPE", "cheetah_sunset_cape", 1);
+    CHEETAH_SUNSET("cheetah_sunset", "Cheetah Sunset", "CAPE", "cheetah_sunset_cape", 1),
+    TOXIC_CIRCUIT("toxic_circuit", "Toxic Circuit", "CAPE", "toxic_circuit_cape", 1),
+    SUNFORGE_SCARAB("sunforge_scarab", "Sunforge Scarab", "CAPE", "sunforge_scarab_cape", 1),
+    SPECTRAL_DRAGON("spectral_dragon", "Spectral Dragon", "CAPE", "spectral_dragon_cape", 1),
+    OCEAN_LEAP("ocean_leap", "Ocean Leap", "CAPE", "ocean_leap_cape", 1),
+    CORAL_TURTLE("coral_turtle", "Coral Turtle", "CAPE", "coral_turtle_cape", 1),
+    SUNSET_BREACH("sunset_breach", "Sunset Breach", "CAPE", "sunset_breach_cape", 1),
+    MIDNIGHT_JELLY("midnight_jelly", "Midnight Jelly", "CAPE", "midnight_jelly_cape", 1),
+    MIDNIGHT_MOGGY("midnight_moggy", "Midnight Moggy", "CAPE", "midnight_moggy_cape", 1),
+    GINGER_SNOOZE("ginger_snooze", "Ginger Snooze", "CAPE", "ginger_snooze_cape", 1),
+    BLOSSOM_PAWS("blossom_paws", "Blossom Paws", "CAPE", "blossom_paws_cape", 1),
+    COSMIC_TUXEDO("cosmic_tuxedo", "Cosmic Tuxedo", "CAPE", "cosmic_tuxedo_cape", 1),
+    FROST_WHISKERS("frost_whiskers", "Frost Whiskers", "CAPE", "frost_whiskers_cape", 1);
 
     final String id, label, badge;
     private final Set<UUID> owners;
