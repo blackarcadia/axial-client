@@ -23,6 +23,8 @@ public final class CosmeticAssignments {
     private static final URI ENDPOINT=URI.create("https://api.axialclient.com/v1/cosmetics");
     private static final URI TEMPORARY_ENDPOINT=URI.create("https://37-59-98-176.sslip.io/v1/cosmetics");
     private static final int MAX_BYTES=2*1024*1024;
+    // Grant lists grow as the catalogue grows, including IDs from newer clients.
+    static final int MAX_IDS_PER_PLAYER=1024;
     private static volatile Map<UUID,Set<String>> grants;
     private static ScheduledExecutorService worker;
     private static String etag;
@@ -43,7 +45,7 @@ public final class CosmeticAssignments {
             for(var entry:players.entrySet()) {
                 if(!entry.getKey().matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"))throw new IllegalArgumentException();
                 var values=entry.getValue().getAsJsonArray();
-                if(values.size()>64)throw new IllegalArgumentException();
+                if(values.size()>MAX_IDS_PER_PLAYER)throw new IllegalArgumentException();
                 Set<String> ids=new HashSet<>();
                 for(var value:values) {
                     if(!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isString())throw new IllegalArgumentException();

@@ -16,6 +16,31 @@ class CosmeticAssignmentsTest {
         assertThrows(UnsupportedOperationException.class,()->snapshot.clear());
         assertThrows(UnsupportedOperationException.class,()->snapshot.get(recipient).clear());
     }
+    @Test void completeCatalogueGrantsDoNotDiscardBunnyHandsOrOtherPlayers() throws Exception {
+        UUID recipient=UUID.fromString("12345678-1234-4234-8234-123456789012");
+        UUID other=UUID.fromString("12345678-1234-4234-8234-123456789013");
+        var ids=new java.util.LinkedHashSet<String>();
+        for(var item:WardrobeCape.values())ids.add(item.id);
+        for(var item:WardrobeAura.values())ids.add(item.id);
+        for(var item:WardrobeAccessory.values())ids.add(item.id);
+        for(var item:WardrobeEmote.values())ids.add(item.id);
+        assertTrue(ids.size()>64,"The current catalogue exceeds the obsolete per-player limit");
+        var root=new com.google.gson.JsonObject();root.addProperty("version",1);
+        var players=new com.google.gson.JsonObject();var owned=new com.google.gson.JsonArray();ids.forEach(owned::add);
+        players.add(recipient.toString(),owned);var second=new com.google.gson.JsonArray();second.add("staff");players.add(other.toString(),second);root.add("players",players);
+        var result=CosmeticAssignments.parse(root.toString());
+        assertEquals(ids,result.get(recipient));
+        assertTrue(result.get(recipient).contains("bunny_hands"));
+        assertEquals(java.util.Set.of("staff"),result.get(other));
+    }
+    @Test void growingCatalogueRetainsBoundedGrantValidation() throws Exception {
+        var ids=new com.google.gson.JsonArray();ids.add("bunny_hands");
+        for(int i=1;i<CosmeticAssignments.MAX_IDS_PER_PLAYER;i++)ids.add("future_cosmetic_"+i);
+        var players=new com.google.gson.JsonObject();String uuid="12345678-1234-4234-8234-123456789012";
+        players.add(uuid,ids);var root=new com.google.gson.JsonObject();root.addProperty("version",1);root.add("players",players);
+        assertEquals(java.util.Set.of("bunny_hands"),CosmeticAssignments.parse(root.toString()).get(UUID.fromString(uuid)));
+        ids.add("over_limit");assertThrows(IOException.class,()->CosmeticAssignments.parse(root.toString()));
+    }
     @Test void malformedSnapshotsCannotAccidentallyRevokeValidCachedAssignments() {
         for(String json:new String[]{"null","[]","{}","{\"version\":2,\"players\":{}}","{\"version\":1.5,\"players\":{}}",
                 "{\"version\":1,\"players\":{\"bad\":[\"staff\"]}}","{\"version\":1,\"players\":{\"12345678-1234-4234-8234-123456789012\":[7]}}"})
