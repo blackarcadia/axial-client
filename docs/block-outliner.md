@@ -4,7 +4,7 @@ Available in the mod menu under Visuals on Minecraft 1.21, 1.21.11, 26.1 and 26.
 
 - Disabled initially. The main toggle controls the custom outline style.
 - Configure changes outline colour (including the existing Chroma option) and thickness from 1 to 8 pixels in half-pixel steps.
-- Settings include a preview and Reset. Reset restores the disabled state, purple colour and 2-pixel custom thickness.
+- Settings include Reset. Reset restores the disabled state, purple colour and 2-pixel custom thickness.
 - Settings persist in `config/axial-cosmetics-block-outliner.json`.
 - Disabling passes through the original Minecraft colour and thickness. Native selection shapes, targeting and visibility remain in use.
 

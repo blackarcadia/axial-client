@@ -76,7 +76,7 @@ final class ModFeatureSettings {
         return new Model("BLOCK OUTLINER",BlockOutlinerConfig::enabled,BlockOutlinerConfig::toggle,
                 List.of(section("BLOCK SELECTION OUTLINE"),new Color("OUTLINE COLOR",BlockOutlinerConfig::color,BlockOutlinerConfig::setColor),
                         range("THICKNESS",BlockOutlinerConfig::thickness,value->BlockOutlinerConfig.setThickness((float)value),1,8,.5,"PX"),
-                        section("DISABLED USES THE MINECRAFT DEFAULT")),BlockOutlinerConfig::reset,BlockOutlinerPreview::draw);
+                        section("DISABLED USES THE MINECRAFT DEFAULT")),BlockOutlinerConfig::reset,null);
     }
     private static Model bossBars() {
         List<Setting> settings=rows(section("POSITIONS"),new Action("RESET ALL BAR POSITIONS",()->{
