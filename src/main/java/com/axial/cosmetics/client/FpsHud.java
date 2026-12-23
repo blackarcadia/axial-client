@@ -13,6 +13,14 @@ public final class FpsHud {
     public static void render(DrawContext context){
         var client=MinecraftClient.getInstance();
         if(!PerformanceConfig.displayFps()||client.player==null||client.options.hudHidden)return;
+        // The editor redraws FPS above its blur alongside its selection border.
+        if(client.currentScreen instanceof HudEditorAccess)return;
+        draw(context,client);
+    }
+    public static void preview(DrawContext context,MinecraftClient client){
+        if(PerformanceConfig.displayFps())draw(context,client);
+    }
+    private static void draw(DrawContext context,MinecraftClient client){
         var bounds=bounds(client);
         context.drawText(client.textRenderer,client.getCurrentFps()+" FPS",bounds.x(),bounds.y(),ChromaColor.resolve(PerformanceConfig.fpsColor()),true);
     }

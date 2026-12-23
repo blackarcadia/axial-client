@@ -22,7 +22,7 @@ public abstract class AxialConfigScreenHudEditorMixin implements HudEditorAccess
     private void axial$resetEditorFrame(GuiGraphicsExtractor context,int x,int y,float delta,CallbackInfo ci){axial$editingHud=false;}
     @Inject(method="renderMoveMode",at=@At("RETURN"))
     private void axial$previewXp(GuiGraphicsExtractor context,Minecraft client,CallbackInfo ci){
-        axial$editingHud=true;IslandXpPopup.preview(context,client);PollsHud.preview(context,client);BossBarsHud.render(context,client,true);
+        axial$editingHud=true;FpsHud.preview(context,client);IslandXpPopup.preview(context,client);PollsHud.preview(context,client);BossBarsHud.render(context,client,true);
     }
     @Inject(method="extractRenderState",at=@At("RETURN"))
     private void axial$drawEditorBorders(GuiGraphicsExtractor context,int x,int y,float delta,CallbackInfo ci){
