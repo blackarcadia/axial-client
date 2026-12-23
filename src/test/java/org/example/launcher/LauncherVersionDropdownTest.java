@@ -69,6 +69,35 @@ class LauncherVersionDropdownTest {
             page.selectionAllowed(true);assertTrue(releases.isEnabled());
         });
     }
+    @Test void popupFitsEveryFullRowWithoutScrollbarsForEitherVersionFamily() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                var page=new LauncherVersionsPanel();
+                for (var version : new MinecraftVersion[]{MinecraftVersion.V26_2,MinecraftVersion.V1_21_11}) {
+                    page.versions(version,ignored -> {});
+                    var releases=(JComboBox<?>)named(page,"version-release");
+                    releases.setMaximumRowCount(1); // The release menu must still show every option.
+                    var popup=(BasicComboPopup)releases.getUI().getAccessibleChild(releases,0);
+                    var list=popup.getList();
+                    var measure=popup.getClass().getDeclaredMethod("getPopupHeightForRowCount",int.class);
+                    measure.setAccessible(true);
+                    int height=(int)measure.invoke(popup,1);
+                    var scroller=(JScrollPane)popup.getComponent(0);
+                    scroller.setPreferredSize(new Dimension(248,height));
+                    popup.setSize(popup.getPreferredSize());layout(popup);
+                    var last=list.getCellBounds(list.getModel().getSize()-1,list.getModel().getSize()-1);
+                    assertNotNull(last);
+                    assertTrue(scroller.getViewport().getExtentSize().height>=last.y+last.height,"Every version row must fit completely");
+                    assertEquals(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,scroller.getVerticalScrollBarPolicy());
+                    assertFalse(scroller.getVerticalScrollBar().isVisible());
+                    assertTrue(scroller.getHorizontalScrollBar()==null || !scroller.getHorizontalScrollBar().isVisible());
+                    assertEquals(0,scroller.getViewport().getViewPosition().y);
+                    Path directory=Path.of("build/reports/launcher");Files.createDirectories(directory);
+                    ImageIO.write(capture(popup),"png",directory.resolve("version-popup-"+version.id()+".png").toFile());
+                }
+            } catch (ReflectiveOperationException|java.io.IOException e) { throw new RuntimeException(e); }
+        });
+    }
     private static void layout(Container container) { container.doLayout();for(Component child:container.getComponents())if(child instanceof Container nested)layout(nested); }
     private static Component named(Container parent,String name) {
         for(Component child:parent.getComponents()) {

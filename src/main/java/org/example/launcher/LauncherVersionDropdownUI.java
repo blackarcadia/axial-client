@@ -123,8 +123,27 @@ final class LauncherVersionDropdownUI extends BasicComboBoxUI {
             setOpaque(true);setBackground(SURFACE);
             setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(83,64,109)),new EmptyBorder(4,0,4,0)));
             scroller.setBorder(null);scroller.setBackground(SURFACE);scroller.getViewport().setBackground(SURFACE);
+            scroller.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+            scroller.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
             list.setOpaque(false);list.setBackground(SURFACE);list.setForeground(INK);list.setFixedCellHeight(38);
             list.addListSelectionListener(e -> wake());
+        }
+        @Override protected int getPopupHeightForRowCount(int maximumRows) {
+            // BasicComboPopup measures renderer labels, which are shorter than our fixed rows.
+            // Size the viewport for every full row, independent of Swing's maximum-row limit.
+            Insets listInsets = list.getInsets();
+            int height = comboBox.getItemCount() * list.getFixedCellHeight() + listInsets.top + listInsets.bottom;
+            for (var border : new javax.swing.border.Border[]{scroller.getBorder(),scroller.getViewportBorder()}) {
+                if (border != null) {
+                    Insets insets = border.getBorderInsets(scroller);
+                    height += insets.top + insets.bottom;
+                }
+            }
+            return Math.max(1,height);
+        }
+        @Override protected void paintComponent(Graphics graphics) {
+            graphics.setColor(SURFACE);
+            graphics.fillRect(0,0,getWidth(),getHeight());
         }
         @Override protected JList<Object> createList() {
             return new JList<>(LauncherVersionDropdownUI.this.comboBox.getModel()) {

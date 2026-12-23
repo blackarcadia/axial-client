@@ -20,9 +20,17 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMenuLayoutMixin {
+    // Vanilla paints the newspaper/news overlay independently of the menu's widget lists.
+    // Use its own gate so it also stops receiving clicks and polling on the custom title screen.
+    @Inject(method = "realmsNotificationsEnabled", at = @At("HEAD"), cancellable = true)
+    private void axial$hideRealmsNotifications(CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(false);
+    }
+
     private static final int AXIAL_TITLE_BUTTON_X = 20;
     private static final int AXIAL_TITLE_BUTTON_Y = 152;
     private static final int AXIAL_TITLE_QUIT_Y = 20;
