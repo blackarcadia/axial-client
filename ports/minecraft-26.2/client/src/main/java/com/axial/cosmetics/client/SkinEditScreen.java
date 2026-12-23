@@ -19,12 +19,15 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     private MinecraftSkinService.Skin selected;
     private MinecraftSkinService.Variant variant;
     private PlayerSkin local;
+    private PlayerSkinWidget preview;
     private String skinName,pathValue="",usernameValue="",status="Upload a skin or enter a Java username.";
     private SkinManagerLayout layout;
     private EditBox path,name;
     private Button save,use,fetch;
     private boolean busy,loaded,uploadOnOpen,usernameOnOpen;
     private int generation;
+    private MenuAnimation animation;
+    private boolean reopen=true;
     private static net.minecraft.network.chat.Component uiText(String value){return UiTypography.text(value,1,false);}
     SkinEditScreen(AccountSkinScreen parent,SkinLibrary.Entry editing,MinecraftSkinService.Skin initial,MinecraftSkinService.Variant variant){
         super(uiText(editing==null?"New skin":"Edit skin"));this.parent=parent;this.editing=editing;selected=initial;
@@ -33,18 +36,18 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     SkinEditScreen startWithPng(){uploadOnOpen=true;return this;}
     SkinEditScreen startWithUsername(){usernameOnOpen=true;return this;}
     @Override protected void init(){
+        if(reopen){animation=new MenuAnimation();reopen=false;}
         layout=new SkinManagerLayout(width,height);rebuild();
         if(!loaded){
             loaded=true;
-            if(uploadOnOpen){uploadOnOpen=false;browse();}
-            else if(editing!=null)load(true);
-            else if(selected!=null)load(false);
+            if(!uploadOnOpen&&editing!=null)load(true);
+            else if(!uploadOnOpen&&selected!=null)load(false);
         }
         if(usernameOnOpen){usernameOnOpen=false;setInitialFocus(path);}
     }
     private void rebuild(){
         clearWidgets();var r=layout.preview;
-        var preview=new PlayerSkinWidget(r.width(),r.height(),minecraft.getEntityModels(),()->local==null?parent.current():local);
+        preview=new PlayerSkinWidget(r.width(),r.height(),minecraft.getEntityModels(),()->local==null?parent.current():local);
         preview.setPosition(r.x(),r.y());addRenderableWidget(preview);
         r=layout.name;name=new EditBox(font,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Skin name"));
         styleField(name);
@@ -68,7 +71,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         field.addFormatter((value,index)->uiText(value).getVisualOrderText());
     }
     private void fetchUsername(){
-        if(busy)return;
+        if(busy||animation.closing())return;uploadOnOpen=false;
         String input=usernameValue;busy=true;status="Fetching player skin...";rebuild();int job=generation;
         CompletableFuture.supplyAsync(()->{try{return new PlayerSkinLookup().lookup(input);}catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}})
             .whenComplete((result,error)->Minecraft.getInstance().execute(()->{
@@ -88,6 +91,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         var b=addRenderableWidget(new SkinMenuButton(r.x(),r.y(),r.width(),r.height(),label,action));b.active=enabled;return b;
     }
     private void browse(){
+        if(busy||animation.closing())return;uploadOnOpen=false;
         busy=true;status="Choose a PNG skin.";rebuild();int job=generation;
         CompletableFuture.supplyAsync(()->{try(var stack=org.lwjgl.system.MemoryStack.stackPush()){
             var filters=stack.mallocPointer(1);filters.put(0,stack.UTF8("*.png"));
@@ -135,14 +139,37 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
             minecraft.gui.setScreen(parent);
         }));
     }
-    @Override public void onClose(){if(!busy)minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){if(!busy)animation.close();}
     @Override public net.minecraft.client.gui.screens.TitleScreen renderedTitleScreen() { return parent.renderedTitleScreen(); }
     @Override public void extractBackground(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta) {
         parent.drawMenuBackdrop(context,mouseX,mouseY,delta);
     }
-    @Override public void removed(){generation++;texture.close();local=null;loaded=false;}
+    @Override public void tick(){
+        if(animation.finished()){minecraft.gui.setScreen(parent);return;}
+        if(uploadOnOpen&&!busy&&!animation.closing()&&animation.progress()>=.999f){uploadOnOpen=false;browse();}
+    }
+    @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click,boolean doubled){
+        if(animation.closing()||animation.progress()<.999f)return true;
+        return super.mouseClicked(click,doubled);
+    }
+    @Override public boolean keyPressed(net.minecraft.client.input.KeyEvent key){
+        return animation.closing()||super.keyPressed(key);
+    }
+    @Override public void removed(){reopen=true;generation++;texture.close();local=null;loaded=false;}
     @Override public void extractRenderState(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta){
+        float progress=animation.progress();
+        float previousOpacity=opacity(progress),scale=.97f+.03f*progress;
+        float cx=layout.panel.x()+layout.panel.width()/2f,cy=layout.panel.y()+layout.panel.height()/2f;
+        context.pose().pushMatrix();
+        try{
+            context.pose().translate(cx,cy+(1-progress)*6);context.pose().scale(scale,scale);context.pose().translate(-cx,-cy);
+            drawPanel(context,progress<.999f||animation.closing()?-1:mouseX,progress<.999f||animation.closing()?-1:mouseY,delta);
+        }finally{context.pose().popMatrix();opacity(previousOpacity);}
+    }
+    private void drawPanel(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta){
         var p=layout.panel;
+        if(preview!=null)preview.visible=!animation.closing()&&animation.progress()>=.999f;
+        name.setAlpha(animation.progress());path.setAlpha(animation.progress());
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
         MenuHeader.draw(context,font,p.x()+8,p.y()+2,p.width()-16,28,editing==null?"NEW SKIN":"EDIT SKIN");
         ModMenuUi.label(context,font,status,layout.path.x(),layout.apply.bottom()+8,MUTED,.7f,layout.path.width(),false);

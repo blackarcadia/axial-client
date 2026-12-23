@@ -30,6 +30,8 @@ final class AccountSkinScreen extends Screen implements TitleScreenBackdrop {
     private Choice menu;
     private boolean busy,confirmDelete,confirmReset;
     private int page,generation;
+    private MenuAnimation animation;
+    private boolean reopen=true;
     private String status="Your skin library";
     record Choice(String id,String name,MinecraftSkinService.Variant variant,SkinLibrary.Entry saved,SkinLibrary.Preset preset){}
     private static net.minecraft.text.Text uiText(String text){return UiTypography.text(text,1,false);}
@@ -37,6 +39,7 @@ final class AccountSkinScreen extends Screen implements TitleScreenBackdrop {
         super(uiText("Skins"));this.parent=parent;this.store=store;this.account=account;this.current=current;this.changed=changed;library=store.skins();
     }
     @Override protected void init(){
+        if(reopen){animation=new MenuAnimation();reopen=false;}
         layout=new SkinLibraryLayout(width,height);menu=null;
         try{snapshot=library.load();}catch(Exception ex){status="Could not read your skin library.";}
         rebuild();
@@ -139,7 +142,7 @@ final class AccountSkinScreen extends Screen implements TitleScreenBackdrop {
             }));
     }
     static String error(Throwable error){while(error.getCause()!=null)error=error.getCause();return error instanceof MinecraftSkinService.SkinError?error.getMessage():"Could not complete this skin action. Try again.";}
-    @Override public void close(){if(!busy){if(menu!=null){menu=null;rebuild();}else client.setScreen(parent);}}
+    @Override public void close(){if(!busy){if(menu!=null){menu=null;rebuild();}else animation.close();}}
     @Override public net.minecraft.client.gui.screen.TitleScreen renderedTitleScreen() { return parent.renderedTitleScreen(); }
     void drawMenuBackdrop(DrawContext context,int mouseX,int mouseY,float delta) {
         parent.renderBackground(context,mouseX,mouseY,delta);
@@ -147,23 +150,43 @@ final class AccountSkinScreen extends Screen implements TitleScreenBackdrop {
     @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {
         drawMenuBackdrop(context,mouseX,mouseY,delta);
     }
-    @Override public void removed(){generation++;textures.values().forEach(SkinPreviewTexture::close);textures.clear();appearances.clear();loading.clear();}
+    @Override public void tick(){
+        if(animation.finished()){client.setScreen(parent);return;}
+    }
+    @Override public boolean mouseClicked(net.minecraft.client.gui.Click click,boolean doubled){
+        if(animation.closing()||animation.progress()<.999f)return true;
+        return super.mouseClicked(click,doubled);
+    }
+    @Override public boolean keyPressed(net.minecraft.client.input.KeyInput key){
+        return animation.closing()||super.keyPressed(key);
+    }
+    @Override public void removed(){reopen=true;generation++;textures.values().forEach(SkinPreviewTexture::close);textures.clear();appearances.clear();loading.clear();}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
+        float progress=animation.progress();
+        float previousOpacity=opacity(progress),scale=.97f+.03f*progress;
+        float cx=layout.panel.x()+layout.panel.width()/2f,cy=layout.panel.y()+layout.panel.height()/2f;
+        context.getMatrices().pushMatrix();
+        try{
+            context.getMatrices().translate(cx,cy+(1-progress)*6);context.getMatrices().scale(scale,scale);context.getMatrices().translate(-cx,-cy);
+            drawPanel(context,progress<.999f||animation.closing()?-1:mouseX,progress<.999f||animation.closing()?-1:mouseY,delta);
+        }finally{context.getMatrices().popMatrix();opacity(previousOpacity);}
+    }
+    private void drawPanel(DrawContext context,int mouseX,int mouseY,float delta){
         var p=layout.panel;
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
         MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,p.width()-16,28,"SKINS");
         var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);
         for(int i=0;i<visible.size();i++){
             var choice=visible.get(i);var r=layout.card(i);boolean used=choice.id().equals(snapshot.active().get(account.uuid()));
-            context.fill(r.x(),r.y(),r.right(),r.bottom(),0xFF292B2C);
-            if(used)context.drawStrokedRectangle(r.x(),r.y(),r.width(),r.height(),0xFF68BA43);
+            context.fill(r.x(),r.y(),r.right(),r.bottom(),tint(0xFF292B2C));
+            if(used)context.drawStrokedRectangle(r.x(),r.y(),r.width(),r.height(),tint(0xFF68BA43));
             ModMenuUi.label(context,textRenderer,choice.name(),r.x()+5,r.bottom()-39,INK,.8f,r.width()-10,false);
             ModMenuUi.label(context,textRenderer,choice.id().equals("current")?account.name():choice.variant()==MinecraftSkinService.Variant.SLIM?"Slim":"Classic",r.x()+5,r.bottom()-30,MUTED,.65f,r.width()-10,false);
         }
         SkinLibraryLayout.Rect popup=menu==null?null:layout.popup(layout.card(visible.indexOf(menu)),menu.id().equals("current")?3:menu.saved()==null?2:4);
         for(var entry:previews.entrySet()){
             var choice=entry.getValue().choice();var r=entry.getValue().bounds();
-            entry.getKey().visible=(choice.id().equals("current")||appearances.containsKey(choice.id()))&&(popup==null||r.right()<=popup.x()||r.x()>=popup.right()||r.bottom()<=popup.y()||r.y()>=popup.bottom());
+            entry.getKey().visible=!animation.closing()&&animation.progress()>=.999f&&(choice.id().equals("current")||appearances.containsKey(choice.id()))&&(popup==null||r.right()<=popup.x()||r.x()>=popup.right()||r.bottom()<=popup.y()||r.y()>=popup.bottom());
         }
         if(popup!=null)ModMenuUi.frame(context,new ModMenuLayout.Rect(popup.x(),popup.y(),popup.width(),popup.height()),LINE,FIELD);
         ModMenuUi.label(context,textRenderer,status+"  "+(page+1)+"/"+pages,layout.status.x(),layout.status.y(),MUTED,.7f,layout.status.width(),false);
