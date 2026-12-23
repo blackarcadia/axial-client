@@ -12,14 +12,14 @@ import java.util.concurrent.CompletableFuture;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
 /** Separate PNG upload and username import, with a preview before Save or Save & Use. */
-final class SkinEditScreen extends Screen {
+final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     private final AccountSkinScreen parent;
     private final SkinLibrary.Entry editing;
     private final SkinPreviewTexture texture=new SkinPreviewTexture();
     private MinecraftSkinService.Skin selected;
     private MinecraftSkinService.Variant variant;
     private PlayerSkin local;
-    private String skinName,pathValue="",usernameValue="",status="Upload a PNG or import a Java player skin.";
+    private String skinName,pathValue="",usernameValue="",status="Upload a skin or enter a Java username.";
     private SkinManagerLayout layout;
     private EditBox path,name;
     private Button save,use,fetch;
@@ -49,7 +49,7 @@ final class SkinEditScreen extends Screen {
         r=layout.name;name=new EditBox(font,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Skin name"));
         styleField(name);
         name.setMaxLength(64);name.setValue(skinName);name.setHint(uiText("Skin name"));name.setEditable(!busy);name.setResponder(value->{skinName=value;updateButtons();});addRenderableWidget(name);
-        button("Upload PNG",layout.source,this::browse,!busy);
+        button("Upload Skin",layout.source,this::browse,!busy);
         r=layout.path;path=new EditBox(font,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Java username"));
         styleField(path);path.setMaxLength(16);path.setValue(usernameValue);path.setHint(uiText("Java username"));path.setEditable(!busy);
         // Typing a name must not discard the PNG or skin currently being previewed.
@@ -136,6 +136,10 @@ final class SkinEditScreen extends Screen {
         }));
     }
     @Override public void onClose(){if(!busy)minecraft.setScreen(parent);}
+    @Override public net.minecraft.client.gui.screens.TitleScreen renderedTitleScreen() { return parent.renderedTitleScreen(); }
+    @Override public void extractBackground(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta) {
+        parent.drawMenuBackdrop(context,mouseX,mouseY,delta);
+    }
     @Override public void removed(){generation++;texture.close();local=null;loaded=false;}
     @Override public void extractRenderState(GuiGraphicsExtractor context,int mouseX,int mouseY,float delta){
         var p=layout.panel;

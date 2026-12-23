@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
-public final class AccountsScreen extends Screen {
+public final class AccountsScreen extends Screen implements TitleScreenBackdrop {
     private static final int AMBER = 0xFFFFC15C;
 
     private final Screen parent;

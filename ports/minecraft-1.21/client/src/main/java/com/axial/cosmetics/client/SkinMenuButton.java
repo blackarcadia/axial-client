@@ -11,7 +11,7 @@ public final class SkinMenuButton extends AnimatedMenuButton {
     SkinMenuButton(int x,int y,int width,int height,String label,Runnable action){
         super(x,y,width,height,UiTypography.text(label,1,false),ignored->action.run(),DEFAULT_NARRATION_SUPPLIER);
         tone=switch(label){
-            case "+ New skin","Upload PNG","Import from username","Save current","Use","Save","Save & Use","Fetch skin" -> Tone.PRIMARY;
+            case "+ New skin","Upload Skin","Import from username","Save current","Use","Save","Save & Use","Fetch skin" -> Tone.PRIMARY;
             case "Delete","Confirm delete","Reset to default","Confirm reset" -> Tone.DANGER;
             case "In use" -> Tone.SELECTED;
             case "..." -> Tone.MORE;

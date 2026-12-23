@@ -1,7 +1,7 @@
 package com.axial.cosmetics.mixin;
 
 import com.axial.cosmetics.AxialCosmetics;
-import com.axial.cosmetics.client.AccountsScreen;
+import com.axial.cosmetics.client.TitleScreenBackdrop;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,7 +41,7 @@ public abstract class TitleScreenButtonSkinMixin {
     private void axial_cosmetics$renderTitleButton(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         TitleScreen titleScreen = client.gui.screen() instanceof TitleScreen title ? title
-                : client.gui.screen() instanceof AccountsScreen accounts ? accounts.renderedTitleScreen() : null;
+                : client.gui.screen() instanceof TitleScreenBackdrop backdrop ? backdrop.renderedTitleScreen() : null;
         if (titleScreen == null) return;
 
         Object self = this;

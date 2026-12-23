@@ -12,14 +12,14 @@ import java.util.concurrent.CompletableFuture;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
 /** Separate PNG upload and username import, with a preview before Save or Save & Use. */
-final class SkinEditScreen extends Screen {
+final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     private final AccountSkinScreen parent;
     private final SkinLibrary.Entry editing;
     private final SkinPreviewTexture texture=new SkinPreviewTexture();
     private MinecraftSkinService.Skin selected;
     private MinecraftSkinService.Variant variant;
     private SkinTextures local;
-    private String skinName,pathValue="",usernameValue="",status="Upload a PNG or import a Java player skin.";
+    private String skinName,pathValue="",usernameValue="",status="Upload a skin or enter a Java username.";
     private SkinManagerLayout layout;
     private TextFieldWidget path,name;
     private ButtonWidget save,use,fetch;
@@ -49,7 +49,7 @@ final class SkinEditScreen extends Screen {
         r=layout.name;name=new TextFieldWidget(textRenderer,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Skin name"));
         styleField(name);
         name.setMaxLength(64);name.setText(skinName);name.setPlaceholder(uiText("Skin name"));name.setEditable(!busy);name.setChangedListener(value->{skinName=value;updateButtons();});addDrawableChild(name);
-        button("Upload PNG",layout.source,this::browse,!busy);
+        button("Upload Skin",layout.source,this::browse,!busy);
         r=layout.path;path=new TextFieldWidget(textRenderer,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Java username"));
         styleField(path);path.setMaxLength(16);path.setText(usernameValue);path.setPlaceholder(uiText("Java username"));path.setEditable(!busy);
         // Typing a name must not discard the PNG or skin currently being previewed.
@@ -136,11 +136,12 @@ final class SkinEditScreen extends Screen {
         }));
     }
     @Override public void close(){if(!busy)client.setScreen(parent);}
+    @Override public net.minecraft.client.gui.screen.TitleScreen renderedTitleScreen() { return parent.renderedTitleScreen(); }
     @Override public void removed(){generation++;texture.close();local=null;loaded=false;}
     // Minecraft 1.21 calls this again from super.render; draw it once before our controls instead.
     @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
-        super.renderBackground(context,mouseX,mouseY,delta);
+        parent.drawMenuBackdrop(context,mouseX,mouseY,delta);
         var p=layout.panel;
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
         MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,p.width()-16,28,editing==null?"NEW SKIN":"EDIT SKIN");

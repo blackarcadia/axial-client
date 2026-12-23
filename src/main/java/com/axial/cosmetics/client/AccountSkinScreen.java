@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
 /** Launcher-style skin library: persistent cards, current skin, defaults and explicit Use actions. */
-final class AccountSkinScreen extends Screen {
+final class AccountSkinScreen extends Screen implements TitleScreenBackdrop {
     private final AccountsScreen parent;
     final AccountStore store;
     final AccountStore.Entry account;
@@ -51,7 +51,7 @@ final class AccountSkinScreen extends Screen {
         clearChildren();previews.clear();
         var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);page=Math.min(page,pages-1);
         visible=all.stream().skip((long)page*layout.pageSize).limit(layout.pageSize).toList();
-        button("Upload PNG",layout.upload,()->{menu=null;client.setScreen(new SkinEditScreen(this,null,null,null).startWithPng());},!busy&&menu==null);
+        button("Upload Skin",layout.upload,()->{menu=null;client.setScreen(new SkinEditScreen(this,null,null,null).startWithPng());},!busy&&menu==null);
         button("Username",layout.username,()->{menu=null;client.setScreen(new SkinEditScreen(this,null,null,null).startWithUsername());},!busy&&menu==null);
         button("Back",layout.back,this::close,!busy);
         button("<",layout.previous,()->{page--;menu=null;rebuild();},!busy&&page>0);
@@ -140,6 +140,13 @@ final class AccountSkinScreen extends Screen {
     }
     static String error(Throwable error){while(error.getCause()!=null)error=error.getCause();return error instanceof MinecraftSkinService.SkinError?error.getMessage():"Could not complete this skin action. Try again.";}
     @Override public void close(){if(!busy){if(menu!=null){menu=null;rebuild();}else client.setScreen(parent);}}
+    @Override public net.minecraft.client.gui.screen.TitleScreen renderedTitleScreen() { return parent.renderedTitleScreen(); }
+    void drawMenuBackdrop(DrawContext context,int mouseX,int mouseY,float delta) {
+        parent.renderBackground(context,mouseX,mouseY,delta);
+    }
+    @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {
+        drawMenuBackdrop(context,mouseX,mouseY,delta);
+    }
     @Override public void removed(){generation++;textures.values().forEach(SkinPreviewTexture::close);textures.clear();appearances.clear();loading.clear();}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
         var p=layout.panel;
