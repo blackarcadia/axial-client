@@ -14,11 +14,10 @@ on:
           - macos-26
           - macos-15
 
-# Finish the active release, including its uploads, before starting the newest waiting push.
-# New pushes may replace older pending runs, but must not interrupt an active build.
+# Keep only the newest release attempt so an old runner shortage cannot block new pushes.
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
