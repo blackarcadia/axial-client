@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import static com.axial.cosmetics.client.ModMenuUi.*;
 
-/** Minecraft-style New/Edit Skin form: name, model, PNG, Save and Save & Use. */
+/** Separate PNG upload and username import, with a preview before Save or Save & Use. */
 final class SkinEditScreen extends Screen {
     private final AccountSkinScreen parent;
     private final SkinLibrary.Entry editing;
@@ -19,20 +19,28 @@ final class SkinEditScreen extends Screen {
     private MinecraftSkinService.Skin selected;
     private MinecraftSkinService.Variant variant;
     private SkinTextures local;
-    private String skinName,pathValue="",usernameValue="",status="Name your skin and choose a PNG.";
+    private String skinName,pathValue="",usernameValue="",status="Upload a PNG or import a Java player skin.";
     private SkinManagerLayout layout;
     private TextFieldWidget path,name;
-    private ButtonWidget save,use;
-    private boolean busy,loaded,fromUsername;
+    private ButtonWidget save,use,fetch;
+    private boolean busy,loaded,uploadOnOpen,usernameOnOpen;
     private int generation;
     private static net.minecraft.text.Text uiText(String value){return UiTypography.text(value,1,false);}
     SkinEditScreen(AccountSkinScreen parent,SkinLibrary.Entry editing,MinecraftSkinService.Skin initial,MinecraftSkinService.Variant variant){
         super(uiText(editing==null?"New skin":"Edit skin"));this.parent=parent;this.editing=editing;selected=initial;
         skinName=editing==null?(initial==null?"":"Current skin"):editing.name();this.variant=editing==null?(variant==null?MinecraftSkinService.Variant.CLASSIC:variant):editing.variant();
     }
+    SkinEditScreen startWithPng(){uploadOnOpen=true;return this;}
+    SkinEditScreen startWithUsername(){usernameOnOpen=true;return this;}
     @Override protected void init(){
         layout=new SkinManagerLayout(width,height);rebuild();
-        if(!loaded){loaded=true;if(editing!=null)load(true);else if(selected!=null)load(false);}
+        if(!loaded){
+            loaded=true;
+            if(uploadOnOpen){uploadOnOpen=false;browse();}
+            else if(editing!=null)load(true);
+            else if(selected!=null)load(false);
+        }
+        if(usernameOnOpen){usernameOnOpen=false;setInitialFocus(path);}
     }
     private void rebuild(){
         clearChildren();var r=layout.preview;
@@ -41,13 +49,12 @@ final class SkinEditScreen extends Screen {
         r=layout.name;name=new TextFieldWidget(textRenderer,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Skin name"));
         styleField(name);
         name.setMaxLength(64);name.setText(skinName);name.setPlaceholder(uiText("Skin name"));name.setEditable(!busy);name.setChangedListener(value->{skinName=value;updateButtons();});addDrawableChild(name);
-        button(fromUsername?"Source: Username":"Source: PNG file",layout.source,()->{
-            fromUsername=!fromUsername;selected=null;local=null;status=fromUsername?"Enter a Java username, then Fetch skin.":"Choose a PNG skin.";rebuild();
-        },!busy);
-        r=layout.path;path=new TextFieldWidget(textRenderer,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText(fromUsername?"Java username":"Skin PNG"));
-        styleField(path);path.setMaxLength(fromUsername?16:4096);path.setText(fromUsername?usernameValue:pathValue);path.setPlaceholder(uiText(fromUsername?"Java username":selected==null?"Skin PNG path":"Saved skin PNG"));path.setEditable(!busy);
-        path.setChangedListener(value->{if(fromUsername)usernameValue=value;else pathValue=value;selected=null;updateButtons();});addDrawableChild(path);
-        button(fromUsername?"Fetch skin":"Browse PNG...",layout.browse,()->{if(fromUsername)fetchUsername();else browse();},!busy);
+        button("Upload PNG",layout.source,this::browse,!busy);
+        r=layout.path;path=new TextFieldWidget(textRenderer,r.x()+4,r.y()+(r.height()-9)/2,r.width()-8,10,uiText("Java username"));
+        styleField(path);path.setMaxLength(16);path.setText(usernameValue);path.setPlaceholder(uiText("Java username"));path.setEditable(!busy);
+        // Typing a name must not discard the PNG or skin currently being previewed.
+        path.setChangedListener(value->{usernameValue=value;updateButtons();});addDrawableChild(path);
+        fetch=button("Import from username",layout.browse,this::fetchUsername,false);
         button(variant==MinecraftSkinService.Variant.SLIM?"Model: Slim":"Model: Classic (wide)",layout.variant,()->{
             if(selected!=null&&selected.height()==32){status="Legacy skins use Classic.";return;}
             variant=variant==MinecraftSkinService.Variant.SLIM?MinecraftSkinService.Variant.CLASSIC:MinecraftSkinService.Variant.SLIM;
@@ -66,15 +73,16 @@ final class SkinEditScreen extends Screen {
         CompletableFuture.supplyAsync(()->{try{return new PlayerSkinLookup().lookup(input);}catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}})
             .whenComplete((result,error)->MinecraftClient.getInstance().execute(()->{
                 if(job!=generation||client.currentScreen!=this)return;busy=false;
-                if(error!=null){selected=null;status=AccountSkinScreen.error(error);rebuild();return;}
+                if(error!=null){status=AccountSkinScreen.error(error);rebuild();return;}
                 selected=result.skin().skin();variant=result.skin().variant();
                 if(skinName.isBlank())skinName=result.name();
                 load(false);
             }));
     }
     private void updateButtons(){
-        boolean valid=!busy&&!skinName.isBlank()&&(selected!=null||!(fromUsername?usernameValue:pathValue).isBlank());
+        boolean valid=!busy&&!skinName.isBlank()&&selected!=null;
         if(save!=null)save.active=valid;if(use!=null)use.active=valid;
+        if(fetch!=null)fetch.active=!busy&&usernameValue.strip().matches("[A-Za-z0-9_]{1,16}");
     }
     private ButtonWidget button(String label,SkinManagerLayout.Rect r,Runnable action,boolean enabled){
         var b=addDrawableChild(new SkinMenuButton(r.x(),r.y(),r.width(),r.height(),label,action));b.active=enabled;return b;
@@ -86,9 +94,9 @@ final class SkinEditScreen extends Screen {
             return org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_openFileDialog("Choose Minecraft skin",pathValue.isBlank()?null:pathValue,filters,"PNG skin",false);
         }}).whenComplete((file,error)->MinecraftClient.getInstance().execute(()->{
             if(job!=generation||client.currentScreen!=this)return;busy=false;
-            if(error!=null){status="Paste a PNG path if the file picker is unavailable.";rebuild();return;}
+            if(error!=null){status="Could not open the PNG picker. Try again.";rebuild();return;}
             if(file==null){status="No file selected.";rebuild();return;}
-            pathValue=file;selected=null;
+            pathValue=file;selected=null;local=null;
             if(skinName.isBlank()){String filename=Path.of(file).getFileName().toString();skinName=filename.replaceFirst("(?i)\\.png$","");if(skinName.length()>64)skinName=skinName.substring(0,64);}
             load(false);
         }));
@@ -108,7 +116,7 @@ final class SkinEditScreen extends Screen {
     }
     private void save(boolean apply){
         if(busy)return;
-        if(selected==null){if(fromUsername)fetchUsername();else load(false);return;}
+        if(selected==null)return;
         var skin=selected;var model=variant;String label=skinName;
         busy=true;status=apply?"Saving and applying skin...":"Saving skin...";rebuild();int job=generation;
         CompletableFuture.supplyAsync(()->{try{
@@ -129,8 +137,11 @@ final class SkinEditScreen extends Screen {
     }
     @Override public void close(){if(!busy)client.setScreen(parent);}
     @Override public void removed(){generation++;texture.close();local=null;loaded=false;}
+    // Minecraft 1.21 calls this again from super.render; draw it once before our controls instead.
+    @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
-        MenuBackgroundRenderer.draw(context,this);var p=layout.panel;
+        super.renderBackground(context,mouseX,mouseY,delta);
+        var p=layout.panel;
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
         MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,p.width()-16,28,editing==null?"NEW SKIN":"EDIT SKIN");
         ModMenuUi.label(context,textRenderer,status,layout.path.x(),layout.apply.bottom()+8,MUTED,.7f,layout.path.width(),false);

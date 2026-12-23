@@ -2,13 +2,15 @@ package com.axial.cosmetics.client;
 
 final class SkinLibraryLayout {
     record Rect(int x,int y,int width,int height){int right(){return x+width;}int bottom(){return y+height;}}
-    final Rect panel,grid,add,back,previous,next,status;
+    final Rect panel,grid,upload,username,back,previous,next,status;
     final int columns,rows,pageSize;
     SkinLibraryLayout(int width,int height){
         int w=Math.min(800,width-16),h=Math.min(480,height-12),x=(width-w)/2,y=(height-h)/2;
         panel=new Rect(x,y,w,h);int bh=h<200?16:20;
-        add=new Rect(x+w-Math.min(100,w/3)-10,y+6,Math.min(100,w/3),bh);
-        grid=new Rect(x+8,y+34,w-16,h-66);
+        int actionWidth=(w-22)/2;
+        upload=new Rect(x+8,y+32,actionWidth,bh);
+        username=new Rect(upload.right()+6,upload.y(),w-16-actionWidth-6,bh);
+        grid=new Rect(x+8,y+58,w-16,h-90);
         columns=Math.max(1,Math.min(5,grid.width()/128));rows=Math.max(1,Math.min(2,grid.height()/150));pageSize=columns*rows;
         back=new Rect(x+8,y+h-24,Math.min(70,w/4),18);
         previous=new Rect(x+w-52,y+h-24,20,18);next=new Rect(x+w-28,y+h-24,20,18);

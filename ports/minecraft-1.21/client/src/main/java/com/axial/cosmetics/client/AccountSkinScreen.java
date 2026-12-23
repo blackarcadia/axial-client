@@ -51,7 +51,8 @@ final class AccountSkinScreen extends Screen {
         clearChildren();previews.clear();
         var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);page=Math.min(page,pages-1);
         visible=all.stream().skip((long)page*layout.pageSize).limit(layout.pageSize).toList();
-        button("+ New skin",layout.add,()->edit(null,null,null),!busy&&menu==null);
+        button("Upload PNG",layout.upload,()->{menu=null;client.setScreen(new SkinEditScreen(this,null,null,null).startWithPng());},!busy&&menu==null);
+        button("Username",layout.username,()->{menu=null;client.setScreen(new SkinEditScreen(this,null,null,null).startWithUsername());},!busy&&menu==null);
         button("Back",layout.back,this::close,!busy);
         button("<",layout.previous,()->{page--;menu=null;rebuild();},!busy&&page>0);
         button(">",layout.next,()->{page++;menu=null;rebuild();},!busy&&page+1<pages);
@@ -140,10 +141,13 @@ final class AccountSkinScreen extends Screen {
     static String error(Throwable error){while(error.getCause()!=null)error=error.getCause();return error instanceof MinecraftSkinService.SkinError?error.getMessage():"Could not complete this skin action. Try again.";}
     @Override public void close(){if(!busy){if(menu!=null){menu=null;rebuild();}else client.setScreen(parent);}}
     @Override public void removed(){generation++;textures.values().forEach(SkinPreviewTexture::close);textures.clear();appearances.clear();loading.clear();}
+    // Minecraft 1.21 calls this again from super.render; draw it once before our controls instead.
+    @Override public void renderBackground(DrawContext context,int mouseX,int mouseY,float delta) {}
     @Override public void render(DrawContext context,int mouseX,int mouseY,float delta){
-        MenuBackgroundRenderer.draw(context,this);var p=layout.panel;
+        super.renderBackground(context,mouseX,mouseY,delta);
+        var p=layout.panel;
         ModMenuUi.frame(context,new ModMenuLayout.Rect(p.x(),p.y(),p.width(),p.height()),PANEL_BORDER,PANEL);
-        MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,layout.add.x()-p.x()-18,28,"SKINS");
+        MenuHeader.draw(context,textRenderer,p.x()+8,p.y()+2,p.width()-16,28,"SKINS");
         var all=choices();int pages=Math.max(1,(all.size()+layout.pageSize-1)/layout.pageSize);
         for(int i=0;i<visible.size();i++){
             var choice=visible.get(i);var r=layout.card(i);boolean used=choice.id().equals(snapshot.active().get(account.uuid()));
