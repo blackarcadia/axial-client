@@ -14,10 +14,11 @@ on:
           - macos-26
           - macos-15
 
-# Superseded releases must not keep scarce macOS runners occupied or publish late.
+# Finish the active release, including its uploads, before starting the newest waiting push.
+# New pushes may replace older pending runs, but must not interrupt an active build.
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
