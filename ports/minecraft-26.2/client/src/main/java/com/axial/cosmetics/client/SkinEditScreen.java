@@ -24,7 +24,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     private SkinManagerLayout layout;
     private EditBox path,name;
     private Button save,use,fetch;
-    private boolean busy,loaded,uploadOnOpen,usernameOnOpen;
+    private boolean busy,loaded;
     private int generation;
     private MenuAnimation animation;
     private boolean reopen=true;
@@ -33,17 +33,14 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         super(uiText(editing==null?"New skin":"Edit skin"));this.parent=parent;this.editing=editing;selected=initial;
         skinName=editing==null?(initial==null?"":"Current skin"):editing.name();this.variant=editing==null?(variant==null?MinecraftSkinService.Variant.CLASSIC:variant):editing.variant();
     }
-    SkinEditScreen startWithPng(){uploadOnOpen=true;return this;}
-    SkinEditScreen startWithUsername(){usernameOnOpen=true;return this;}
     @Override protected void init(){
         if(reopen){animation=new MenuAnimation();reopen=false;}
         layout=new SkinManagerLayout(width,height);rebuild();
         if(!loaded){
             loaded=true;
-            if(!uploadOnOpen&&editing!=null)load(true);
-            else if(!uploadOnOpen&&selected!=null)load(false);
+            if(editing!=null)load(true);
+            else if(selected!=null)load(false);
         }
-        if(usernameOnOpen){usernameOnOpen=false;setInitialFocus(path);}
     }
     private void rebuild(){
         clearWidgets();var r=layout.preview;
@@ -71,7 +68,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         field.addFormatter((value,index)->uiText(value).getVisualOrderText());
     }
     private void fetchUsername(){
-        if(busy||animation.closing())return;uploadOnOpen=false;
+        if(busy||animation.closing())return;
         String input=usernameValue;busy=true;status="Fetching player skin...";rebuild();int job=generation;
         CompletableFuture.supplyAsync(()->{try{return new PlayerSkinLookup().lookup(input);}catch(Exception ex){throw new java.util.concurrent.CompletionException(ex);}})
             .whenComplete((result,error)->Minecraft.getInstance().execute(()->{
@@ -91,7 +88,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         var b=addRenderableWidget(new SkinMenuButton(r.x(),r.y(),r.width(),r.height(),label,action));b.active=enabled;return b;
     }
     private void browse(){
-        if(busy||animation.closing())return;uploadOnOpen=false;
+        if(busy||animation.closing())return;
         busy=true;status="Choose a PNG skin.";rebuild();int job=generation;
         CompletableFuture.supplyAsync(()->{try(var stack=org.lwjgl.system.MemoryStack.stackPush()){
             var filters=stack.mallocPointer(1);filters.put(0,stack.UTF8("*.png"));
@@ -146,7 +143,6 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
     }
     @Override public void tick(){
         if(animation.finished()){minecraft.gui.setScreen(parent);return;}
-        if(uploadOnOpen&&!busy&&!animation.closing()&&animation.progress()>=.999f){uploadOnOpen=false;browse();}
     }
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click,boolean doubled){
         if(animation.closing()||animation.progress()<.999f)return true;
