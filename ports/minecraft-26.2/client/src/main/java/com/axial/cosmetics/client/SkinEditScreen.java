@@ -54,7 +54,7 @@ final class SkinEditScreen extends Screen implements TitleScreenBackdrop {
         styleField(path);path.setMaxLength(16);path.setValue(usernameValue);path.setHint(uiText("Java username"));path.setEditable(!busy);
         // Typing a name must not discard the PNG or skin currently being previewed.
         path.setResponder(value->{usernameValue=value;updateButtons();});addRenderableWidget(path);
-        fetch=button("Import from username",layout.browse,this::fetchUsername,false);
+        fetch=button("Fetch from username",layout.browse,this::fetchUsername,false);
         button(variant==MinecraftSkinService.Variant.SLIM?"Model: Slim":"Model: Classic (wide)",layout.variant,()->{
             if(selected!=null&&selected.height()==32){status="Legacy skins use Classic.";return;}
             variant=variant==MinecraftSkinService.Variant.SLIM?MinecraftSkinService.Variant.CLASSIC:MinecraftSkinService.Variant.SLIM;
