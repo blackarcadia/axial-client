@@ -45,3 +45,6 @@ bin/
 ### Mac OS ###
 .DS_Store
 **/.DS_Store
+
+# Local Java crash diagnostics
+*.hprof

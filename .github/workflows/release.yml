@@ -5,19 +5,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      macos_runner:
-        description: Apple Silicon runner pool for the macOS package
-        type: choice
-        default: macos-26
-        options:
-          - macos-26
-          - macos-15
-
-# Keep only the newest release attempt so an old runner shortage cannot block new pushes.
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -33,18 +20,11 @@ jobs:
   # ==========================================================
 
   build-macos:
-    # macos-15 has repeatedly failed before checkout because no runner was acquired.
-    # Keep Apple Silicon packaging while using the current macOS image pool.
-    runs-on: ${{ inputs.macos_runner || 'macos-26' }}
+    runs-on: macos-15
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Verify Apple Silicon build architecture
-        shell: bash
-        run: |
-          test "$(uname -m)" = "arm64"
 
       - name: Set up JDK 25 for Minecraft 26.1
         uses: actions/setup-java@v4
@@ -186,20 +166,6 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent \
             AxialLauncher.app \
             AxialLauncher.app.zip
-
-      - name: Upload failed build diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-diagnostics-macos
-          if-no-files-found: ignore
-          path: |
-            build/reports/
-            build/test-results/
-            server-plugin/build/reports/
-            server-plugin/build/test-results/
-            ports/*/client/build/reports/
-            ports/*/client/build/test-results/
 
       - name: Upload Minecraft 1.21 update bundle
         uses: actions/upload-artifact@v4
@@ -403,20 +369,6 @@ jobs:
             -Path build/jpackage/AxialLauncher-windows-portable/* `
             -DestinationPath build/jpackage/AxialLauncher-windows.zip `
             -Force
-
-      - name: Upload failed build diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-diagnostics-windows
-          if-no-files-found: ignore
-          path: |
-            build/reports/
-            build/test-results/
-            server-plugin/build/reports/
-            server-plugin/build/test-results/
-            ports/*/client/build/reports/
-            ports/*/client/build/test-results/
 
       - name: Upload lightweight Windows update
         uses: actions/upload-artifact@v4
