@@ -114,7 +114,7 @@ final class ModMenuCatalog {
                 () -> LitematicaMenu.open(MinecraftClient.getInstance().currentScreen)));
         if(DeveloperAccess.allowed()) {
         entries.add(new ModMenuEntry("NPC Emotes", "Assign emotes to NPC actors and record them in replays",ModMenuEntry.Category.WORLD,
-                "replay",null,null,()->{var client=MinecraftClient.getInstance();client.setScreen(new NpcEmoteDirectorScreen(client.currentScreen));}));
+                "emotes",null,null,()->{var client=MinecraftClient.getInstance();client.setScreen(new NpcEmoteDirectorScreen(client.currentScreen));}));
         entries.add(new ModMenuEntry("Replay Mod", ReplayRecordingConfig.description(), ModMenuEntry.Category.WORLD,
                 "replay_mod", ReplayRecordingConfig::enabled, ReplayRecordingConfig::toggle, () -> ReplayMenu.open(MinecraftClient.getInstance().currentScreen)));
         }

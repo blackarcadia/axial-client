@@ -26,7 +26,7 @@ final class ModMenuUi {
     }
     static Component text(String value) { return UiTypography.text(value,1,false); }
     static void icon(GuiGraphicsExtractor context, String name, int x, int y, int w, int h, int color) {
-        if(name.equals("block_outliner")||name.equals("hit_vignette")) {
+        if(name.equals("block_outliner")||name.equals("hit_vignette")||name.equals("emotes")) {
             // Fit the supplied artwork without stretching its 1312:1199 aspect ratio.
             int imageWidth=Math.min(w,Math.max(1,h*1312/1199));
             int imageHeight=Math.max(1,imageWidth*1199/1312);

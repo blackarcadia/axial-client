@@ -8,7 +8,7 @@ enum WardrobeCategory {
     OUTFITS("Bodywear", "shirt", "Search bodywear..."),
     NAMETAGS("Nametags", "account", "Search nametags..."),
     PETS("Pets", "account", "Search pets..."),
-    EMOTES("Emotes", "replay", "Search emotes..."),
+    EMOTES("Emotes", "emotes", "Search emotes..."),
     WINGS("Wings", "backpack", "Search wings...");
 
     final String label, icon, search;
