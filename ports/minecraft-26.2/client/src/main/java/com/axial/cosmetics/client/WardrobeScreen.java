@@ -378,8 +378,10 @@ public final class WardrobeScreen extends Screen {
             for(var value:WardrobeCategory.values())if(value.label.equalsIgnoreCase(title))item=value;
             int textX=r.x()+7;
             if(item!=null&&r.width()>74) {
-                icon(c,item.icon,r.x()+8,r.y()+(r.height()-12)/2,12,12,selected?BRAND:MUTED);
-                textX=r.x()+26;
+                int iconWidth=item==WardrobeCategory.ALL?12:24;
+                int iconHeight=Math.min(item==WardrobeCategory.ALL?12:20,Math.max(1,r.height()-4));
+                icon(c,item.icon,r.x()+4+(24-iconWidth)/2,r.y()+(r.height()-iconHeight)/2,iconWidth,iconHeight,selected?BRAND:MUTED);
+                textX=r.x()+34;
             }
             label(c,font,title,textX,r.y()+(r.height()-9)/2,active?INK:MUTED,.8f,r.right()-textX-6,false);
         }
