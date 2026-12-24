@@ -27,6 +27,7 @@ public final class CosmeticFeatureSet {
         result.add(com.axial.cosmetics.client.CowboyHatFeatureRenderer.redSnorkle(playerRenderer));
         result.add(com.axial.cosmetics.client.CowboyHatFeatureRenderer.blueSnorkle(playerRenderer));
         result.add(com.axial.cosmetics.client.CowboyHatFeatureRenderer.santaHat(playerRenderer));
+        result.add(com.axial.cosmetics.client.CowboyHatFeatureRenderer.blackHalo(playerRenderer));
         result.add(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.santaBoots(playerRenderer));
         result.add(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.flippers(playerRenderer));
         result.add(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.winterBoots(playerRenderer));

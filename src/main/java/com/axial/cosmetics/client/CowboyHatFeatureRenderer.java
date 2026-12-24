@@ -21,6 +21,7 @@ public final class CowboyHatFeatureRenderer extends FeatureRenderer<PlayerEntity
     public static CowboyHatFeatureRenderer redSnorkle(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.RED_SNORKLE);}
     public static CowboyHatFeatureRenderer glasses3d(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.GLASSES_3D);}
     public static CowboyHatFeatureRenderer santaHat(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.SANTA_HAT);}
+    public static CowboyHatFeatureRenderer blackHalo(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context){return new CowboyHatFeatureRenderer(context,WardrobeAccessory.BLACK_HALO);}
     private CowboyHatFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState,PlayerEntityModel> context,WardrobeAccessory accessory){
         super(context);this.accessory=accessory;
         texture=Identifier.of("axial_cosmetics","textures/entity/accessories/"+accessory.id+".png");
@@ -36,15 +37,18 @@ public final class CowboyHatFeatureRenderer extends FeatureRenderer<PlayerEntity
             var player=world.getEntityById(state.id);
             if(player==null||!WardrobePreferences.accessoriesFor(player.getUuid()).contains(accessory))return;
         }
+        if(hat.animation!=null)ShoulderPetFeatureRenderer.animate(hat.bones,hat.animation,state.age/20f);
         hat.head.setTransform(getContextModel().head.getTransform());
         FeatureRenderer.render(hat,texture,matrices,commands,light,state,0xFFFFFFFF,0);
     }
     static ModelPart model(){return model("cowboy_hat");}
     static ModelPart model(String id){return BedrockCosmeticModel.bake(id,Map.of("bipedHead",
-            new BedrockCosmeticModel.Anchor("head",new BedrockCosmeticGeometry.Vec(0,0,0))),(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64,(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64);}
+            new BedrockCosmeticModel.Anchor("head",new BedrockCosmeticGeometry.Vec(0,0,0))),id.equals("black_halo")?16:(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64,id.equals("black_halo")?16:(id.equals("3d_glasses")||id.endsWith("_snorkle"))?32:64);}
     private static final class HatModel extends Model<PlayerEntityRenderState> {
         final ModelPart head;
-        HatModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);head=root.getChild("head");}
+        final ShoulderPetAnimation animation;
+        final Map<String,ModelPart> bones;
+        HatModel(String id){super(model(id),RenderLayers::entityCutoutNoCull);head=root.getChild("head");animation=id.equals("black_halo")?new ShoulderPetAnimation(id):null;bones=animation==null?Map.of():Map.of("bone",head.getChild("bipedHead").getChild("armorHead").getChild("bone"));}
         @Override public void setAngles(PlayerEntityRenderState state){}
     }
 }

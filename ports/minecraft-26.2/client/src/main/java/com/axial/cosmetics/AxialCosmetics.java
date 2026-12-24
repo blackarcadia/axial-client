@@ -233,6 +233,7 @@ public class AxialCosmetics implements ClientModInitializer {
                     registrationHelper.register(com.axial.cosmetics.client.CowboyHatFeatureRenderer.redSnorkle(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.CowboyHatFeatureRenderer.blueSnorkle(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.CowboyHatFeatureRenderer.santaHat(playerRenderer));
+                    registrationHelper.register(com.axial.cosmetics.client.CowboyHatFeatureRenderer.blackHalo(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.santaBoots(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.flippers(playerRenderer));
                     registrationHelper.register(com.axial.cosmetics.client.WhiteKicksFeatureRenderer.winterBoots(playerRenderer));

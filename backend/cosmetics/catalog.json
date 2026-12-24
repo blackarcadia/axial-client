@@ -398,5 +398,10 @@
     "name": "Bunny Hands",
     "image": "bunny_hands.png",
     "category": "Outfits"
+  },
+  "black_halo": {
+    "name": "Black Halo",
+    "image": "black_halo.png",
+    "category": "Headwear"
   }
 }
