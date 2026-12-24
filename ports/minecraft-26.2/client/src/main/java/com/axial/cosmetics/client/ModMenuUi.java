@@ -32,7 +32,7 @@ final class ModMenuUi {
             int imageHeight=Math.max(1,imageWidth*1199/1312);
             x+=(w-imageWidth)/2;y+=(h-imageHeight)/2;w=imageWidth;h=imageHeight;
         }
-        if(name.equals("replay_mod")||name.equals("boss_bars")||name.equals("headwear")||name.equals("auras")||name.equals("bodywear")||name.equals("capes")||name.equals("nametags")||name.equals("pets")||name.equals("wings")) {
+        if(name.equals("replay_mod")||name.equals("boss_bars")||name.equals("headwear")||name.equals("auras")||name.equals("bodywear")||name.equals("capes")||name.equals("nametags")||name.equals("pets")||name.equals("wings")||name.equals("equipped")) {
             // Keep the supplied artwork at its original 3:2 aspect ratio.
             int imageWidth=Math.min(w,Math.max(1,h*3/2));
             int imageHeight=Math.max(1,imageWidth*2/3);

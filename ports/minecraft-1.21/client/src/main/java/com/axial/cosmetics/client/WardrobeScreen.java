@@ -18,6 +18,7 @@ import com.axial.cosmetics.client.ModMenuLayout.Rect;
 
 /** UUID-granted native wardrobe. All rendering uses real bundled cosmetics. */
 public final class WardrobeScreen extends Screen {
+    private static final int EQUIPPED_COLOR=0xFFB8D989;
     private final Screen parent;
     private WardrobeLayout layout;
     private final java.util.Map<WardrobeEmote,WardrobeEmotePreview> emotePreviews=new java.util.EnumMap<>(WardrobeEmote.class);
@@ -164,31 +165,30 @@ public final class WardrobeScreen extends Screen {
     private void drawCosmeticCard(DrawContext c,WardrobeItem item,Rect r,boolean hover,boolean reward) {
         boolean selected=!reward&&item.equipped();
         float equipProgress=(float)equipmentMotion.computeIfAbsent(item,key->new UiMotion(0)).toward(selected?1:0);
-        frame(c,r,mixColor(hover?HOVER_LINE:LINE,0xFFAE55FF,equipProgress),mixColor(0xFF15191F,0xFF282033,equipProgress));
+        frame(c,r,mixColor(hover?HOVER_LINE:LINE,EQUIPPED_COLOR,equipProgress),mixColor(0xFF15191F,0xFF242C20,equipProgress));
         Rect image=WardrobeLayout.capeImage(r);
         Rect stage=WardrobeLayout.modelStage(r);
         if(r.height()>=55) {
             rounded(c,stage.x(),stage.y(),stage.width(),stage.height(),hover?0xFF20232F:0xFF191D27);
             int floorY=stage.bottom()-5;
-            rounded(c,stage.x()+stage.width()/5,floorY,Math.max(1,stage.width()*3/5),2,selected?0xFF6D448A:0xFF343A48);
+            rounded(c,stage.x()+stage.width()/5,floorY,Math.max(1,stage.width()*3/5),2,selected?EQUIPPED_COLOR:0xFF343A48);
             drawModel(c,item,stage,WardrobeModelView.cardYaw(item)+(float)cardMotion.computeIfAbsent(item,key->new UiMotion(0)).toward(hover?8:0),true);
-            if(selected) {
-                rounded(c,r.right()-15,r.y()+7,8,8,BRAND);
-                label(c,textRenderer,"✓",r.right()-14,r.y()+7,INK,.65f,7,false);
-            }
+            if(selected)icon(c,"equipped",r.right()-36,r.y()+5,30,20,EQUIPPED_COLOR);
         } else if(item.cape()!=null)drawCape(c,item.cape(),image.x(),image.y(),image.width(),image.height());
         else if(item.accessory()!=null)drawAccessory(c,item.accessory(),image);
         else if(item.emote()==null)drawAura(c,item.aura(),r.height()<55?image:new Rect(r.x()+5,r.y()+4,r.width()-10,Math.max(8,r.height()-35)));
         if(r.height()<55) {
+            int badgeWidth=selected?Math.min(24,Math.max(1,(r.height()-4)*3/2)):0;
+            if(selected)icon(c,"equipped",r.right()-badgeWidth-4,r.y()+(r.height()-badgeWidth*2/3)/2,badgeWidth,Math.max(1,badgeWidth*2/3),EQUIPPED_COLOR);
             label(c,textRenderer,item.label(),image.right()+5,r.y()+(r.height()-9)/2,
-                    selected?BRAND:INK,.75f,r.right()-image.right()-9,false);
+                    selected?EQUIPPED_COLOR:INK,.75f,Math.max(1,r.right()-image.right()-9-(selected?badgeWidth+4:0)),false);
             return;
         }
         c.fill(r.x()+6,r.bottom()-29,r.right()-6,r.bottom()-28,tint(DIVIDER));
         label(c,textRenderer,item.label(),r.x()+7,r.bottom()-23,INK,.85f,r.width()-14,true);
         boolean equipped=item.equipped();
         label(c,textRenderer,reward?"ADDED TO YOUR WARDROBE":equipped?"EQUIPPED":item.emote()!=null?"PREVIEW / ASSIGN TO WHEEL":"CLICK TO EQUIP",r.x()+7,r.bottom()-12,
-                reward?0xFFB5F5CB:equipped?BRAND:MUTED,.7f,r.width()-14,false);
+                reward?0xFFB5F5CB:equipped?EQUIPPED_COLOR:MUTED,.7f,r.width()-14,false);
     }
 
     private WardrobeButton button(String title,Rect r,Runnable action) {
