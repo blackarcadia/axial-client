@@ -2,14 +2,14 @@ package com.axial.cosmetics.client;
 
 enum WardrobeCategory {
     ALL("All cosmetics", "grid", "Search cosmetics..."),
-    CAPES("Capes", "shirt", "Search capes..."),
-    AURAS("Auras", "grid", "Search auras..."),
-    HEADWEAR("Headwear", "account", "Search headwear..."),
-    OUTFITS("Bodywear", "shirt", "Search bodywear..."),
-    NAMETAGS("Nametags", "account", "Search nametags..."),
-    PETS("Pets", "account", "Search pets..."),
+    CAPES("Capes", "capes", "Search capes..."),
+    AURAS("Auras", "auras", "Search auras..."),
+    HEADWEAR("Headwear", "headwear", "Search headwear..."),
+    OUTFITS("Bodywear", "bodywear", "Search bodywear..."),
+    NAMETAGS("Nametags", "nametags", "Search nametags..."),
+    PETS("Pets", "pets", "Search pets..."),
     EMOTES("Emotes", "emotes", "Search emotes..."),
-    WINGS("Wings", "backpack", "Search wings...");
+    WINGS("Wings", "wings", "Search wings...");
 
     final String label, icon, search;
     WardrobeCategory(String label, String icon, String search) {
