@@ -87,6 +87,7 @@ final class ModMenuCatalog {
             }
             entries.add(new ModMenuEntry(title, description(label), category(label), icon(label), enabled, toggle, configure));
         }
+        addMapEntriesIfMissing(entries,backend);
         addCrosshairEntryIfMissing(entries,backend);
         addVisualSettingsEntriesIfMissing(entries,backend);
         entries.add(new ModMenuEntry("Hit Vignette", "Show a coloured screen vignette after damage below half health",ModMenuEntry.Category.VISUALS,
@@ -126,6 +127,20 @@ final class ModMenuCatalog {
                 "quick_forums", PollsConfig::enabled, PollsConfig::toggle,
                 () -> {var client=Minecraft.getInstance();client.gui.setScreen(new PollsScreen(client.gui.screen()));}));
         return List.copyOf(entries);
+    }
+
+    // The bundled tile anchors differ from 1.21.11; map tools must not depend on them.
+    static void addMapEntriesIfMissing(List<ModMenuEntry> entries, Screen backend) {
+        entries.removeIf(entry -> entry.title().equalsIgnoreCase("Waypoint Settings"));
+        if(entries.stream().noneMatch(entry -> entry.title().equalsIgnoreCase("Minimap"))) {
+            entries.add(new ModMenuEntry("Minimap",description("MINIMAP"),category("MINIMAP"),icon("MINIMAP"),
+                    MinimapConfig::isEnabled,MinimapConfig::toggle,
+                    () -> ModFeatureSettings.open("MINIMAP",Minecraft.getInstance().gui.screen(),backend)));
+        }
+        if(entries.stream().noneMatch(entry -> entry.title().equalsIgnoreCase("Waypoints"))) {
+            entries.add(new ModMenuEntry("Waypoints",description("WAYPOINTS"),category("WAYPOINTS"),icon("WAYPOINTS"),
+                    null,null,() -> ModFeatureSettings.open("WAYPOINTS",Minecraft.getInstance().gui.screen(),backend)));
+        }
     }
 
     // These settings must remain reachable even when the legacy tile layout lacks its anchor.
