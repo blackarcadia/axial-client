@@ -25,6 +25,7 @@ final class FaceMappedCosmeticCuboid extends ModelPart.Cuboid {
             faces.add(new Face(vertices,new Vector3f(n)));
         }
     }
+    List<ModelPart.Vertex[]> pickingFaces(){return faces.stream().map(Face::vertices).toList();}
     @Override public void renderCuboid(MatrixStack.Entry entry,VertexConsumer consumer,int light,int overlay,int color) {
         var point=new Vector3f();var normal=new Vector3f();
         for(var face:faces) {

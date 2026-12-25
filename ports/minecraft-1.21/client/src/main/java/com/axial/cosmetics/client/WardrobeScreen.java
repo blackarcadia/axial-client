@@ -24,6 +24,10 @@ public final class WardrobeScreen extends Screen {
     private final java.util.Map<WardrobeEmote,WardrobeEmotePreview> emotePreviews=new java.util.EnumMap<>(WardrobeEmote.class);
     private WardrobeCategory category = WardrobeCategory.ALL;
     private boolean dragging;
+    private final WardrobePreviewPicking previewPicking=new WardrobePreviewPicking();
+    private final WardrobePreviewGesture previewGesture=new WardrobePreviewGesture();
+    private WardrobeItem hoveredPreview;
+    private int previewMouseX,previewMouseY;
     private WardrobeItem focusedItem;
     private float rotation = 155;
     private float shownRotation=155;
@@ -116,6 +120,20 @@ public final class WardrobeScreen extends Screen {
         button("<",new Rect(layout.preview.x()+4,arrowY,20,18),()->rotation-=45);
         button(">",new Rect(layout.preview.right()-24,arrowY,20,18),()->rotation+=45);
 
+    }
+
+    private void revealPreviewItem(WardrobeItem item) {
+        if(!item.equipped()||!item.ownedBy(client.getSession().getUuidOrNull()))return;
+        category=item.cape()!=null?WardrobeCategory.CAPES:item.aura()!=null?WardrobeCategory.AURAS:item.accessory().category();
+        query="";focusedItem=item;error="";
+        if(search!=null)search.setFocused(false);
+        resetScroll();rebuild();
+        int index=matchingItems().indexOf(item);
+        if(index>=0) {
+            Rect card=layout.card(index,0);
+            scrolling.to(card.y()-layout.grid.y()-(layout.grid.height()-card.height())/2,layout.maxScroll(matchingItems().size()));
+            cards.stream().filter(value->value.item.equals(item)).findFirst().ifPresent(this::setFocused);
+        }
     }
 
     private boolean matches(String name) {return name.toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT).trim());}
@@ -231,6 +249,7 @@ public final class WardrobeScreen extends Screen {
         frame(c,layout.search,search.isFocused()?BRAND:LINE,FIELD);
         Rect preview=layout.preview;
         rounded(c,preview.x(),preview.y(),preview.width(),preview.height(),0xA0101218);
+        previewMouseX=mx;previewMouseY=my;hoveredPreview=null;previewPicking.clear();
         drawPlayer(c,delta);
         double equipAge=(System.nanoTime()-equippedAt)/220_000_000.0;
         if(equippedAt!=0&&equipAge<1) {
@@ -313,10 +332,11 @@ public final class WardrobeScreen extends Screen {
         Rect r=layout.preview;
         label(c,textRenderer,focusedItem!=null&&focusedItem.emote()!=null?"EMOTE PREVIEW":"YOUR LOADOUT",r.x()+8,r.y()+8,MUTED,.65f,r.width()-16,false);
         drawModel(c,focusedItem,new Rect(r.x()+3,r.y()+19,Math.max(1,r.width()-6),Math.max(1,r.height()-44)),shownRotation,false);
+        if(hoveredPreview!=null)label(c,textRenderer,"Click to find "+hoveredPreview.label(),r.x()+8,r.y()+21,EQUIPPED_COLOR,.65f,r.width()-16,false);
     }
 
     private void drawModel(DrawContext c,WardrobeItem item,Rect bounds,float yaw,boolean card) {
-        if(item!=null&&item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.NAMETAG)) {
+        if(card&&item!=null&&item.accessory()!=null&&item.accessory().slots.contains(com.axial.cosmetics.data.CosmeticSlot.NAMETAG)) {
             drawNametag(c,bounds,item.accessory());return;
         }
         boolean emote=item!=null&&item.emote()!=null;
@@ -329,6 +349,10 @@ public final class WardrobeScreen extends Screen {
                 state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.PET)).findFirst().map(WardrobeItem::of).orElse(state.accessories.contains(WardrobeAccessory.SANTA_HAT)?WardrobeItem.of(WardrobeAccessory.SANTA_HAT):state.accessories.stream().filter(a->a.slots.contains(com.axial.cosmetics.data.CosmeticSlot.BACKPACK)).findFirst().map(WardrobeItem::of).orElse(null));
         var view=WardrobeModelView.fit(frameItem,bounds,card);
         GuiEntityViewport.draw(c,state,bounds,view.scale(),view.centerY());
+        if(!card&&!emote&&!dragging&&bounds.contains(previewMouseX,previewMouseY)) {
+            hoveredPreview=previewPicking.draw(c,bounds,view.scale(),view.centerY(),yaw,age,state.skinTextures.model()==net.minecraft.client.util.SkinTextures.Model.SLIM,
+                    previewMouseX,previewMouseY,EQUIPPED_COLOR);
+        }
     }
 
     @Override public boolean keyPressed(int axialKey, int axialScan, int axialMods) { return keyPressed(new KeyInput(axialKey,axialScan,axialMods)); }
@@ -343,12 +367,12 @@ public final class WardrobeScreen extends Screen {
         if(!WardrobeAccess.allowed())return true;
         if(animation.closing())animation.open();
         click=new Click(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.buttonInfo());
-        if(click.button()==0&&layout.preview.contains(click.x(),click.y())&&click.y()<layout.preview.bottom()-24){dragging=true;return true;}
+        if(click.button()==0&&layout.preview.contains(click.x(),click.y())&&click.y()<layout.preview.bottom()-24){previewGesture.press(previewPicking.pick(click.x(),click.y()));dragging=true;return true;}
         return super.mouseClicked(click.x(),click.y(),click.button());
     }
     @Override public boolean mouseDragged(double axialX, double axialY, int axialButton, double axialDx, double axialDy) { return mouseDragged(new Click(axialX,axialY,axialButton),axialDx,axialDy); }
     public boolean mouseDragged(Click click,double dx,double dy) {
-        if(dragging){rotation+=(float)dx*1.3f;previewRotation.jump(rotation);return true;}return super.mouseDragged(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.button(),dx,dy);
+        if(dragging){if(previewGesture.drag(dx,dy)){rotation+=(float)dx*1.3f;previewRotation.jump(rotation);}return true;}return super.mouseDragged(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.button(),dx,dy);
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical) {
         if(!WardrobeAccess.allowed())return true;
@@ -359,7 +383,12 @@ public final class WardrobeScreen extends Screen {
         return super.mouseScrolled(x,y,horizontal,vertical);
     }
     @Override public boolean mouseReleased(double axialX, double axialY, int axialButton) { return mouseReleased(new Click(axialX,axialY,axialButton)); }
-    public boolean mouseReleased(Click click) {dragging=false;return super.mouseReleased(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.button());}
+    public boolean mouseReleased(Click click) {if(dragging&&click.button()==0){
+        dragging=false;var item=previewGesture.release();
+        double x=PanelResize.x(this,layout.panel,click.x()),y=PanelResize.y(this,layout.panel,click.y())-animation.offset();
+        if(item!=null&&layout.preview.contains(x,y))revealPreviewItem(item);
+        return true;
+    }return super.mouseReleased(PanelResize.x(this,layout.panel,click.x()),PanelResize.y(this,layout.panel,click.y())-animation.offset(),click.button());}
 
     private class WardrobeButton extends AnimatedMenuButton {
         private float hoverProgress;
