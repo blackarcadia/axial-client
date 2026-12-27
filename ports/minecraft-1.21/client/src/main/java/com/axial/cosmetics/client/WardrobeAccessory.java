@@ -40,6 +40,7 @@ enum WardrobeAccessory {
     GHOSTLY_GHOST("ghostly_ghost","Ghostly Ghost","SHOULDER PET",CosmeticSlot.PET),
     WHITE_GHOST("white_ghost","White Ghost","SHOULDER PET",CosmeticSlot.PET),
     UFO("ufo","UFO","SHOULDER PET",CosmeticSlot.PET),
+    SNOWMANS_GOLDEN_POT("snowmans_golden_pot","Snowmans Golden Pot","SHOULDER PET",CosmeticSlot.PET),
     POOKLES("pookles","Pookles","SHOULDER PET",CosmeticSlot.PET);
     final String id,label,badge;
     final Set<CosmeticSlot> slots;

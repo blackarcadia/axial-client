@@ -42,6 +42,7 @@ public final class CosmeticFeatureSet {
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.pookles(playerRenderer));
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.ufo(playerRenderer));
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.whiteGhost(playerRenderer));
+        result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.snowmansGoldenPot(playerRenderer));
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.greenSlime(playerRenderer));
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.redSlime(playerRenderer));
         result.add(com.axial.cosmetics.client.ShoulderPetFeatureRenderer.blueSlime(playerRenderer));

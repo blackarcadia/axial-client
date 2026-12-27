@@ -403,5 +403,10 @@
     "name": "Black Halo",
     "image": "black_halo.png",
     "category": "Headwear"
+  },
+  "snowmans_golden_pot": {
+    "name": "Snowmans Golden Pot",
+    "image": "snowmans_golden_pot.png",
+    "category": "Pets"
   }
 }
