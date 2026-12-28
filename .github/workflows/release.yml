@@ -16,191 +16,7 @@ env:
 jobs:
 
   # ==========================================================
-  # macOS
-  # ==========================================================
-
-  build-macos:
-    # Use the current Apple Silicon image; macos-15 could not acquire a hosted runner.
-    runs-on: macos-26
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 25 for Minecraft 26.1
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-
-      - name: Fetch pinned Minecraft 26.1 mods
-        run: python ports/minecraft-26.1/fetch_dependencies.py
-
-      - name: Build Minecraft 26.1 client
-        shell: bash
-        run: |
-          chmod +x gradlew
-          ./gradlew -p ports/minecraft-26.1 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
-          python ports/minecraft-26.1/verify_assets.py --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
-          python ports/minecraft-26.1/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.1/client/build/libs/axial-cosmetics-26.1-${APP_VERSION}.jar"
-
-      - name: Fetch pinned Minecraft 26.2 mods
-        run: python ports/minecraft-26.2/fetch_dependencies.py
-
-      - name: Build Minecraft 26.2 client
-        shell: bash
-        run: |
-          chmod +x ports/minecraft-26.2/gradlew
-          ./ports/minecraft-26.2/gradlew -p ports/minecraft-26.2 :client:test :client:jar -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
-          python ports/minecraft-26.2/verify_assets.py --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
-          python ports/minecraft-26.2/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-26.2/client/build/libs/axial-cosmetics-26.2-${APP_VERSION}.jar"
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
-
-      - name: Build Minecraft 1.21 client
-        shell: bash
-        run: |
-          python ports/minecraft-1.21/fetch_dependencies.py
-          ./gradlew --no-daemon -p ports/minecraft-1.21 :client:build -PappVersion="${APP_VERSION}" -PappChannel="${APP_CHANNEL}"
-          python ports/minecraft-1.21/assemble_distribution.py --build "${APP_VERSION}" --client "ports/minecraft-1.21/client/build/libs/axial-cosmetics-1.21-${APP_VERSION}.jar"
-
-      - name: Build macOS package
-        run: |
-          ./gradlew clean :test :server-plugin:test jpackageMac packageLauncherUpdate \
-            -PappVersion="${APP_VERSION}" \
-            -PappChannel="${APP_CHANNEL}" -Pwith26Client -Pwith262Client -Pwith121Client
-
-      # ------------------------------------------------------
-      # Safety checks
-      # ------------------------------------------------------
-
-      - name: Verify protected launcher
-        shell: bash
-        run: |
-          set -e
-
-          RELEASE_JAR=$(find build/release-input -name '*-all.jar' | head -1)
-
-          if [ -z "$RELEASE_JAR" ]; then
-            echo "ERROR: Release JAR was not created."
-            exit 1
-          fi
-
-          echo "Checking release JAR:"
-          echo "$RELEASE_JAR"
-
-          echo ""
-          echo "Checking JavaFX QuantumToolkit..."
-
-          if ! jar tf "$RELEASE_JAR" | grep -q '^com/sun/javafx/tk/quantum/QuantumToolkit.class$'; then
-            echo "ERROR: JavaFX QuantumToolkit is missing."
-            exit 1
-          fi
-
-          echo "JavaFX check passed."
-
-          echo ""
-          echo "Checking for obfuscated launcher classes..."
-
-          if ! jar tf "$RELEASE_JAR" | grep -Eq '^org/example/launcher/[a-z]\.class$'; then
-            echo "ERROR: Expected obfuscated launcher classes were not found."
-            exit 1
-          fi
-
-          echo "Launcher obfuscation check passed."
-
-          if ! jar tf "$RELEASE_JAR" | grep -q '^org/example/launcher/EmbeddedMicrosoftLogin.class$'; then
-            echo "ERROR: Microsoft login entry point is missing from the release JAR."
-            exit 1
-          fi
-
-          echo "Microsoft login entry point check passed."
-
-      - name: Verify bundled cosmetics JAR
-        shell: bash
-        run: |
-          set -e
-
-          RELEASE_JAR=$(find build/release-input -name '*-all.jar' | head -1)
-
-          unzip -p "$RELEASE_JAR" axial-cosmetics.jar > /tmp/axial-cosmetics.jar
-
-          if [ ! -s /tmp/axial-cosmetics.jar ]; then
-            echo "ERROR: axial-cosmetics.jar was not found."
-            exit 1
-          fi
-
-          echo "Checking that launcher classes are not exposed..."
-
-          if jar tf /tmp/axial-cosmetics.jar | grep -q '^org/example/'; then
-            echo "ERROR: Unobfuscated org/example classes exist inside axial-cosmetics.jar."
-            exit 1
-          fi
-
-          echo "No launcher classes exposed."
-
-          echo ""
-          echo "Checking Axial cosmetics classes..."
-
-          if ! jar tf /tmp/axial-cosmetics.jar | grep -q '^com/axial/cosmetics/'; then
-            echo "ERROR: Axial cosmetics classes are missing."
-            exit 1
-          fi
-
-          echo "Cosmetics check passed."
-
-      # ------------------------------------------------------
-      # Package artifact
-      # ------------------------------------------------------
-
-      - name: Create macOS app zip
-        run: |
-          cd build/jpackage
-          ditto -c -k --sequesterRsrc --keepParent \
-            AxialLauncher.app \
-            AxialLauncher.app.zip
-
-      - name: Upload Minecraft 1.21 update bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: axialclient-1.21
-          path: ports/minecraft-1.21/client/build/distribution/AxialClient-1.21.zip
-
-      - name: Upload Minecraft 26.1 update bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: axialclient-26.1
-          path: ports/minecraft-26.1/client/build/distribution/AxialClient-26.1.zip
-
-      - name: Upload Minecraft 26.2 update bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: axialclient-26.2
-          path: ports/minecraft-26.2/client/build/distribution/AxialClient-26.2.zip
-
-      - name: Upload lightweight macOS update
-        uses: actions/upload-artifact@v4
-        with:
-          name: axiallauncher-mac-update
-          path: build/updates/AxialLauncher-mac-update.zip
-
-      - name: Upload macOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: axiallauncher-macos
-          path: build/jpackage/AxialLauncher.app.zip
-
-
-  # ==========================================================
-  # Windows
+  # Platform-independent client updates and Windows launcher
   # ==========================================================
 
   build-windows:
@@ -371,15 +187,38 @@ jobs:
             -DestinationPath build/jpackage/AxialLauncher-windows.zip `
             -Force
 
+      - name: Upload Minecraft 1.21 update bundle
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: axialclient-1.21
+          path: ports/minecraft-1.21/client/build/distribution/AxialClient-1.21.zip
+
+      - name: Upload Minecraft 26.1 update bundle
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: axialclient-26.1
+          path: ports/minecraft-26.1/client/build/distribution/AxialClient-26.1.zip
+
+      - name: Upload Minecraft 26.2 update bundle
+        uses: actions/upload-artifact@v4
+        with:
+          if-no-files-found: error
+          name: axialclient-26.2
+          path: ports/minecraft-26.2/client/build/distribution/AxialClient-26.2.zip
+
       - name: Upload lightweight Windows update
         uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: axiallauncher-windows-update
           path: build/updates/AxialLauncher-windows-update.zip
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: axiallauncher-windows
           path: |
             build/jpackage/AxialLauncher-windows-installer.exe
@@ -394,7 +233,6 @@ jobs:
     runs-on: ubuntu-latest
 
     needs:
-      - build-macos
       - build-windows
 
     steps:
@@ -403,6 +241,13 @@ jobs:
         with:
           path: release-artifacts
           merge-multiple: true
+
+      - name: Verify required client and Windows release assets
+        shell: bash
+        run: |
+          for file in AxialClient-1.21.zip AxialClient-26.1.zip AxialClient-26.2.zip AxialLauncher-windows-update.zip AxialLauncher-windows.zip AxialLauncher-windows-installer.exe; do
+            test -s "release-artifacts/$file" || { echo "Missing release asset: $file"; exit 1; }
+          done
 
       - name: Show release files
         run: |
@@ -415,4 +260,5 @@ jobs:
           tag_name: v${{ env.APP_VERSION }}
           name: v${{ env.APP_VERSION }}
           prerelease: false
+          fail_on_unmatched_files: true
           files: release-artifacts/*
