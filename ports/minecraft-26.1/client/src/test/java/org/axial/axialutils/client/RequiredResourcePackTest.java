@@ -34,4 +34,13 @@ class RequiredResourcePackTest {
             }
         }
     }
+    @Test void minecraftAcceptsTheRequiredPackMetadataAndOverlay() throws Exception {
+        try(var input=AxialUtilsClient.class.getResourceAsStream("/resourcepacks/nexo_required/pack.mcmeta")) {
+            assertNotNull(input);
+            var metadata=net.minecraft.server.packs.resources.ResourceMetadata.fromJsonStream(input);
+            var overlays=metadata.getSection(net.minecraft.server.packs.OverlayMetadataSection.CLIENT_TYPE).orElseThrow();
+            assertEquals(java.util.List.of("nexo_1_21_11"),overlays.overlaysForVersion(
+                    net.minecraft.server.packs.metadata.pack.PackFormat.of(84)));
+        }
+    }
 }

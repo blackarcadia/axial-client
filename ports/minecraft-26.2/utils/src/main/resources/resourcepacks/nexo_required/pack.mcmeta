@@ -2,10 +2,6 @@
   "overlays": {
     "entries": [
       {
-        "formats": [
-          75,
-          99
-        ],
         "min_format": 75,
         "max_format": 99,
         "directory": "nexo_1_21_11"
