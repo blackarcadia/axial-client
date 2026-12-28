@@ -9,3 +9,7 @@ The thumbnail shows the coin animation at 0.5 seconds. VPS merge package: `outpu
 Updated 2026-12-28 with `potofgoldupdated.geo.json`: smaller supplied geometry, retaining the existing shoulder translation. The supplied texture and animation match the prior assets. Regenerated the wardrobe/API thumbnail through the native animated mesh; client pet test and export passed.
 
 The updated preview was deployed to the VPS and its SHA-256 matched the local image. Previous live preview: `/opt/axial-cosmetics/snowmans_golden_pot-preview-backup-20261228.png`.
+
+Updated again with `potofgoldupdated2.geo.json`. The original supplied geometry remains in the source asset. The runtime geometry retains shoulder placement and gives both eyes 0.02 model pixels of depth, centered on the supplied planes, to separate their overlapping front/back faces in the double-sided renderer. The supplied texture and blink/coin animation are unchanged. Regenerated both previews and added eye-depth regression coverage for all four clients.
+
+Validation for this revision: both pet tests passed on 1.21.11, 26.1 and 26.2; native preview export passed. The 1.21 run was blocked by the missing Java 21 toolchain. The flicker correction addresses overlapping eye faces; it has not been checked in a live game session.
