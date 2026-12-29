@@ -25,6 +25,10 @@ public class AxialUtilsClient implements ClientModInitializer {
     public void onInitializeClient() {
         AxialModVerification.register();
         AxialClientBootstrap.registerLockedResourcePack();
+        org.axial.axialutils.client.cosmetics.ArmorCosmeticItem.registerSyncedAnimatable();
+        AxialClientBootstrap.registerArmorCosmetics();
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
+                org.axial.axialutils.client.cosmetics.ArmorCosmeticFeatureRenderer::register);
         AxialConfigManager.load();
         AxialKeybinds.register();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("axialutils","axial_hud"), AxialHudRenderer::render);
