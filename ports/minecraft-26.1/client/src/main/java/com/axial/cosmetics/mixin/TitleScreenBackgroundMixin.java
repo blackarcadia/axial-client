@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenBackgroundMixin {
-    private static final Identifier AXIAL_TITLE_BACKGROUND = AxialCosmetics.id("textures/gui/title/main_menu_background.png");
+    private static final Identifier AXIAL_TITLE_BACKGROUND = AxialCosmetics.id("textures/gui/title/sub_menu_background.png");
     private static final int AXIAL_TITLE_BACKGROUND_WIDTH = 1717;
     private static final int AXIAL_TITLE_BACKGROUND_HEIGHT = 916;
     private static final int TITLE_FLAME_PARTICLE_COUNT = 44;
@@ -84,6 +84,11 @@ public abstract class TitleScreenBackgroundMixin {
                 AXIAL_TITLE_BACKGROUND_WIDTH,
                 AXIAL_TITLE_BACKGROUND_HEIGHT
         );
+
+        int logoHeight=Math.max(1,screen.height*250/916);
+        int logoWidth=Math.max(1,logoHeight*1221/1157);
+        context.blit(RenderPipelines.GUI_TEXTURED,AxialCosmetics.id("textures/gui/title/launcher_logo.png"),
+                (screen.width-logoWidth)/2,screen.height*62/916,0,0,logoWidth,logoHeight,1221,1157,1221,1157);
 
         // This redirect runs before TitleScreen renders its children, placing the
         // flames over the artwork but beneath the Singleplayer/menu buttons.
