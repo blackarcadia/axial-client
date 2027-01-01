@@ -24,7 +24,11 @@ class HudEditorMixinTest {
                 if(hook.desc.endsWith("/Inject;"))for(Object selector:(List<?>)value(hook,"method")) {
                     assertTrue(screen.methods.stream().anyMatch(m->m.name.equals(selector)),"Missing editor target: "+selector);hooks++;
                 }
-            assertEquals(9,hooks);
+            assertEquals(10,hooks);
+            var logo=editor.methods.stream().filter(m->m.name.equals("axial$drawMoveLogo")).findFirst().orElseThrow();
+            assertTrue(java.util.stream.StreamSupport.stream(logo.instructions.spliterator(),false)
+                    .anyMatch(n->n instanceof MethodInsnNode call&&call.name.equals("cancel")),"The replacement logo must suppress the legacy artwork");
+            assertNotNull(jar.getJarEntry("assets/axial_cosmetics/textures/gui/branding/move_logo.png"));
             var begin=editor.methods.stream().filter(m->m.name.equals("axial$beginHudDrag")).findFirst().orElseThrow();
             assertTrue(begin.instructions.iterator().hasNext());
             assertTrue(java.util.stream.StreamSupport.stream(begin.instructions.spliterator(),false)
