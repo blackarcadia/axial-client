@@ -38,9 +38,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenBackgroundMixin {
-    private static final Identifier AXIAL_TITLE_BACKGROUND = AxialCosmetics.id("textures/gui/title/sub_menu_background.png");
-    private static final int AXIAL_TITLE_BACKGROUND_WIDTH = 1717;
-    private static final int AXIAL_TITLE_BACKGROUND_HEIGHT = 916;
+    private static final Identifier AXIAL_TITLE_BACKGROUND = AxialCosmetics.id("textures/gui/title/main_menu_background.png");
+    private static final int AXIAL_TITLE_BACKGROUND_WIDTH = 1672;
+    private static final int AXIAL_TITLE_BACKGROUND_HEIGHT = 941;
     private static final int TITLE_FLAME_PARTICLE_COUNT = 44;
     private static final String AXIAL_SERVER_HOST = "mc.axialprisons.com";
     private static final int AXIAL_SERVER_PORT = 25565;
