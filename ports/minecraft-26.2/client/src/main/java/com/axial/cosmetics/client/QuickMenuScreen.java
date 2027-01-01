@@ -97,8 +97,8 @@ public final class QuickMenuScreen extends Screen {
         context.pose().translate(0,animation.offset());
         try {
             var logo=layout.logo;
-            context.blit(RenderPipelines.GUI_TEXTURED,Identifier.fromNamespaceAndPath("axialutils","textures/gui/menu_logo.png"),
-                    logo.x(),logo.y(),0,0,logo.width(),logo.height(),240,117,240,117,tint(0xFFFFFFFF));
+            context.blit(RenderPipelines.GUI_TEXTURED,Identifier.fromNamespaceAndPath("axial_cosmetics","textures/gui/branding/quick_logo.png"),
+                    logo.x(),logo.y(),0,0,logo.width(),logo.height(),1254,1254,1254,1254,tint(0xFFFFFFFF));
             var bar=layout.bar;
             rounded(context,bar.x(),bar.y()+3,bar.width(),bar.height(),0x44000000);
             frame(context,bar,0xFF51575F,0xD9171B20);

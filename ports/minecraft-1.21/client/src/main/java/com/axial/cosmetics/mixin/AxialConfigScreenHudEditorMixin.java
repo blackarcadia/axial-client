@@ -14,6 +14,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** One drag controller runs before the legacy handlers, so overlapping HUDs cannot move together. */
 @Mixin(targets="org.axial.axialutils.client.AxialConfigScreen",remap=false,priority=1400)
 public abstract class AxialConfigScreenHudEditorMixin implements HudEditorAccess {
+    @Inject(method="drawCenteredMoveLogo",at=@At("HEAD"),cancellable=true)
+    private void axial$drawMoveLogo(DrawContext context,CallbackInfo ci){
+        var screen=(net.minecraft.client.gui.screen.Screen)(Object)this;
+        int size=Math.max(1,Math.min(120,Math.min(screen.width-16,screen.height-16)));
+        com.axial.compat.GuiTextures.draw(context,com.axial.cosmetics.AxialCosmetics.id("textures/gui/branding/move_logo.png"),
+                (screen.width-size)/2,(screen.height-size)/2,0,0,size,size,1254,1254,1254,1254);
+        ci.cancel();
+    }
+
     @Unique private final HudEditor axial$hudEditor=new HudEditor();
     @Unique private boolean axial$editingHud;
     @Override public boolean axial$isEditingHud(){return axial$editingHud;}

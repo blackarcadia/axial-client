@@ -18,10 +18,10 @@ public final class MenuHeader {
     static void draw(DrawContext c,TextRenderer font,Rect area,String context){
         if(area.width()<12||area.height()<8)return;
         var layout=new MenuHeaderLayout(area);var mark=layout.mark;
-        c.drawTexture(RenderPipelines.GUI_TEXTURED,MARK,mark.x(),mark.y(),0,0,mark.width(),mark.height(),512,302,512,302,tint(0xFFFFFFFF));
-        int brandWidth=Math.min(layout.textWidth,106);
-        int brandHeight=Math.max(1,brandWidth*173/1024);
-        if(brandWidth>0) c.drawTexture(RenderPipelines.GUI_TEXTURED,WORDMARK,layout.textX,layout.textY(brandHeight),0,0,brandWidth,brandHeight,1024,173,1024,173,tint(0xFFFFFFFF));
+        c.drawTexture(RenderPipelines.GUI_TEXTURED,MARK,mark.x(),mark.y(),101,23,mark.width(),mark.height(),317,276,512,302,tint(0xFFFFFFFF));
+        int brandWidth=Math.min(layout.textWidth,56);
+        int brandHeight=Math.max(1,brandWidth*170/529);
+        if(brandWidth>0) c.drawTexture(RenderPipelines.GUI_TEXTURED,WORDMARK,layout.textX,layout.textY(brandHeight),247,3,brandWidth,brandHeight,529,170,1024,173,tint(0xFFFFFFFF));
         int remaining=area.right()-(layout.textX+brandWidth+16);
         if(!context.isBlank()&&remaining>=24){
             int measured=Math.min(remaining,UiTypography.width(font,context,.8f,false));
